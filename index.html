@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075e54">
 <title>MMDH Chat</title>
-<!-- MMDH Chat v2.0.0 offline -->
+<!-- MMDH Chat v2.1.0 whatsapp-interface offline -->
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -261,6 +261,58 @@ body.light .day-sep{background:#fff;color:#54656f}
 .mention{color:#53bdeb;font-weight:700;background:rgba(83,189,235,.14);border-radius:5px;padding:0 3px}
 .msg .doc-box{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.16);border-radius:9px;padding:10px;min-width:210px}
 .lock-note{text-align:center;color:#f0c040;background:rgba(240,192,64,.12);font-size:12.5px;padding:7px 12px;border-radius:9px;margin:8px auto;max-width:92%}
+
+/* ===== v2.1 WhatsApp-style interface ===== */
+#sidebar{position:relative}
+.side-head{box-shadow:0 1px 6px rgba(0,0,0,.25);z-index:2}
+.chat-head{box-shadow:0 1px 6px rgba(0,0,0,.25);z-index:2}
+.chat-item{padding:11px 10px;border-radius:0;border-bottom:1px solid rgba(128,128,128,.10)}
+.chat-item .avatar{width:54px;height:54px}
+.chat-meta .last.unread-txt{color:var(--text);font-weight:600}
+.badge{background:#25d366;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.status-item .ring{border:none;background:conic-gradient(from 210deg,#25d366,#128c7e,#25d366);padding:3px}
+.status-item .ring .avatar{border:2px solid var(--panel)}
+.status-item.seen .ring{background:#5a6b74}
+.status-item.mine .ring{background:#5a6b74}
+.status-item.mine.has .ring{background:conic-gradient(from 210deg,#25d366,#128c7e,#25d366)}
+#newChatFab{position:absolute;right:18px;bottom:22px;width:58px;height:58px;border-radius:18px;background:#25d366;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45);z-index:6;transition:transform .15s ease}
+#newChatFab:active{transform:scale(.93)}
+/* Composer pill */
+.composer{align-items:flex-end;gap:8px;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.composer-pill{flex:1;display:flex;align-items:flex-end;gap:2px;background:var(--panel2);border-radius:28px;padding:5px 6px;box-shadow:0 2px 8px rgba(0,0,0,.35);min-width:0}
+body.light .composer-pill{background:#fff}
+.composer-pill textarea{flex:1;resize:none;border:none;outline:none;background:transparent;color:var(--text);padding:11px 6px;font-size:16.5px;font-family:inherit;max-height:130px;line-height:1.35;min-width:0}
+.composer-pill textarea::placeholder{color:var(--muted)}
+.pill-btn{width:42px;height:42px;border-radius:50%;background:transparent;color:var(--muted);font-size:23px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.pill-btn:hover,.pill-btn:active{background:rgba(128,128,128,.18);color:var(--text)}
+#emojiBtn{color:#f0c040}
+#sendBtn,#micBtn{width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;font-size:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.35);transition:transform .12s ease}
+#sendBtn:active,#micBtn:active{transform:scale(.92)}
+#micBtn.recording{background:var(--danger);animation:pulse 1s infinite}
+.composer #sendBtn{display:none}
+.composer.has-text #sendBtn{display:flex}
+.composer.has-text #micBtn{display:none}
+/* Emoji panel */
+#emojiPicker{display:none;flex-direction:column;padding:0;background:var(--panel);border-top:1px solid rgba(128,128,128,.18)}
+#emojiPicker.show{display:flex;animation:emojiUp .22s ease}
+@keyframes emojiUp{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.emoji-tabs{display:flex;gap:2px;padding:7px 10px 2px;overflow-x:auto}
+.emoji-tabs button{background:transparent;font-size:21px;padding:6px 11px;border-radius:18px;filter:grayscale(.6);opacity:.65}
+.emoji-tabs button.sel{background:var(--panel2);filter:none;opacity:1}
+.emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:1px;padding:8px 12px 14px;max-height:218px;overflow-y:auto}
+.emoji-grid button{background:transparent;font-size:27px;padding:6px 2px;border-radius:10px}
+.emoji-grid button:hover,.emoji-grid button:active{background:var(--panel2);transform:scale(1.15)}
+/* Attach bottom sheet */
+#attachModal{align-items:flex-end;padding:0}
+#attachModal .box{max-width:560px;width:100%;border-radius:26px 26px 0 0;padding:14px 18px calc(20px + env(safe-area-inset-bottom));animation:sheetUp .24s ease}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:.5}to{transform:none;opacity:1}}
+#attachModal h3{display:none}
+#attachModal .sheet-grab{width:44px;height:5px;border-radius:3px;background:rgba(128,128,128,.45);margin:0 auto 16px}
+#attachModal .row-btns{display:grid!important;grid-template-columns:repeat(4,1fr);gap:16px 6px;margin-top:0}
+#attachModal .btn2{background:transparent;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:7px;padding:2px 0;font-size:12.5px;font-weight:500;border-radius:14px}
+#attachModal .btn2:active{background:rgba(128,128,128,.15)}
+#attachModal .att-ic{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;box-shadow:0 3px 9px rgba(0,0,0,.3)}
+#attachModal .att-cancel{grid-column:1/-1;background:var(--panel2)!important;padding:13px!important;font-size:15px!important;font-weight:700!important;border-radius:14px!important}
 </style>
 </head>
 <body>
@@ -330,6 +382,7 @@ body.light .day-sep{background:#fff;color:#54656f}
     <div id="searchResults"></div>
     <div id="allUsersList" class="hidden"></div>
     <div id="chatList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <button id="newChatFab" type="button" title="Nayi chat">&#128172;</button>
   </aside>
 
   <main id="chatPane">
@@ -355,10 +408,12 @@ body.light .day-sep{background:#fff;color:#54656f}
       <div id="replyBar"><span class="q" id="replyQuote"></span><button class="icon-btn" id="replyCancel" type="button">&#10005;</button></div>
       <div id="emojiPicker"></div>
       <form class="composer" id="composer">
-        <button class="round-btn" id="emojiBtn" type="button" title="Emoji">&#128512;</button>
-        <button class="round-btn" id="attachBtn" type="button" title="Photo / video bhejo">&#128206;</button>
-        <textarea id="msgInput" rows="1" placeholder="Message likho..."></textarea>
-        <button class="round-btn" id="camRecordBtn" type="button" title="Video bana kar bhejo">&#127909;</button>
+        <div class="composer-pill">
+          <button class="pill-btn" id="emojiBtn" type="button" title="Emoji">&#128512;</button>
+          <textarea id="msgInput" rows="1" placeholder="Message likhein..."></textarea>
+          <button class="pill-btn" id="attachBtn" type="button" title="Attach — photo, video, document">&#128206;</button>
+          <button class="pill-btn" id="camRecordBtn" type="button" title="Camera — tap photo, long-press video">&#128247;</button>
+        </div>
         <button id="micBtn" type="button" title="Voice message">&#127908;</button>
         <button id="sendBtn" type="submit" title="Send">&#10148;</button>
       </form>
@@ -498,23 +553,14 @@ body.light .day-sep{background:#fff;color:#54656f}
   <button class="btn2 danger" id="clearCacheBtn" type="button" style="width:100%">&#128465;&#65039; Cache saaf karein</button>
   <p style="color:var(--muted);font-size:12px;margin-top:6px">Sirf is phone ki local copy saaf hogi — server par chats bilkul safe hain, internet par dobara sync ho jayengi. Logout par bhi har account ka data alag mehfooz rehta hai.</p>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.0.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.1.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
-  <h3>Kya bhejna hai?</h3>
-  <div class="row-btns" style="flex-direction:column">
-    <button class="btn2" id="attachPhotoBtn" type="button">&#128247; Photo bhejo</button>
-    <button class="btn2" id="attachVideoBtn" type="button">&#127909; Video bhejo gallery se (max 30 sec)</button>
-    <button class="btn2" id="attachRecordBtn" type="button">&#128308; Video bana kar bhejo (record)</button>
-    <button class="btn2" id="attachPollBtn" type="button">&#128202; Poll banao</button>
-    <button class="btn2" id="attachStickerBtn" type="button">&#128512; Sticker bhejo</button>
-    <button class="btn2" id="attachViewOnceBtn" type="button">&#128065;&#65039; View-once photo</button>
-    <button class="btn2" id="attachScheduleBtn" type="button">&#128337; Message schedule karo</button>
-    <button class="btn2" id="attachLocationBtn" type="button">&#128205; Location bhejo</button>
-    <button class="btn2" id="attachLiveLocBtn" type="button">&#128205; Live location (15 min)</button>
-    <button class="btn2" id="attachDocBtn" type="button">&#128196; Document / PDF bhejo</button>
-    <button class="btn2 primary" data-close="attachModal">Cancel</button>
+  <div class="sheet-grab"></div>
+  <div class="row-btns">
+    <button class="btn2" id="attachPhotoBtn" type="button"><span class="att-ic" style="background:#e91e63">&#128247;</span><span>Photo</span></button><button class="btn2" id="attachVideoBtn" type="button"><span class="att-ic" style="background:#9c27b0">&#127909;</span><span>Video</span></button><button class="btn2" id="attachRecordBtn" type="button"><span class="att-ic" style="background:#f44336">&#128308;</span><span>Record</span></button><button class="btn2" id="attachDocBtn" type="button"><span class="att-ic" style="background:#5e35b1">&#128196;</span><span>Document</span></button><button class="btn2" id="attachLocationBtn" type="button"><span class="att-ic" style="background:#2e7d32">&#128205;</span><span>Location</span></button><button class="btn2" id="attachLiveLocBtn" type="button"><span class="att-ic" style="background:#00897b">&#128205;</span><span>Live location</span></button><button class="btn2" id="attachPollBtn" type="button"><span class="att-ic" style="background:#ef6c00">&#128202;</span><span>Poll</span></button><button class="btn2" id="attachStickerBtn" type="button"><span class="att-ic" style="background:#00acc1">&#128512;</span><span>Sticker</span></button><button class="btn2" id="attachViewOnceBtn" type="button"><span class="att-ic" style="background:#546e7a">&#128065;&#65039;</span><span>View once</span></button><button class="btn2" id="attachScheduleBtn" type="button"><span class="att-ic" style="background:#6d4c41">&#128337;</span><span>Schedule</span></button>
+    <button class="btn2 primary att-cancel" data-close="attachModal">Cancel</button>
   </div>
 </div></div>
 <div id="forwardModal" class="modal"><div class="box">
@@ -615,6 +661,7 @@ body.light .day-sep{background:#fff;color:#54656f}
 <input type="file" id="docInput" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx" class="file-hidden">
 <div id="imgViewer"><img id="imgViewerImg" alt=""><p id="imgViewerCaption"></p></div>
 <input type="file" id="photoInput" accept="image/*" class="file-hidden">
+<input type="file" id="cameraInput" accept="image/*" capture="environment" class="file-hidden">
 <input type="file" id="profilePhotoInput" accept="image/*" class="file-hidden">
 <input type="file" id="statusPhotoInput" accept="image/*" class="file-hidden">
 <input type="file" id="statusVideoInput" accept="video/*" class="file-hidden">
@@ -1583,6 +1630,7 @@ function initApp() {
   /* ---------- Send + typing ---------- */
   const input = $("msgInput");
   input.addEventListener("input", () => {
+    $("composer").classList.toggle("has-text", !!input.value.trim());
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 130) + "px";
     if (!activeChat) return;
@@ -1648,9 +1696,9 @@ function initApp() {
     ev.preventDefault();
     const text = input.value.trim();
     if (!text) return;
-    if (aiOpen) { input.value = ""; input.style.height = "auto"; await sendAiMessage(text); return; }
+    if (aiOpen) { input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text"); await sendAiMessage(text); return; }
     if (!activeChat) return;
-    input.value = ""; input.style.height = "auto";
+    input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text");
     if (isConnected && !activeChat.isGroup && activeChat.peerUid !== me.uid) {
       const enc = await encryptText(activeChat.peerUid, text).catch(() => null);
       if (enc) { await sendPayload({type: "enc", enc}, "🔒 Encrypted message"); return; }
@@ -2031,18 +2079,45 @@ function initApp() {
     toast(blocked ? "User unblock ho gaya." : "User block ho gaya. Ab aap isay message nahi bhej sakte.");
   });
 
-  /* Emoji picker */
-  const EMOJIS = "😀 😂 🤣 😊 😍 😘 😎 🤔 😴 😢 😭 😡 👍 👎 👏 🙏 💪 ❤️ 🔥 🎉 ✅ ❌ ⭐ 🌙 ☀️ 🍕 ☕ ⚽ 🏏 🚗 🏠 📱 💰 🎁 🌹 😅 😉 😜 🤗 😇 🥳 😱 🤯 👀 💯 🙌 👌 ✌️ 🤝".split(" ");
-  $("emojiPicker").innerHTML = EMOJIS.map(e => `<button type="button">${e}</button>`).join("");
-  $("emojiPicker").querySelectorAll("button").forEach(b =>
-    b.addEventListener("click", () => {
-      const pos = input.selectionStart || input.value.length;
-      input.value = input.value.slice(0, pos) + b.textContent + input.value.slice(pos);
-      input.focus();
-      input.dispatchEvent(new Event("input"));
-    }));
-  $("emojiBtn").addEventListener("click", () => $("emojiPicker").classList.toggle("show"));
-
+  /* Emoji panel — WhatsApp style categories */
+  const EMOJI_CATS = [
+    ["😀","😀 😂 🤣 😊 😍 😘 😎 🤔 😴 😢 😭 😡 😅 😉 😜 🤗 😇 🥳 😱 🤯 🥰 😋 🤩 😏 🙄 😬 🤐 🥺 😤 🤠 🥸 😈 👻 💀 🤖 🎃"],
+    ["👍","👍 👎 👏 🙏 💪 🙌 👌 ✌️ 🤝 👋 🤙 👊 ✊ 🖐️ 🤞 🫶 💅 👀 🧠 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💯 🔥 ✨ ⭐ 🌟 💥 🎉"],
+    ["🐶","🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦆 🦅 🦉 🦋 🌹 🌸 🌻 🌙 ☀️ 🌈 ⚡ ❄️ 🌊"],
+    ["🍕","🍕 🍔 🍟 🌭 🍿 🧂 🥓 🍳 🧇 🥞 🍞 🥐 🍰 🎂 🍦 🍩 🍪 🍫 🍬 ☕ 🍵 🧃 🥤 🍎 🍌 🍇 🍓 🍉 🥭 🍍 🥥"],
+    ["⚽","⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥅 🏏 🏆 🥇 🎮 🎲 🎯 🎸 🎹 🎺 🎻 🎤 🎧 📱 💻 📷 🚗 ✈️ 🚀 🏠 💰 🎁"],
+    ["✅","✅ ❌ ❓ ❗ 💤 💭 💬 🕐 📌 📎 ✂️ 🔒 🔓 🔑 💡 📚 ✏️ 📝 📅 ⏰ 🔔 🎵 🎶 ➕ ➖ ✔️ ☑️ 🔴 🟢 🔵 🟡 🟣"]
+  ];
+  (function buildEmojiPanel(){
+    const picker = $("emojiPicker");
+    picker.innerHTML = '<div class="emoji-tabs">' + EMOJI_CATS.map((c,i)=>
+      `<button type="button" data-cat="${i}" class="${i===0?"sel":""}" title="Emoji">${c[0]}</button>`).join("") +
+      '</div><div class="emoji-grid" id="emojiGrid"></div>';
+    const grid = picker.querySelector("#emojiGrid");
+    function showCat(i){
+      picker.querySelectorAll(".emoji-tabs button").forEach((b,j)=>b.classList.toggle("sel", j===i));
+      grid.innerHTML = EMOJI_CATS[i][1].split(" ").map(e=>`<button type="button">${e}</button>`).join("");
+      grid.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        const pos = input.selectionStart || input.value.length;
+        input.value = input.value.slice(0, pos) + b.textContent + input.value.slice(pos);
+        input.focus();
+        input.dispatchEvent(new Event("input"));
+      }));
+    }
+    picker.querySelectorAll(".emoji-tabs button").forEach(b =>
+      b.addEventListener("click", () => showCat(parseInt(b.dataset.cat,10))));
+    showCat(0);
+  })();
+  $("emojiBtn").addEventListener("click", () => {
+    const p = $("emojiPicker"); p.classList.toggle("show");
+    if (p.classList.contains("show")) input.blur();
+  });
+  input.addEventListener("focus", () => $("emojiPicker").classList.remove("show"));
+  $("newChatFab").addEventListener("click", () => {
+    const usersBtn = document.querySelector('#folderChips [data-folder="users"]');
+    if (usersBtn) usersBtn.click();
+    $("searchInput").focus();
+  });
   /* Photo messages */
   $("attachBtn").addEventListener("click", () => { if (activeChat) $("attachModal").classList.add("show"); });
   $("attachPhotoBtn").addEventListener("click", () => { $("attachModal").classList.remove("show"); $("photoInput").click(); });
@@ -2055,7 +2130,7 @@ function initApp() {
       let image = await compressImage(f, 800, 0.78);
       if (image.length > 650000) image = await compressImage(f, 560, 0.65);
       const caption = input.value.trim();
-      input.value = ""; input.style.height = "auto";
+      input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text");
       await sendPayload({type: "image", image, ...(caption ? {caption} : {})}, "\uD83D\uDCF7 Photo");
     } catch(e) { toast("Photo nahi gayi. Doosri photo try karo."); }
   });
@@ -2535,7 +2610,28 @@ function initApp() {
     $("recPreview").srcObject = null;
     $("recordStatusModal").classList.remove("show");
   }
-  $("camRecordBtn").addEventListener("click", () => openRecordVideo("chat"));
+  /* Camera button: tap = photo capture send, long-press = video record */
+  (function(){
+    const btn = $("camRecordBtn"); let pressT = null, longPressed = false;
+    btn.addEventListener("touchstart", () => { longPressed = false;
+      pressT = setTimeout(() => { longPressed = true; if (activeChat) openRecordVideo("chat"); }, 550); }, {passive:true});
+    btn.addEventListener("touchend", () => clearTimeout(pressT));
+    btn.addEventListener("touchmove", () => clearTimeout(pressT));
+    btn.addEventListener("contextmenu", ev => { ev.preventDefault(); if (activeChat) openRecordVideo("chat"); });
+    btn.addEventListener("click", () => { if (longPressed) { longPressed = false; return; }
+      if (activeChat) $("cameraInput").click(); });
+  })();
+  $("cameraInput").addEventListener("change", async ev => {
+    const f = ev.target.files[0]; ev.target.value = "";
+    if (!f || !activeChat) return;
+    try {
+      let image = await compressImage(f, 800, 0.78);
+      if (image.length > 650000) image = await compressImage(f, 560, 0.65);
+      const caption = input.value.trim();
+      input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text");
+      await sendPayload({type: "image", image, ...(caption ? {caption} : {})}, "\uD83D\uDCF7 Photo");
+    } catch(e) { toast("Photo nahi gayi. Doosri photo try karo."); }
+  });
   $("statusRecordBtn").addEventListener("click", () => { $("statusModal").classList.remove("show"); openRecordVideo("status"); });
   $("recFlipBtn").addEventListener("click", async () => {
     if (!recVid || (recVid.recorder && recVid.recorder.state === "recording")) return;
