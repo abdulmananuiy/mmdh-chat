@@ -297,7 +297,8 @@ function initApp() {
       $("authScreen").classList.remove("hidden");
       return;
     }
-    const snap = await db.ref("users/" + user.uid).get();
+    let snap = await db.ref("users/" + user.uid).get();
+    for (let i = 0; i < 8 && !snap.exists(); i++) { await new Promise(r => setTimeout(r, 700)); snap = await db.ref("users/" + user.uid).get(); }
     if (!snap.exists()) { await auth.signOut(); return; }
     me = {uid: user.uid, ...snap.val()};
     $("authScreen").classList.add("hidden");
