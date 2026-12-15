@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075e54">
 <title>MMDH Chat</title>
-<!-- MMDH Chat v1.3.0 -->
+<!-- MMDH Chat v2.0.0 offline -->
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -17,6 +17,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 button{font-family:inherit;cursor:pointer;border:none}
 input{font-family:inherit}
 .hidden{display:none!important}
+#offlineBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;background:#f0b429;color:#111;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;display:none;box-shadow:0 4px 18px rgba(0,0,0,.45);max-width:94vw;text-align:center}
   .file-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 /* ---------- Auth / setup ---------- */
 .screen{height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 50% -10%,#144d43 0%,var(--bg) 60%)}
@@ -303,6 +304,7 @@ body.light .day-sep{background:#fff;color:#54656f}
 </div>
 
 <!-- App -->
+<div id="offlineBanner">&#128225; Offline hain — purani chats dikh rahi hain, message internet aane par jayega</div>
 <div id="app" class="hidden">
   <aside id="sidebar">
     <div class="side-head">
@@ -614,9 +616,9 @@ body.light .day-sep{background:#fff;color:#54656f}
 <div id="toast"></div>
 <audio id="remoteAudio" autoplay></audio>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase/firebase-app-compat.js"></script>
+<script src="firebase/firebase-auth-compat.js"></script>
+<script src="firebase/firebase-database-compat.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -714,6 +716,100 @@ function initApp() {
   function on(ref, event, fn, errCb) { ref.on(event, fn, errCb); listeners.push({ref, event, fn}); }
   function clearListeners() { listeners.forEach(l => l.ref.off(l.event, l.fn)); listeners = []; }
   let toastTimer = null;
+
+  /* ---------- Offline cache + outbox (WhatsApp style) ---------- */
+  let isConnected = navigator.onLine;
+  let offlineSince = 0;
+  const CACHE_KEY = "mmdh-offline-cache-v1";
+  const OUTBOX_KEY = "mmdh-outbox-v1";
+  function loadCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch(e) { return {}; } }
+  function saveCache(patch) {
+    try {
+      const c = Object.assign(loadCache(), patch, {savedAt: Date.now()});
+      localStorage.setItem(CACHE_KEY, JSON.stringify(c));
+    } catch(e) {
+      // quota full: photos/media hata kar dobara try
+      try {
+        const c = Object.assign(loadCache(), patch, {savedAt: Date.now()});
+        if (c.users) Object.values(c.users).forEach(u => { delete u.photo; if (u.statusPost) { delete u.statusPost.image; delete u.statusPost.video; } });
+        if (c.messages) Object.values(c.messages).forEach(ms => Object.values(ms).forEach(m => { delete m.image; }));
+        localStorage.setItem(CACHE_KEY, JSON.stringify(c));
+      } catch(e2) {}
+    }
+  }
+  function stripMsg(m) {
+    const o = {...m};
+    ["video","audio","doc"].forEach(k => { if (o[k] && o[k].length > 120000) { o[k] = ""; o.offlineMedia = true; } });
+    if (o.image && o.image.length > 250000) { o.image = ""; o.offlineMedia = true; }
+    if (o.reactions) o.reactions = {...o.reactions};
+    return o;
+  }
+  function stripUser(u) {
+    if (!u) return u;
+    const o = {username:u.username, displayName:u.displayName, about:u.about, verified:!!u.verified,
+      online:false, lastSeen:u.lastSeen, publicKey:u.publicKey, privacy:u.privacy};
+    if (u.photo && u.photo.length < 90000) o.photo = u.photo;
+    if (u.statusPost) {
+      o.statusPost = {...u.statusPost};
+      if (o.statusPost.video && o.statusPost.video.length > 400000) { o.statusPost.video = ""; o.statusPost.offlineMedia = true; }
+      if (o.statusPost.image && o.statusPost.image.length > 250000) o.statusPost.image = "";
+    }
+    return o;
+  }
+  function cacheProfile() {
+    if (!me) return;
+    const prof = stripUser(me);
+    prof.settings = me.settings; prof.blocked = me.blocked; prof.uid = me.uid;
+    if (me.photo && me.photo.length < 90000) prof.photo = me.photo;
+    saveCache({uid: me.uid, profile: prof});
+  }
+  function loadOutbox() { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]"); } catch(e) { return []; } }
+  function saveOutbox(q) { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(q)); } catch(e) {} }
+  function updateOfflineBanner() {
+    const b = $("offlineBanner"); if (!b) return;
+    const offline = !isConnected || !navigator.onLine;
+    if (offline && me) {
+      if (!offlineSince) offlineSince = Date.now();
+      // shuru ke 2.5s banner na dikhao (connection check ho raha hota hai)
+      b.style.display = (Date.now() - offlineSince > 2500 || !navigator.onLine) ? "block" : "none";
+      if (b.style.display === "none") setTimeout(updateOfflineBanner, 2600);
+    } else { offlineSince = 0; b.style.display = "none"; }
+  }
+  function withTimeout(promise, ms) {
+    return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+  }
+  db.ref(".info/connected").on("value", snap => {
+    isConnected = snap.val() === true;
+    updateOfflineBanner();
+    if (isConnected && me) flushOutbox();
+  });
+  window.addEventListener("online", () => { updateOfflineBanner(); if (me) flushOutbox(); });
+  window.addEventListener("offline", () => { isConnected = false; updateOfflineBanner(); });
+  let flushingOutbox = false;
+  async function flushOutbox() {
+    if (flushingOutbox || !me || !isConnected) return;
+    let q = loadOutbox();
+    if (!q.length) return;
+    flushingOutbox = true;
+    try {
+      for (const item of [...q]) {
+        if (item.fromUid && item.fromUid !== me.uid) continue;
+        const target = {chatId:item.chatId, peerUid:item.peerUid, peerUsername:item.peerUsername,
+          peerName:item.peerName, isGroup:!!item.isGroup, members:item.members || {}};
+        let payload = item.payload;
+        if (payload.text && !target.isGroup && target.peerUid !== me.uid) {
+          const enc = await encryptText(target.peerUid, payload.text).catch(() => null);
+          if (enc) payload = {type:"enc", enc};
+        }
+        await sendPayload(payload, item.lastMessage, target, {fromOutbox:true, replyTo:item.replyTo || null});
+        q = loadOutbox().filter(x => x.id !== item.id);
+        saveOutbox(q);
+      }
+      if (activeChat) listenMessagesRefresh();
+      toast("Offline messages bhej diye gaye ✅");
+    } catch(e) { /* internet phir gaya, queue mehfooz hai */ }
+    flushingOutbox = false;
+  }
   function toast(msg) {
     const t = $("toast"); t.textContent = msg; t.style.display = "block";
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = "none", 3800);
@@ -861,10 +957,26 @@ function initApp() {
       $("authScreen").classList.remove("hidden");
       return;
     }
-    let snap = await db.ref("users/" + user.uid).get();
-    for (let i = 0; i < 8 && !snap.exists(); i++) { await new Promise(r => setTimeout(r, 700)); snap = await db.ref("users/" + user.uid).get(); }
-    if (!snap.exists()) { await auth.signOut(); return; }
-    me = {uid: user.uid, ...snap.val()};
+    let snap = null;
+    try {
+      snap = await withTimeout(db.ref("users/" + user.uid).get(), 4000);
+      for (let i = 0; i < 8 && !snap.exists() && isConnected; i++) { await new Promise(r => setTimeout(r, 700)); snap = await db.ref("users/" + user.uid).get(); }
+    } catch(e) { snap = null; }
+    if (!snap || !snap.exists()) {
+      const c = loadCache();
+      if (c.profile && c.uid === user.uid) {
+        me = {uid: user.uid, ...c.profile};   // offline: cached profile, signOut NAHI
+      } else if (snap && isConnected) { await auth.signOut(); return; }
+      else {
+        // offline + pehli dafa (cache nahi): login screen par wapas, signOut nahi
+        $("app").classList.add("hidden"); $("authScreen").classList.remove("hidden");
+        toast("Internet nahi hai aur is device par pehle login nahi hua. Internet se ek dafa login karein, phir offline bhi chalega.");
+        return;
+      }
+    } else {
+      me = {uid: user.uid, ...snap.val()};
+      cacheProfile();
+    }
     rememberAccount(me.username);
     $("authScreen").classList.add("hidden");
     $("app").classList.remove("hidden");
@@ -884,6 +996,8 @@ function initApp() {
     loadSubscriptions();
     loadUsersCache();
     loadChatList();
+    updateOfflineBanner();
+    if (isConnected) flushOutbox();
   });
 
   function setupPresence() {
@@ -901,6 +1015,11 @@ function initApp() {
   /* ---------- Fast search cache ---------- */
   let usersRootOk = false;
   function loadUsersCache() {
+    const cachedUsers = loadCache().users;
+    if (cachedUsers && loadCache().uid === me.uid) {
+      Object.entries(cachedUsers).forEach(([uid, u]) => usersCache.set(uid, u));
+      renderStatusRow();
+    }
     on(db.ref("users"), "value", snap => {
       usersRootOk = true;
       usersCache.clear();
@@ -911,6 +1030,11 @@ function initApp() {
         $("myPhoto").innerHTML = avatarInner(me, me.displayName, me.uid); }
       rebuildPremium();
       renderStatusRow();
+      const toCache = {};
+      let n = 0;
+      usersCache.forEach((u, uid) => { if (n++ < 200) toCache[uid] = stripUser(u); });
+      saveCache({uid: me.uid, users: toCache});
+      cacheProfile();
       if (!window._deepLinkDone) {
         window._deepLinkDone = true;
         const callUser = new URLSearchParams(location.search).get("call");
@@ -955,6 +1079,11 @@ function initApp() {
 
   /* ---------- Chat list ---------- */
   function loadChatList() {
+    const c0 = loadCache();
+    if (c0.chats && c0.uid === me.uid && c0.chats.length) {
+      myChats = c0.chats;
+      try { renderChatListFromCache(); } catch(e) {}
+    }
     on(db.ref("userChats/" + me.uid), "value", snap => {
       const chats = [];
       snap.forEach(child => { const v = child.val() || {}; if (v.peerUid) chats.push({chatId: child.key, ...v}); });
@@ -974,6 +1103,7 @@ function initApp() {
       prevChatState = new Map(chats.map(c => [c.chatId, {unread: c.unread || 0, lastTime: c.lastTime || 0}]));
       chats.sort((a,b) => ((b.pinned?1:0) - (a.pinned?1:0)) || ((b.lastTime||0) - (a.lastTime||0)));
       myChats = chats;
+      saveCache({uid: me.uid, chats: chats.map(c => { const o = {...c}; delete o.starred; return o; })});
       const visible = chats.filter(c => (showArchived ? c.archived : !c.archived) && folderMatch(c));
       const archCount = chats.filter(c => c.archived).length;
       const list = $("chatList");
@@ -1138,17 +1268,22 @@ function initApp() {
     aiOpen = false;
     clearChatListeners();
     const chatId = chatIdFor(me.uid, peerUid);
-    const peerSnap = await db.ref("users/" + peerUid).get();
-    const peer = peerSnap.exists() ? peerSnap.val() : {username: peerUsername, displayName: peerUsername};
+    let peer = usersCache.get(peerUid) || null;
+    try {
+      const peerSnap = await withTimeout(db.ref("users/" + peerUid).get(), 3500);
+      if (peerSnap.exists()) peer = peerSnap.val();
+    } catch(e) {}
+    if (!peer) peer = {username: peerUsername, displayName: peerUsername};
     activeChat = {chatId, peerUid, peerUsername: peer.username || peerUsername, peerName: peer.displayName || peerUsername, isGroup: false};
     replyTo = null; $("replyBar").classList.remove("show");
     document.querySelector(".call-btns").style.display = "flex";
-    const myChatSnap = await db.ref(`userChats/${me.uid}/${chatId}`).get();
-    clearedAt = (myChatSnap.val() || {}).clearedAt || 0;
+    let myChatVal = {};
+    try { myChatVal = (await withTimeout(db.ref(`userChats/${me.uid}/${chatId}`).get(), 3500)).val() || {}; } catch(e) {}
+    clearedAt = myChatVal.clearedAt || 0;
     peerReadAll = false;
-    starredSet = new Set(Object.keys((myChatSnap.val() || {}).starred || {}));
-    disappearing = !!(myChatSnap.val() || {}).disappearing;
-    disappearingHours = (myChatSnap.val() || {}).disappearingHours || 24;
+    starredSet = new Set(Object.keys(myChatVal.starred || {}));
+    disappearing = !!myChatVal.disappearing;
+    disappearingHours = myChatVal.disappearingHours || 24;
 
     $("welcome").classList.add("hidden");
     const view = $("chatView");
@@ -1195,15 +1330,38 @@ function initApp() {
     $("msgInput").focus();
   }
 
+  function listenMessagesRefresh() {
+    if (!activeChat) return;
+    const c = loadCache();
+    const msgs = (c.messages || {})[activeChat.chatId];
+    if (msgs) renderMessagesObj(msgs);
+  }
   function listenMessages() {
     const chatId = activeChat.chatId;
+    listenMessagesRefresh();   // cached messages foran (offline bhi)
     con(db.ref(`chats/${chatId}/messages`).limitToLast(100), "value", snap => {
+      const obj = {};
+      snap.forEach(child => { obj[child.key] = child.val(); });
+      const keys = Object.keys(obj).slice(-50);
+      const toCache = {};
+      keys.forEach(k => { toCache[k] = stripMsg(obj[k]); });
+      const c = loadCache();
+      const allMsgs = c.messages || {};
+      allMsgs[chatId] = toCache;
+      // sirf aakhri 30 chats cache rakho
+      const chatKeys = Object.keys(allMsgs);
+      if (chatKeys.length > 30) chatKeys.slice(0, chatKeys.length - 30).forEach(k => delete allMsgs[k]);
+      saveCache({uid: me.uid, messages: allMsgs});
+      renderMessagesObj(obj);
+    });
+  }
+  function renderMessagesObj(obj) {
+      const chatId = activeChat.chatId;
       const box = $("messages");
       const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
       let html = "", lastDay = "";
       currentMessages = {};
-      snap.forEach(child => {
-        const m = child.val(); const mid = child.key;
+      Object.entries(obj).forEach(([mid, m]) => {
         currentMessages[mid] = m;
         if ((m.time || 0) <= clearedAt) return;
         if (disappearing && (m.time || 0) < Date.now() - (disappearingHours || 24) * 3600 * 1000) return;
@@ -1263,23 +1421,28 @@ function initApp() {
           if (el) el.textContent = "🔒 " + plain;
         }
       });
+      // offline queue walay messages clock ke saath
+      loadOutbox().filter(q => q.chatId === chatId && (!q.fromUid || q.fromUid === me.uid)).forEach(q => {
+        html += `<div class="msg me" style="opacity:.75">${esc(q.payload.text || q.lastMessage || "")}<span class="meta">${fmtClock(q.time)} &#128339;</span></div>`;
+      });
+      box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
       renderTicks();
       if (nearBottom) box.scrollTop = box.scrollHeight;
-      db.ref(`userChats/${me.uid}/${chatId}`).update({unread: 0});
-    });
+      if (isConnected) db.ref(`userChats/${me.uid}/${chatId}`).update({unread: 0});
   }
 
   async function openGroup(c) {
     aiOpen = false;
     clearChatListeners();
     replyTo = null; $("replyBar").classList.remove("show");
-    const metaSnap = await db.ref(`chats/${c.chatId}/meta`).get();
-    const meta = metaSnap.val() || {};
+    let meta = {};
+    try { meta = (await withTimeout(db.ref(`chats/${c.chatId}/meta`).get(), 3500)).val() || {}; } catch(e) {}
     activeChat = {chatId: c.chatId, peerUid: null, peerUsername: "", peerName: meta.name || c.peerName || "Group",
       isGroup: true, members: meta.members || c.members || {}};
-    const myChatSnap = await db.ref(`userChats/${me.uid}/${c.chatId}`).get();
-    clearedAt = (myChatSnap.val() || {}).clearedAt || 0;
-    starredSet = new Set(Object.keys((myChatSnap.val() || {}).starred || {}));
+    let myChatVal2 = {};
+    try { myChatVal2 = (await withTimeout(db.ref(`userChats/${me.uid}/${c.chatId}`).get(), 3500)).val() || {}; } catch(e) {}
+    clearedAt = myChatVal2.clearedAt || 0;
+    starredSet = new Set(Object.keys(myChatVal2.starred || {}));
     $("welcome").classList.add("hidden");
     const view = $("chatView");
     view.classList.remove("hidden"); view.style.display = "flex";
@@ -1326,18 +1489,35 @@ function initApp() {
     if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("composer").requestSubmit(); }
   });
 
-  async function sendPayload(payload, lastMessage) {
-    const {chatId, peerUid, peerUsername, peerName} = activeChat;
+  async function sendPayload(payload, lastMessage, target, opts) {
+    target = target || activeChat; opts = opts || {};
+    const {chatId, peerUid, peerUsername, peerName} = target;
     if (myBanUntil > Date.now()) { toast("Account band hai — message nahi bhej sakte."); return; }
-    if (!activeChat.isGroup && peerUid !== me.uid && await targetBanned(peerUid, peerUsername)) { toast("Is user ka account band hai."); return; }
-    if (!activeChat.isGroup && me.blocked && me.blocked[peerUid]) { toast("Ye user blocked hai. Chat info se unblock karo."); return; }
+    if (!isConnected && !opts.fromOutbox) {
+      if (payload.text || payload.type === "sticker") {
+        const q = loadOutbox();
+        q.push({id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), fromUid: me.uid,
+          chatId, peerUid, peerUsername, peerName, isGroup: !!target.isGroup, members: target.members || {},
+          payload, lastMessage, replyTo: replyTo || null, time: Date.now()});
+        saveOutbox(q);
+        replyTo = null; $("replyBar").classList.remove("show");
+        toast("Offline hain — message queue mein hai, internet aane par khud chala jayega \u{1F550}");
+        listenMessagesRefresh();
+        return;
+      }
+      toast("Offline hain — photo/voice/video internet aane par bhej sakenge. Text message queue ho jata hai.");
+      return;
+    }
+    if (!target.isGroup && peerUid !== me.uid && await targetBanned(peerUid, peerUsername)) { toast("Is user ka account band hai."); return; }
+    if (!target.isGroup && me.blocked && me.blocked[peerUid]) { toast("Ye user blocked hai. Chat info se unblock karo."); return; }
     const now = Date.now();
     db.ref(`typing/${chatId}/${me.uid}`).remove();
     const msg = {sender: me.uid, time: now, ...payload};
-    if (replyTo) { msg.replyTo = replyTo; replyTo = null; $("replyBar").classList.remove("show"); }
+    const rt = opts.replyTo !== undefined ? opts.replyTo : replyTo;
+    if (rt) { msg.replyTo = rt; if (opts.replyTo === undefined) { replyTo = null; $("replyBar").classList.remove("show"); } }
     await db.ref(`chats/${chatId}/messages`).push(msg);
-    if (activeChat.isGroup) {
-      const members = activeChat.members || {};
+    if (target.isGroup) {
+      const members = target.members || {};
       await Promise.all(Object.keys(members).map(async uid => {
         const ref = db.ref(`userChats/${uid}/${chatId}`);
         await ref.update({peerUid: "group", peerUsername: "", peerName, isGroup: true, members, lastMessage, lastTime: now, ...(uid === me.uid ? {unread: 0} : {})});
@@ -1364,7 +1544,7 @@ function initApp() {
     if (aiOpen) { input.value = ""; input.style.height = "auto"; await sendAiMessage(text); return; }
     if (!activeChat) return;
     input.value = ""; input.style.height = "auto";
-    if (!activeChat.isGroup && activeChat.peerUid !== me.uid) {
+    if (isConnected && !activeChat.isGroup && activeChat.peerUid !== me.uid) {
       const enc = await encryptText(activeChat.peerUid, text).catch(() => null);
       if (enc) { await sendPayload({type: "enc", enc}, "🔒 Encrypted message"); return; }
     }
@@ -2496,7 +2676,7 @@ function initApp() {
   }
   async function checkMyBan() {
     try {
-      const snap = await db.ref("reports/" + me.uid).get();
+      const snap = await withTimeout(db.ref("reports/" + me.uid).get(), 3000);
       const info = banInfoFromReports(snap.val(), me.username);
       myBanUntil = info.banUntil;
       if (info.banUntil > Date.now()) {
@@ -2549,7 +2729,7 @@ function initApp() {
   async function targetBanned(uid, username) {
     if (BAN_EXEMPT.includes((username || "").toLowerCase())) return false;
     try {
-      const snap = await db.ref("reports/" + uid).get();
+      const snap = await withTimeout(db.ref("reports/" + uid).get(), 3000);
       return banInfoFromReports(snap.val(), username).banUntil > Date.now();
     } catch(e) { return false; }
   }
