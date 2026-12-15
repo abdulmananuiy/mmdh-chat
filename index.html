@@ -185,7 +185,9 @@ body.light .day-sep{background:#fff;color:#54656f}
   #sidebar{width:100%}
   #chatPane{position:fixed;inset:0;transform:translateX(100%);transition:transform .22s ease;z-index:5}
   #app.chat-open #chatPane{transform:none}
-  #app.chat-open #newChatFab{display:none!important}
+  /* Dono sabz button right side stacked: send/mic neeche composer mein, nayi-chat FAB us ke upar */
+  #app.chat-open #newChatFab{position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:6}
+  body.kb-open #app.chat-open #newChatFab,body.emoji-open #app.chat-open #newChatFab{display:none!important}
   #backBtn{display:block}
   .msg{max-width:82%}
   #messages{padding:14px 12px 8px}
@@ -276,7 +278,7 @@ body.light .day-sep{background:#fff;color:#54656f}
 .status-item.seen .ring{background:#5a6b74}
 .status-item.mine .ring{background:#5a6b74}
 .status-item.mine.has .ring{background:conic-gradient(from 210deg,#25d366,#128c7e,#25d366)}
-#newChatFab{position:absolute;right:18px;bottom:22px;width:58px;height:58px;border-radius:18px;background:#25d366;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45);z-index:4;transition:transform .15s ease}
+#newChatFab{position:absolute;right:18px;bottom:22px;width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45);z-index:4;transition:transform .15s ease}
 #newChatFab:active{transform:scale(.93)}
 /* Composer pill */
 .composer{align-items:flex-end;gap:8px;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
@@ -797,7 +799,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "2.4.1";
+  const APP_VERSION = "2.4.2";
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").then(reg => {
       reg.addEventListener("updatefound", () => {
@@ -2289,10 +2291,13 @@ function initApp() {
   })();
   $("emojiBtn").addEventListener("click", () => {
     const p = $("emojiPicker"); p.classList.toggle("show");
+    document.body.classList.toggle("emoji-open", p.classList.contains("show"));
     if (p.classList.contains("show")) input.blur();
   });
-  input.addEventListener("focus", () => $("emojiPicker").classList.remove("show"));
+  input.addEventListener("focus", () => { $("emojiPicker").classList.remove("show"); document.body.classList.remove("emoji-open"); document.body.classList.add("kb-open"); });
+  input.addEventListener("blur", () => setTimeout(() => document.body.classList.remove("kb-open"), 150));
   $("newChatFab").addEventListener("click", () => {
+    $("app").classList.remove("chat-open");
     const usersBtn = document.querySelector('#folderChips [data-folder="users"]');
     if (usersBtn) usersBtn.click();
     $("searchInput").focus();
