@@ -84,6 +84,34 @@ input{font-family:inherit}
 .composer textarea{flex:1;resize:none;border:none;outline:none;background:var(--panel2);color:var(--text);border-radius:26px;padding:14px 18px;font-size:16px;font-family:inherit;max-height:130px;line-height:1.35}
 #sendBtn{width:52px;height:52px;border-radius:50%;background:var(--accent);color:#06281c;font-size:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 #sendBtn:disabled{opacity:.5}
+
+/* ---------- Voice / calls ---------- */
+#micBtn{width:52px;height:52px;border-radius:50%;background:var(--panel2);color:var(--text);font-size:21px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#micBtn.recording{background:var(--danger);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#recordBar{display:none;align-items:center;gap:12px;padding:10px 16px;background:#2a1618;color:#ffb3ba;font-size:15px}
+#recordBar.show{display:flex}
+#recordBar .dot{width:12px;height:12px;border-radius:50%;background:var(--danger);animation:pulse 1s infinite}
+#recordBar button{background:transparent;color:var(--text);font-size:15px;font-weight:700;padding:6px 10px}
+.msg audio{width:230px;max-width:62vw;height:38px;display:block}
+.voice-meta{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(233,237,239,.85)}
+.call-btns{display:flex;gap:2px}
+.call-btns button{background:transparent;color:var(--text);font-size:21px;padding:9px;border-radius:50%;line-height:1}
+.call-btns button:hover{background:#2a3942}
+.overlay{position:fixed;inset:0;background:rgba(3,10,13,.96);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+.overlay.show{display:flex}
+.overlay .big-avatar{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:#fff;background:var(--green2)}
+.overlay h2{font-size:26px}
+.overlay p{color:var(--muted)}
+.call-actions{display:flex;gap:22px;margin-top:18px;align-items:center}
+.call-actions button{width:64px;height:64px;border-radius:50%;font-size:26px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--panel2)}
+.call-actions .accept{background:var(--accent);color:#06281c}
+.call-actions .reject,.call-actions .end{background:#e5484d;transform:rotate(135deg)}
+.call-actions button.off{background:#e5484d}
+#remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
+#localVideo{position:absolute;right:16px;top:16px;width:110px;height:150px;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.4);background:#000;display:none;z-index:2}
+#callScreen .call-ui{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:14px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#233138;color:var(--text);padding:12px 18px;border-radius:24px;font-size:14.5px;z-index:60;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @media(max-width:760px){
   #sidebar{width:100%}
   #chatPane{position:fixed;inset:0;transform:translateX(100%);transition:transform .22s ease;z-index:5}
@@ -159,15 +187,47 @@ input{font-family:inherit}
         <button class="icon-btn" id="backBtn">&#8592;</button>
         <div class="avatar" id="peerAvatar">?</div>
         <div class="who"><b id="peerName"></b><span id="peerStatus"></span></div>
+        <div class="call-btns">
+          <button id="audioCallBtn" title="Voice call">&#128222;</button>
+          <button id="videoCallBtn" title="Video call">&#128249;</button>
+        </div>
       </div>
       <div id="messages"></div>
+      <div id="recordBar"><span class="dot"></span><span>Recording <b id="recordTime">0:00</b></span><span style="flex:1"></span><button id="recordCancel" type="button">Cancel</button><button id="recordSend" type="button">Send &#10148;</button></div>
       <form class="composer" id="composer">
         <textarea id="msgInput" rows="1" placeholder="Message likho..."></textarea>
+        <button id="micBtn" type="button" title="Voice message">&#127908;</button>
         <button id="sendBtn" type="submit" title="Send">&#10148;</button>
       </form>
     </div>
   </main>
 </div>
+
+<div id="incomingCall" class="overlay">
+  <div class="big-avatar" id="incomingAvatar">?</div>
+  <h2 id="incomingName"></h2>
+  <p id="incomingType">Incoming call...</p>
+  <div class="call-actions">
+    <button class="reject" id="rejectCallBtn" title="Reject">&#128222;</button>
+    <button class="accept" id="acceptCallBtn" title="Accept">&#128222;</button>
+  </div>
+</div>
+<div id="callScreen" class="overlay">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <div class="call-ui">
+    <div class="big-avatar" id="callAvatar">?</div>
+    <h2 id="callName"></h2>
+    <p id="callStatus">Calling...</p>
+    <div class="call-actions">
+      <button id="muteBtn" title="Mute">&#127908;</button>
+      <button class="end" id="endCallBtn" title="End call">&#128222;</button>
+      <button id="camBtn" title="Camera">&#128249;</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<audio id="remoteAudio" autoplay></audio>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -207,6 +267,12 @@ function initApp() {
   let peerOnline = false;
   let peerReadAll = false;
   let typingTimer = null;
+  let usersCache = new Map();   // uid -> {username, displayName, online}
+  let searchTimer = null;
+  let call = null;              // active call state
+  let pendingIncoming = null;   // {chatId, callId, data}
+  const handledCalls = new Set();
+  const callListeners = new Map(); // chatId -> {ref, fn}
 
   const USERNAME_RE = /^[a-z0-9._]{3,20}$/;
   const emailFor = u => u + "@mmdhchat.app";
@@ -236,6 +302,12 @@ function initApp() {
   }
   function on(ref, event, fn) { ref.on(event, fn); listeners.push({ref, event, fn}); }
   function clearListeners() { listeners.forEach(l => l.ref.off(l.event, l.fn)); listeners = []; }
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.style.display = "block";
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = "none", 3800);
+  }
+  const fmtDur = sec => Math.floor(sec/60) + ":" + String(Math.round(sec%60)).padStart(2,"0");
 
   /* ---------- Auth UI ---------- */
   function showError(msg) {
@@ -292,7 +364,8 @@ function initApp() {
     clearListeners();
     activeChat = null;
     if (!user) {
-      me = null;
+      me = null; usersCache.clear();
+      callListeners.forEach(l => l.ref.off("value", l.fn)); callListeners.clear();
       $("app").classList.add("hidden");
       $("authScreen").classList.remove("hidden");
       return;
@@ -306,6 +379,7 @@ function initApp() {
     $("myName").textContent = me.displayName || me.username;
     $("myUsername").textContent = "@" + me.username;
     setupPresence();
+    loadUsersCache();
     loadChatList();
   });
 
@@ -324,11 +398,20 @@ function initApp() {
     await auth.signOut();
   });
 
+  /* ---------- Fast search cache ---------- */
+  function loadUsersCache() {
+    on(db.ref("users"), "value", snap => {
+      usersCache.clear();
+      snap.forEach(child => usersCache.set(child.key, child.val() || {}));
+    });
+  }
+
   /* ---------- Chat list ---------- */
   function loadChatList() {
     on(db.ref("userChats/" + me.uid), "value", snap => {
       const chats = [];
-      snap.forEach(child => chats.push({chatId: child.key, ...child.val()}));
+      snap.forEach(child => { const v = child.val() || {}; if (v.peerUid) chats.push({chatId: child.key, ...v}); });
+      chats.forEach(c => watchIncomingCalls(c.chatId));
       chats.sort((a,b) => (b.lastTime||0) - (a.lastTime||0));
       const list = $("chatList");
       if (!chats.length) {
@@ -348,41 +431,59 @@ function initApp() {
     });
   }
 
-  /* ---------- Username search ---------- */
-  let searchSeq = 0;
-  $("searchInput").addEventListener("input", async ev => {
+  /* ---------- Username search (fast, local cache) ---------- */
+  function renderSearchResults(box, hits) {
+    if (!hits.length) {
+      box.innerHTML = '<div class="empty" style="padding:16px">Koi user nahi mila.<br>Username theek se likho.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="result-label">Users</div>' + hits.map(h => `
+      <div class="chat-item" data-peer="${esc(h.uid)}" data-username="${esc(h.username)}">
+        <div class="avatar" style="background:${colorFor(h.username)}">${esc(initial(h.displayName))}${h.online ? '<span class="dot"></span>' : ""}</div>
+        <div class="chat-meta"><b>${esc(h.displayName)}</b><div class="last">@${esc(h.username)}${h.online ? " &middot; online" : ""}</div></div>
+      </div>`).join("");
+    box.querySelectorAll(".chat-item").forEach(el =>
+      el.addEventListener("click", () => {
+        $("searchInput").value = ""; box.innerHTML = "";
+        openChat(el.dataset.peer, el.dataset.username);
+      }));
+  }
+  $("searchInput").addEventListener("input", ev => {
     const q = ev.target.value.trim().toLowerCase();
     const box = $("searchResults");
-    const seq = ++searchSeq;
+    clearTimeout(searchTimer);
     if (!q) { box.innerHTML = ""; return; }
-    try {
-      const snap = await db.ref("usernames").orderByKey().startAt(q).endAt(q + "\uf8ff").limitToFirst(10).get();
-      if (seq !== searchSeq) return;
-      const hits = [];
-      snap.forEach(child => { if (child.val() !== me.uid) hits.push({username: child.key, uid: child.val()}); });
-      if (!hits.length) {
-        box.innerHTML = '<div class="empty" style="padding:16px">Koi user nahi mila.<br>Username theek se likho.</div>';
+    searchTimer = setTimeout(async () => {
+      if (usersCache.size) {
+        const hits = [];
+        usersCache.forEach((u, uid) => {
+          if (uid === me.uid || !u.username) return;
+          const un = u.username.toLowerCase(), dn = (u.displayName || "").toLowerCase();
+          let rank = -1;
+          if (un === q) rank = 0;
+          else if (un.startsWith(q)) rank = 1;
+          else if (dn.startsWith(q)) rank = 2;
+          else if (un.includes(q) || dn.includes(q)) rank = 3;
+          if (rank >= 0) hits.push({uid, username: u.username, displayName: u.displayName || u.username, online: !!u.online, rank});
+        });
+        hits.sort((a,b) => a.rank - b.rank || a.username.localeCompare(b.username));
+        renderSearchResults(box, hits.slice(0, 12));
         return;
       }
-      // fetch display names
-      const withNames = await Promise.all(hits.map(async h => {
-        const u = await db.ref("users/" + h.uid).get();
-        return {...h, displayName: u.exists() ? u.val().displayName : h.username, online: u.exists() && u.val().online};
-      }));
-      if (seq !== searchSeq) return;
-      box.innerHTML = '<div class="result-label">Users</div>' + withNames.map(h => `
-        <div class="chat-item" data-peer="${esc(h.uid)}" data-username="${esc(h.username)}">
-          <div class="avatar" style="background:${colorFor(h.username)}">${esc(initial(h.displayName))}${h.online ? '<span class="dot"></span>' : ""}</div>
-          <div class="chat-meta"><b>${esc(h.displayName)}</b><div class="last">@${esc(h.username)}</div></div>
-        </div>`).join("");
-      box.querySelectorAll(".chat-item").forEach(el =>
-        el.addEventListener("click", () => {
-          $("searchInput").value = ""; box.innerHTML = "";
-          openChat(el.dataset.peer, el.dataset.username);
+      // fallback: server prefix query (cache abhi load nahi hua)
+      try {
+        const snap = await db.ref("usernames").orderByKey().startAt(q).endAt(q + "\uf8ff").limitToFirst(10).get();
+        const raw = [];
+        snap.forEach(child => { if (child.val() !== me.uid) raw.push({username: child.key, uid: child.val()}); });
+        const hits = await Promise.all(raw.map(async h => {
+          const u = await db.ref("users/" + h.uid).get();
+          return {...h, displayName: u.exists() ? u.val().displayName : h.username, online: u.exists() && u.val().online};
         }));
-    } catch (err) {
-      if (seq === searchSeq) box.innerHTML = '<div class="empty" style="padding:16px">Search mein masla aaya. Dobara try karo.</div>';
-    }
+        renderSearchResults(box, hits);
+      } catch (err) {
+        box.innerHTML = '<div class="empty" style="padding:16px">Search mein masla aaya. Dobara try karo.</div>';
+      }
+    }, 120);
   });
 
   /* ---------- Chat screen ---------- */
@@ -447,7 +548,10 @@ function initApp() {
           html += `<div class="day-sep">${esc(label)}</div>`;
         }
         const mine = m.sender === me.uid;
-        html += `<div class="msg ${mine ? "me" : "peer"}">${esc(m.text)}<span class="meta">${fmtClock(m.time)}${mine ? `<span class="ticks" data-tick>&#10003;</span>` : ""}</span></div>`;
+        const body = (m.type === "voice" && m.audio)
+          ? `<div class="voice-meta">&#127908; Voice &middot; ${fmtDur(m.duration || 0)}</div><audio controls preload="metadata" src="${esc(m.audio)}"></audio>`
+          : esc(m.text);
+        html += `<div class="msg ${mine ? "me" : "peer"}">${body}<span class="meta">${fmtClock(m.time)}${mine ? `<span class="ticks" data-tick>&#10003;</span>` : ""}</span></div>`;
       });
       box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
       renderTicks();
@@ -488,27 +592,301 @@ function initApp() {
     if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("composer").requestSubmit(); }
   });
 
+  async function sendPayload(payload, lastMessage) {
+    const {chatId, peerUid, peerUsername, peerName} = activeChat;
+    const now = Date.now();
+    db.ref(`typing/${chatId}/${me.uid}`).remove();
+    await db.ref(`chats/${chatId}/messages`).push({sender: me.uid, time: now, ...payload});
+    await db.ref(`userChats/${me.uid}/${chatId}`).update({
+      peerUid, peerUsername, peerName, lastMessage, lastTime: now, unread: 0
+    });
+    const peerChatRef = db.ref(`userChats/${peerUid}/${chatId}`);
+    await peerChatRef.update({
+      peerUid: me.uid, peerUsername: me.username, peerName: me.displayName,
+      lastMessage, lastTime: now
+    });
+    await peerChatRef.child("unread").transaction(v => (v || 0) + 1);
+    const box = $("messages");
+    box.scrollTop = box.scrollHeight;
+  }
   $("composer").addEventListener("submit", async ev => {
     ev.preventDefault();
     const text = input.value.trim();
     if (!text || !activeChat) return;
     input.value = ""; input.style.height = "auto";
-    const {chatId, peerUid, peerUsername, peerName} = activeChat;
-    const now = Date.now();
-    db.ref(`typing/${chatId}/${me.uid}`).remove();
-    await db.ref(`chats/${chatId}/messages`).push({sender: me.uid, text, time: now});
-    await db.ref(`userChats/${me.uid}/${chatId}`).update({
-      peerUid, peerUsername, peerName, lastMessage: text, lastTime: now, unread: 0
-    });
-    const peerChatRef = db.ref(`userChats/${peerUid}/${chatId}`);
-    await peerChatRef.update({
-      peerUid: me.uid, peerUsername: me.username, peerName: me.displayName,
-      lastMessage: text, lastTime: now
-    });
-    await peerChatRef.child("unread").transaction(v => (v || 0) + 1);
-    const box = $("messages");
-    box.scrollTop = box.scrollHeight;
+    await sendPayload({text}, text);
   });
+
+  /* ---------- Voice messages ---------- */
+  let recorder = null, recChunks = [], recStream = null, recStart = 0, recTimer = null, recCancelled = false;
+  $("micBtn").addEventListener("click", async () => {
+    if (!activeChat) return;
+    if (recorder && recorder.state === "recording") { stopRecording(false); return; }
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({audio: true});
+    } catch (e) { toast("Mic ki permission do taake voice message bhej sako."); return; }
+    const mime = ["audio/webm;codecs=opus","audio/webm","audio/mp4",""].find(m => !m || (window.MediaRecorder && MediaRecorder.isTypeSupported(m)));
+    try { recorder = new MediaRecorder(recStream, mime ? {mimeType: mime, audioBitsPerSecond: 32000} : undefined); }
+    catch (e) { toast("Is browser mein voice recording support nahi hai."); recStream.getTracks().forEach(t=>t.stop()); return; }
+    recChunks = []; recCancelled = false;
+    recorder.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+    recorder.onstop = finishRecording;
+    recorder.start();
+    recStart = Date.now();
+    $("micBtn").classList.add("recording");
+    $("recordBar").classList.add("show");
+    $("recordTime").textContent = "0:00";
+    recTimer = setInterval(() => {
+      const sec = (Date.now() - recStart) / 1000;
+      $("recordTime").textContent = fmtDur(sec);
+      if (sec >= 60) stopRecording(false);
+    }, 250);
+  });
+  function stopRecording(cancel) {
+    recCancelled = cancel;
+    if (recorder && recorder.state === "recording") recorder.stop();
+  }
+  $("recordCancel").addEventListener("click", () => stopRecording(true));
+  $("recordSend").addEventListener("click", () => stopRecording(false));
+  async function finishRecording() {
+    clearInterval(recTimer);
+    $("micBtn").classList.remove("recording");
+    $("recordBar").classList.remove("show");
+    if (recStream) recStream.getTracks().forEach(t => t.stop());
+    const duration = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+    if (recCancelled || !activeChat) return;
+    const blob = new Blob(recChunks, {type: recorder.mimeType || "audio/webm"});
+    if (blob.size > 700 * 1024) { toast("Voice message bohat bara hai — chhota record karo (max 60 second)."); return; }
+    if (blob.size < 800) { toast("Voice bohat chhoti hai, dobara record karo."); return; }
+    const audio = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+    try { await sendPayload({type: "voice", audio, duration}, "\uD83C\uDFA4 Voice message"); }
+    catch (e) { toast("Voice message nahi gaya. Internet check karke dobara try karo."); }
+  }
+
+  /* ---------- Audio / video calls (WebRTC + RTDB signaling) ----------
+     Signaling chats/{chatId}/call/{callId} ke andar hai — maujooda
+     rules mein chat participants ko read/write pehle se allowed hai,
+     is liye rules change ki zaroorat nahi aur data loss bhi nahi. */
+  const RTC_CONFIG = {iceServers: [{urls: "stun:stun.l.google.com:19302"}, {urls: "stun:stun1.l.google.com:19302"}]};
+  function watchIncomingCalls(chatId) {
+    if (callListeners.has(chatId)) return;
+    const ref = db.ref(`chats/${chatId}/call`);
+    const fn = snap => {
+      snap.forEach(child => {
+        const d = child.val() || {};
+        if (!d.from || d.from === me.uid || d.state !== "ringing") return;
+        if (Date.now() - (d.createdAt || 0) > 60000) return;
+        const key = chatId + "/" + child.key;
+        if (handledCalls.has(key)) return;
+        handledCalls.add(key);
+        if (call || pendingIncoming) { // busy
+          db.ref(`chats/${chatId}/call/${child.key}`).update({state: "rejected", reason: "busy"});
+          return;
+        }
+        pendingIncoming = {chatId, callId: child.key, data: d};
+        $("incomingAvatar").textContent = initial(d.fromName || "?");
+        $("incomingName").textContent = d.fromName || "Unknown";
+        $("incomingType").textContent = d.type === "video" ? "Incoming video call..." : "Incoming voice call...";
+        $("incomingCall").classList.add("show");
+        // caller timeout par khud band kar dega; yahan bhi 50s baad hata do
+        setTimeout(() => {
+          if (pendingIncoming && pendingIncoming.callId === child.key) {
+            pendingIncoming = null;
+            $("incomingCall").classList.remove("show");
+          }
+        }, 50000);
+      });
+    };
+    ref.on("value", fn);
+    callListeners.set(chatId, {ref, fn});
+  }
+  async function getMedia(type) {
+    return navigator.mediaDevices.getUserMedia(type === "video"
+      ? {audio: true, video: {facingMode: "user"}}
+      : {audio: true});
+  }
+  function showCallScreen(name, type, status) {
+    $("callAvatar").textContent = initial(name);
+    $("callName").textContent = name;
+    $("callStatus").textContent = status;
+    $("callAvatar").style.display = type === "video" ? "none" : "flex";
+    $("camBtn").style.display = type === "video" ? "flex" : "none";
+    $("callScreen").classList.add("show");
+  }
+  function cleanupCallUI() {
+    $("callScreen").classList.remove("show");
+    $("incomingCall").classList.remove("show");
+    $("remoteVideo").style.display = "none";
+    $("localVideo").style.display = "none";
+    $("remoteVideo").srcObject = null;
+    $("localVideo").srcObject = null;
+    $("remoteAudio").srcObject = null;
+    $("muteBtn").classList.remove("off");
+    $("camBtn").classList.remove("off");
+  }
+  function endCallLocal(msg) {
+    if (!call) { cleanupCallUI(); return; }
+    const c = call; call = null;
+    clearTimeout(c.timeout); clearInterval(c.timerInt);
+    (c.cleanups || []).forEach(f => { try { f(); } catch(e){} });
+    if (c.pc) try { c.pc.close(); } catch(e){}
+    if (c.stream) c.stream.getTracks().forEach(t => t.stop());
+    cleanupCallUI();
+    if (msg) toast(msg);
+  }
+  async function signalEnd(state) {
+    if (!call) return;
+    const {chatId, callId} = call;
+    try {
+      await db.ref(`chats/${chatId}/call/${callId}`).update({state});
+      setTimeout(() => db.ref(`chats/${chatId}/call/${callId}`).remove(), 1500);
+    } catch(e){}
+  }
+  function attachPeerHandlers(c, candPath) {
+    c.pc.onicecandidate = e => {
+      if (e.candidate) db.ref(`chats/${c.chatId}/call/${c.callId}/${candPath}`).push(e.candidate.toJSON());
+    };
+    c.pc.ontrack = e => {
+      const stream = e.streams[0];
+      if (c.type === "video") {
+        const rv = $("remoteVideo");
+        rv.srcObject = stream; rv.style.display = "block";
+      } else {
+        $("remoteAudio").srcObject = stream;
+      }
+    };
+    c.pc.onconnectionstatechange = () => {
+      if (!call || call !== c) return;
+      if (c.pc.connectionState === "connected") startCallTimer(c);
+      if (["disconnected","failed","closed"].includes(c.pc.connectionState) && c.startedAt) {
+        signalEnd("ended"); endCallLocal("Call khatam ho gayi.");
+      }
+    };
+  }
+  function startCallTimer(c) {
+    if (c.timerInt) return;
+    c.startedAt = Date.now();
+    c.timerInt = setInterval(() => {
+      if (call === c) $("callStatus").textContent = fmtDur((Date.now() - c.startedAt) / 1000);
+    }, 500);
+    $("callStatus").textContent = "0:00";
+  }
+  function listenRemoteCandidates(c, path) {
+    const ref = db.ref(`chats/${c.chatId}/call/${c.callId}/${path}`);
+    const fn = snap => {
+      const cand = snap.val();
+      if (cand && c.pc.remoteDescription) c.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(()=>{});
+      else if (cand) (c.pendingCands = c.pendingCands || []).push(cand);
+    };
+    ref.on("child_added", fn);
+    c.cleanups.push(() => ref.off("child_added", fn));
+  }
+  async function flushCandidates(c) {
+    for (const cand of (c.pendingCands || [])) {
+      try { await c.pc.addIceCandidate(new RTCIceCandidate(cand)); } catch(e){}
+    }
+    c.pendingCands = [];
+  }
+
+  async function startCall(type) {
+    if (!activeChat || call) return;
+    const {chatId, peerUid, peerUsername, peerName} = activeChat;
+    let stream;
+    try { stream = await getMedia(type); }
+    catch (e) { toast(type === "video" ? "Camera/mic ki permission do call ke liye." : "Mic ki permission do call ke liye."); return; }
+    // chat entry dono taraf ensure karo taake doosri taraf incoming listener lag jaye
+    const now = Date.now();
+    await db.ref(`userChats/${me.uid}/${chatId}`).update({peerUid, peerUsername, peerName});
+    await db.ref(`userChats/${peerUid}/${chatId}`).update({peerUid: me.uid, peerUsername: me.username, peerName: me.displayName});
+    watchIncomingCalls(chatId);
+    const callRef = db.ref(`chats/${chatId}/call`).push();
+    const c = call = {chatId, callId: callRef.key, type, peerName, stream, cleanups: [], isCaller: true};
+    c.pc = new RTCPeerConnection(RTC_CONFIG);
+    stream.getTracks().forEach(t => c.pc.addTrack(t, stream));
+    attachPeerHandlers(c, "callerCandidates");
+    showCallScreen(peerName, type, type === "video" ? "Video calling..." : "Calling...");
+    if (type === "video") { const lv = $("localVideo"); lv.srcObject = stream; lv.style.display = "block"; }
+    const offer = await c.pc.createOffer();
+    await c.pc.setLocalDescription(offer);
+    await callRef.set({from: me.uid, fromName: me.displayName || me.username, type, state: "ringing", createdAt: now,
+      offer: {type: offer.type, sdp: offer.sdp}});
+    listenRemoteCandidates(c, "calleeCandidates");
+    const stateRef = callRef;
+    const fn = async snap => {
+      const d = snap.val();
+      if (!d || call !== c) return;
+      if (d.state === "rejected") { endCallLocal(d.reason === "busy" ? "User doosri call par hai (busy)." : "Call reject ho gayi."); callRef.remove(); }
+      else if (d.state === "ended") { endCallLocal("Call khatam ho gayi."); }
+      else if (d.answer && !c.pc.currentRemoteDescription) {
+        await c.pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+        flushCandidates(c);
+        $("callStatus").textContent = "Connecting...";
+      }
+    };
+    stateRef.on("value", fn);
+    c.cleanups.push(() => stateRef.off("value", fn));
+    c.timeout = setTimeout(() => {
+      if (call === c && !c.startedAt) { signalEnd("ended"); endCallLocal("Jawab nahi mila — call khatam."); }
+    }, 45000);
+  }
+
+  async function acceptCall() {
+    if (!pendingIncoming) return;
+    const {chatId, callId, data} = pendingIncoming;
+    pendingIncoming = null;
+    $("incomingCall").classList.remove("show");
+    let stream;
+    try { stream = await getMedia(data.type); }
+    catch (e) {
+      toast("Mic/camera ki permission ke baghair call nahi uth sakti.");
+      db.ref(`chats/${chatId}/call/${callId}`).update({state: "rejected"});
+      return;
+    }
+    const c = call = {chatId, callId, type: data.type, peerName: data.fromName, stream, cleanups: [], isCaller: false};
+    c.pc = new RTCPeerConnection(RTC_CONFIG);
+    stream.getTracks().forEach(t => c.pc.addTrack(t, stream));
+    attachPeerHandlers(c, "calleeCandidates");
+    showCallScreen(data.fromName || "Call", data.type, "Connecting...");
+    if (data.type === "video") { const lv = $("localVideo"); lv.srcObject = stream; lv.style.display = "block"; }
+    await c.pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+    listenRemoteCandidates(c, "callerCandidates");
+    flushCandidates(c);
+    const answer = await c.pc.createAnswer();
+    await c.pc.setLocalDescription(answer);
+    await db.ref(`chats/${chatId}/call/${callId}`).update({
+      state: "accepted", answer: {type: answer.type, sdp: answer.sdp}
+    });
+    const stateRef = db.ref(`chats/${chatId}/call/${callId}`);
+    const fn = snap => {
+      const d = snap.val();
+      if (call !== c) return;
+      if (!d || d.state === "ended") endCallLocal("Call khatam ho gayi.");
+    };
+    stateRef.on("value", fn);
+    c.cleanups.push(() => stateRef.off("value", fn));
+  }
+  $("acceptCallBtn").addEventListener("click", acceptCall);
+  $("rejectCallBtn").addEventListener("click", () => {
+    if (pendingIncoming) {
+      db.ref(`chats/${pendingIncoming.chatId}/call/${pendingIncoming.callId}`).update({state: "rejected"});
+      pendingIncoming = null;
+    }
+    $("incomingCall").classList.remove("show");
+  });
+  $("audioCallBtn").addEventListener("click", () => startCall("audio"));
+  $("videoCallBtn").addEventListener("click", () => startCall("video"));
+  $("endCallBtn").addEventListener("click", async () => { await signalEnd("ended"); endCallLocal(""); });
+  $("muteBtn").addEventListener("click", () => {
+    if (!call || !call.stream) return;
+    const t = call.stream.getAudioTracks()[0];
+    if (t) { t.enabled = !t.enabled; $("muteBtn").classList.toggle("off", !t.enabled); }
+  });
+  $("camBtn").addEventListener("click", () => {
+    if (!call || !call.stream) return;
+    const t = call.stream.getVideoTracks()[0];
+    if (t) { t.enabled = !t.enabled; $("camBtn").classList.toggle("off", !t.enabled); }
+  });
+
 }
 </script>
 </body>
