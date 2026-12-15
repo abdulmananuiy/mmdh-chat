@@ -53,13 +53,17 @@ class _ChatWebViewPageState extends State<ChatWebViewPage> {
   Future<void> _requestPermissions() async {
     // Call / voice / video record aur photo-video picker ke liye.
     // Mana karne par bhi app chalti hai, sirf wo feature nahi chalega.
-    await [
-      Permission.camera,
-      Permission.microphone,
-      Permission.notification,
-      Permission.photos,
-      Permission.videos,
-    ].request();
+    try {
+      await [
+        Permission.camera,
+        Permission.microphone,
+        Permission.notification,
+        Permission.photos,
+        Permission.videos,
+      ].request();
+    } catch (_) {
+      // Desktop (Windows/Linux) par kuch permissions nahi hotin — app phir bhi chalegi.
+    }
   }
 
   @override
