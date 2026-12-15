@@ -265,10 +265,10 @@ function initApp() {
     try {
       if (mode === "signup") {
         if (!displayName) throw new Error("Apna naam (display name) likho.");
-        const taken = await db.ref("usernames/" + username).get();
-        if (taken.exists()) throw new Error("Ye username pehle se liya hua hai. Koi aur try karo.");
         const cred = await auth.createUserWithEmailAndPassword(emailFor(username), password);
         const uid = cred.user.uid;
+        const taken = await db.ref("usernames/" + username).get();
+        if (taken.exists() && taken.val() !== uid) { await cred.user.delete(); throw new Error("Ye username pehle se liya hua hai. Koi aur try karo."); }
         await db.ref("users/" + uid).set({username, displayName, online:true, lastSeen:Date.now()});
         await db.ref("usernames/" + username).set(uid);
       } else {
