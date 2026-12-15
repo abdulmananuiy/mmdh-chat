@@ -66,8 +66,11 @@ public class MainActivity extends Activity {
                 fileCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("image/*");
-                try { startActivityForResult(Intent.createChooser(intent, "Photo chuno"), FILE_CHOOSER); }
+                String[] accept = params.getAcceptTypes();
+                String type = (accept != null && accept.length > 0 && accept[0] != null && !accept[0].isEmpty())
+                        ? accept[0] : "*/*";
+                intent.setType(type);
+                try { startActivityForResult(Intent.createChooser(intent, "File chuno"), FILE_CHOOSER); }
                 catch (Exception e) { fileCallback = null; return false; }
                 return true;
             }
