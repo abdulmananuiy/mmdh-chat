@@ -112,6 +112,72 @@ input{font-family:inherit}
 #localVideo{position:absolute;right:16px;top:16px;width:110px;height:150px;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.4);background:#000;display:none;z-index:2}
 #callScreen .call-ui{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:14px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#233138;color:var(--text);padding:12px 18px;border-radius:24px;font-size:14.5px;z-index:60;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+
+/* WhatsApp options v1.2 */
+body.light{--bg:#e7dfd8;--panel:#ffffff;--panel2:#f0f2f5;--text:#111b21;--muted:#667781;--bubble-me:#d9fdd3;--bubble-peer:#ffffff;--chat-bg:#ece5dd}
+body.light .card{border-color:#ddd}
+body.light .msg .meta{color:rgba(17,27,33,.55)}
+body.light .day-sep{background:#fff;color:#54656f}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.side-head .my-photo{width:42px;height:42px;cursor:pointer;flex-shrink:0;font-size:17px}
+#statusRow{display:flex;gap:14px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid rgba(128,128,128,.18);flex-shrink:0}
+.status-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:58px}
+.status-item .ring{width:56px;height:56px;border-radius:50%;padding:3px;border:3px solid var(--accent);display:flex}
+.status-item.mine .ring{border-color:var(--muted);border-style:dashed}
+.status-item .avatar{width:100%;height:100%;font-size:20px}
+.status-item span{font-size:11.5px;color:var(--muted);max-width:62px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:70;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal .box{background:var(--panel);color:var(--text);border-radius:18px;padding:22px;width:100%;max-width:420px;max-height:90dvh;overflow-y:auto}
+.modal h3{margin-bottom:14px;font-size:19px}
+.modal .field input,.modal .field textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #2a3942;background:var(--panel2);color:var(--text);font-size:15px;outline:none;font-family:inherit}
+.btn2{padding:12px 16px;border-radius:12px;background:var(--panel2);color:var(--text);font-weight:700;font-size:15px}
+.btn2.primary{background:var(--accent);color:#06281c}
+.btn2.danger{background:rgba(241,92,109,.15);color:#f15c6d}
+.row-btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.row-btns button{flex:1}
+.profile-photo-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:16px}
+.profile-photo-wrap .avatar{width:96px;height:96px;font-size:38px}
+.swatch-row{display:flex;gap:10px;margin:8px 0 4px}
+.swatch{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.swatch.sel{border-color:var(--accent)}
+.member-pick{max-height:220px;overflow-y:auto;margin:8px 0}
+.member-pick label{display:flex;align-items:center;gap:11px;padding:9px 6px;cursor:pointer;border-radius:10px}
+.member-pick label:hover{background:var(--panel2)}
+.member-pick .avatar{width:40px;height:40px;font-size:16px}
+#emojiPicker{display:none;flex-wrap:wrap;gap:2px;padding:10px 14px;background:var(--panel);max-height:190px;overflow-y:auto}
+#emojiPicker.show{display:flex}
+#emojiPicker button{background:transparent;font-size:25px;padding:5px;border-radius:9px}
+#emojiPicker button:hover{background:var(--panel2)}
+.composer .round-btn{width:52px;height:52px;border-radius:50%;background:var(--panel2);color:var(--text);font-size:21px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#replyBar{display:none;align-items:center;gap:10px;margin:0 14px;padding:9px 14px;background:var(--panel2);border-left:4px solid var(--accent);border-radius:10px;font-size:14px}
+#replyBar.show{display:flex}
+#replyBar .q{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.quote{background:rgba(0,0,0,.18);border-left:4px solid var(--accent);border-radius:7px;padding:6px 9px;margin-bottom:6px;font-size:13.5px}
+.quote b{display:block;font-size:12.5px;color:var(--accent)}
+.msg img.photo{max-width:280px;width:100%;border-radius:9px;display:block;cursor:pointer;margin-bottom:4px}
+.msg.deleted{font-style:italic;opacity:.75}
+.msg .sender-name{display:block;font-size:13px;font-weight:700;color:var(--accent);margin-bottom:3px}
+.reactions{position:absolute;bottom:-13px;left:8px;background:var(--panel2);border:1px solid rgba(128,128,128,.3);border-radius:12px;padding:1px 7px;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.msg.has-reactions{margin-bottom:14px}
+#msgMenu{position:fixed;z-index:80;background:var(--panel);border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.55);padding:10px;display:none;min-width:210px}
+#msgMenu.show{display:block}
+#msgMenu .react-row{display:flex;gap:2px;justify-content:space-between;padding:2px 2px 9px;border-bottom:1px solid rgba(128,128,128,.2);margin-bottom:6px}
+#msgMenu .react-row button{background:transparent;font-size:25px;padding:4px;border-radius:50%}
+#msgMenu .react-row button:hover{background:var(--panel2);transform:scale(1.18)}
+#msgMenu .item{display:block;width:100%;text-align:left;background:transparent;color:var(--text);padding:10px 12px;border-radius:9px;font-size:15px}
+#msgMenu .item:hover{background:var(--panel2)}
+#msgMenu .item.danger{color:#f15c6d}
+#imgViewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px}
+#imgViewer.show{display:flex}
+#imgViewer img{max-width:100%;max-height:84dvh;border-radius:10px}
+#imgViewer p{color:#fff;font-size:15px}
+#statusViewer .box{text-align:center}
+#statusViewer img{max-width:100%;max-height:55dvh;border-radius:14px;margin-bottom:12px}
+#statusViewer .stext{font-size:21px;line-height:1.45;padding:18px 6px;word-wrap:break-word}
+.info-head{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;margin-bottom:14px}
+.info-head .avatar{width:88px;height:88px;font-size:34px}
+.info-head p{color:var(--muted);font-size:14px}
 @media(max-width:760px){
   #sidebar{width:100%}
   #chatPane{position:fixed;inset:0;transform:translateX(100%);transition:transform .22s ease;z-index:5}
@@ -165,13 +231,16 @@ input{font-family:inherit}
 <div id="app" class="hidden">
   <aside id="sidebar">
     <div class="side-head">
-      <img src="icon-192.png" alt="">
+      <div class="avatar my-photo" id="myPhoto" title="Profile" style="background:#128c7e">M</div>
       <div class="me"><b id="myName">MMDH Chat</b><span id="myUsername"></span></div>
+      <button class="icon-btn" id="newGroupBtn" title="New group">&#128101;</button>
+      <button class="icon-btn" id="themeBtn" title="Dark / light mode">&#127769;</button>
       <button class="icon-btn" id="logoutBtn" title="Logout">&#x23FB;</button>
     </div>
     <div class="search-wrap">
       <input id="searchInput" type="text" autocapitalize="none" placeholder="Username search karo...">
     </div>
+    <div id="statusRow"></div>
     <div id="searchResults"></div>
     <div id="chatList"></div>
   </aside>
@@ -186,7 +255,7 @@ input{font-family:inherit}
       <div class="chat-head">
         <button class="icon-btn" id="backBtn">&#8592;</button>
         <div class="avatar" id="peerAvatar">?</div>
-        <div class="who"><b id="peerName"></b><span id="peerStatus"></span></div>
+        <div class="who" id="peerWho" style="cursor:pointer" title="Chat info"><b id="peerName"></b><span id="peerStatus"></span></div>
         <div class="call-btns">
           <button id="audioCallBtn" title="Voice call">&#128222;</button>
           <button id="videoCallBtn" title="Video call">&#128249;</button>
@@ -194,7 +263,11 @@ input{font-family:inherit}
       </div>
       <div id="messages"></div>
       <div id="recordBar"><span class="dot"></span><span>Recording <b id="recordTime">0:00</b></span><span style="flex:1"></span><button id="recordCancel" type="button">Cancel</button><button id="recordSend" type="button">Send &#10148;</button></div>
+      <div id="replyBar"><span class="q" id="replyQuote"></span><button class="icon-btn" id="replyCancel" type="button">&#10005;</button></div>
+      <div id="emojiPicker"></div>
       <form class="composer" id="composer">
+        <button class="round-btn" id="emojiBtn" type="button" title="Emoji">&#128512;</button>
+        <button class="round-btn" id="attachBtn" type="button" title="Photo bhejo">&#128206;</button>
         <textarea id="msgInput" rows="1" placeholder="Message likho..."></textarea>
         <button id="micBtn" type="button" title="Voice message">&#127908;</button>
         <button id="sendBtn" type="submit" title="Send">&#10148;</button>
@@ -226,6 +299,51 @@ input{font-family:inherit}
     </div>
   </div>
 </div>
+
+<div id="profileModal" class="modal"><div class="box">
+  <h3>Profile</h3>
+  <div class="profile-photo-wrap"><div class="avatar" id="profileAvatar" style="background:#128c7e">M</div>
+  <button class="btn2" id="changePhotoBtn" type="button">&#128247; Photo badlo</button></div>
+  <div class="field"><label>Display name</label><input id="profileName" maxlength="40"></div>
+  <div class="field"><label>About / status</label><input id="profileAbout" maxlength="120" placeholder="e.g. Hey! Main MMDH Chat par hoon"></div>
+  <div class="field"><label>Chat wallpaper</label><div class="swatch-row" id="wallpaperRow"></div></div>
+  <div class="row-btns"><button class="btn2" data-close="profileModal">Cancel</button><button class="btn2 primary" id="profileSaveBtn">Save</button></div>
+</div></div>
+<div id="statusModal" class="modal"><div class="box">
+  <h3>Status lagao</h3>
+  <div class="field"><label>Status text</label><textarea id="statusText" rows="3" maxlength="200" placeholder="Aaj ka status..."></textarea></div>
+  <button class="btn2" id="statusPhotoBtn" type="button" style="width:100%">&#128247; Photo status</button>
+  <div class="row-btns"><button class="btn2" data-close="statusModal">Cancel</button><button class="btn2 primary" id="statusPostBtn">Post karo</button></div>
+</div></div>
+<div id="statusViewer" class="modal"><div class="box">
+  <h3 id="statusViewerName"></h3><div id="statusViewerBody"></div>
+  <p style="color:var(--muted);font-size:13px" id="statusViewerTime"></p>
+  <div class="row-btns"><button class="btn2 primary" data-close="statusViewer">Band karo</button></div>
+</div></div>
+<div id="groupModal" class="modal"><div class="box">
+  <h3>Naya group</h3>
+  <div class="field"><label>Group ka naam</label><input id="groupName" maxlength="50" placeholder="e.g. Dost Group"></div>
+  <div class="field"><label>Members chuno (kam az kam 1)</label><div class="member-pick" id="groupMembers"></div></div>
+  <div class="row-btns"><button class="btn2" data-close="groupModal">Cancel</button><button class="btn2 primary" id="groupCreateBtn">Group banao</button></div>
+</div></div>
+<div id="infoModal" class="modal"><div class="box">
+  <div class="info-head"><div class="avatar" id="infoAvatar">?</div><h3 id="infoName" style="margin:0"></h3><p id="infoSub"></p><p id="infoAbout"></p></div>
+  <div class="row-btns" style="flex-direction:column">
+    <button class="btn2" id="clearChatBtn">Chat clear karo (sirf meri taraf se)</button>
+    <button class="btn2 danger" id="blockBtn">Block karo</button>
+    <button class="btn2 primary" data-close="infoModal">Band karo</button>
+  </div>
+</div></div>
+<div id="msgMenu">
+  <div class="react-row" id="reactRow"></div>
+  <button class="item" id="menuReply">Reply</button>
+  <button class="item" id="menuCopy">Copy</button>
+  <button class="item danger" id="menuDelete">Delete for everyone</button>
+</div>
+<div id="imgViewer"><img id="imgViewerImg" alt=""><p id="imgViewerCaption"></p></div>
+<input type="file" id="photoInput" accept="image/*" class="hidden">
+<input type="file" id="profilePhotoInput" accept="image/*" class="hidden">
+<input type="file" id="statusPhotoInput" accept="image/*" class="hidden">
 <div id="toast"></div>
 <audio id="remoteAudio" autoplay></audio>
 
@@ -270,6 +388,10 @@ function initApp() {
   let usersCache = new Map();   // uid -> {username, displayName, online}
   let searchTimer = null;
   let call = null;              // active call state
+  let replyTo = null;
+  let menuMsg = null;
+  let clearedAt = 0;
+  let currentMessages = {};
   let pendingIncoming = null;   // {chatId, callId, data}
   const handledCalls = new Set();
   const callListeners = new Map(); // chatId -> {ref, fn}
@@ -308,6 +430,28 @@ function initApp() {
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = "none", 3800);
   }
   const fmtDur = sec => Math.floor(sec/60) + ":" + String(Math.round(sec%60)).padStart(2,"0");
+  const avatarInner = (u, name) => (u && u.photo) ? `<img src="${esc(u.photo)}" alt="">` : esc(initial(name || (u && (u.displayName || u.username)) || "?"));
+  const snippetOf = m => !m ? "" : m.deleted ? "Ye message delete kar diya gaya" : m.type === "image" ? "\uD83D\uDCF7 Photo" : m.type === "voice" ? "\uD83C\uDFA4 Voice message" : (m.text || "");
+  function compressImage(file, maxPx, quality) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(); const url = URL.createObjectURL(file);
+      img.onload = () => { URL.revokeObjectURL(url);
+        const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", quality)); };
+      img.onerror = reject; img.src = url;
+    });
+  }
+  const WALLPAPERS = ["#0b141a","#ece5dd","#10261f","#1c1c2e","#2b1a24","#0f2438"];
+  function applyPrefs() {
+    document.body.classList.toggle("light", localStorage.getItem("mmdh-theme") === "light");
+    const wp = localStorage.getItem("mmdh-wallpaper");
+    if (wp) document.documentElement.style.setProperty("--chat-bg", wp);
+    $("themeBtn").innerHTML = document.body.classList.contains("light") ? "&#9728;" : "&#127769;";
+  }
 
   /* ---------- Auth UI ---------- */
   function showError(msg) {
@@ -378,6 +522,9 @@ function initApp() {
     $("app").classList.remove("hidden");
     $("myName").textContent = me.displayName || me.username;
     $("myUsername").textContent = "@" + me.username;
+    $("myPhoto").innerHTML = avatarInner(me, me.displayName);
+    $("myPhoto").style.background = colorFor(me.username);
+    applyPrefs();
     setupPresence();
     loadUsersCache();
     loadChatList();
@@ -403,6 +550,11 @@ function initApp() {
     on(db.ref("users"), "value", snap => {
       usersCache.clear();
       snap.forEach(child => usersCache.set(child.key, child.val() || {}));
+      const mine = usersCache.get(me.uid);
+      if (mine) { me = {...me, ...mine, uid: me.uid};
+        $("myName").textContent = me.displayName || me.username;
+        $("myPhoto").innerHTML = avatarInner(me, me.displayName); }
+      renderStatusRow();
     });
   }
 
@@ -420,14 +572,17 @@ function initApp() {
       }
       list.innerHTML = chats.map(c => `
         <div class="chat-item ${activeChat && activeChat.chatId===c.chatId ? "active":""}" data-chat="${esc(c.chatId)}" data-peer="${esc(c.peerUid)}" data-username="${esc(c.peerUsername)}">
-          <div class="avatar" style="background:${colorFor(c.peerUsername)}">${esc(initial(c.peerName||c.peerUsername))}</div>
+          <div class="avatar" style="background:${colorFor(c.peerUsername||c.peerName)}">${c.isGroup ? "&#128101;" : avatarInner(usersCache.get(c.peerUid), c.peerName)}</div>
           <div class="chat-meta">
             <div class="row"><b>${esc(c.peerName||c.peerUsername)}</b><time>${fmtTime(c.lastTime)}</time></div>
             <div class="row"><span class="last">${esc(c.lastMessage||"")}</span>${c.unread ? `<span class="badge">${c.unread}</span>` : ""}</div>
           </div>
         </div>`).join("");
       list.querySelectorAll(".chat-item").forEach(el =>
-        el.addEventListener("click", () => openChat(el.dataset.peer, el.dataset.username)));
+        el.addEventListener("click", () => {
+          const c = chats.find(x => x.chatId === el.dataset.chat);
+          if (c && c.isGroup) openGroup(c); else openChat(el.dataset.peer, el.dataset.username);
+        }));
     });
   }
 
@@ -439,7 +594,7 @@ function initApp() {
     }
     box.innerHTML = '<div class="result-label">Users</div>' + hits.map(h => `
       <div class="chat-item" data-peer="${esc(h.uid)}" data-username="${esc(h.username)}">
-        <div class="avatar" style="background:${colorFor(h.username)}">${esc(initial(h.displayName))}${h.online ? '<span class="dot"></span>' : ""}</div>
+        <div class="avatar" style="background:${colorFor(h.username)}">${avatarInner(usersCache.get(h.uid), h.displayName)}${h.online ? '<span class="dot"></span>' : ""}</div>
         <div class="chat-meta"><b>${esc(h.displayName)}</b><div class="last">@${esc(h.username)}${h.online ? " &middot; online" : ""}</div></div>
       </div>`).join("");
     box.querySelectorAll(".chat-item").forEach(el =>
@@ -496,7 +651,11 @@ function initApp() {
     const chatId = chatIdFor(me.uid, peerUid);
     const peerSnap = await db.ref("users/" + peerUid).get();
     const peer = peerSnap.exists() ? peerSnap.val() : {username: peerUsername, displayName: peerUsername};
-    activeChat = {chatId, peerUid, peerUsername: peer.username || peerUsername, peerName: peer.displayName || peerUsername};
+    activeChat = {chatId, peerUid, peerUsername: peer.username || peerUsername, peerName: peer.displayName || peerUsername, isGroup: false};
+    replyTo = null; $("replyBar").classList.remove("show");
+    document.querySelector(".call-btns").style.display = "flex";
+    const myChatSnap = await db.ref(`userChats/${me.uid}/${chatId}`).get();
+    clearedAt = (myChatSnap.val() || {}).clearedAt || 0;
     peerReadAll = false;
 
     $("welcome").classList.add("hidden");
@@ -505,7 +664,7 @@ function initApp() {
     $("app").classList.add("chat-open");
     $("peerName").textContent = activeChat.peerName;
     const av = $("peerAvatar");
-    av.textContent = initial(activeChat.peerName);
+    av.innerHTML = avatarInner(peer, activeChat.peerName);
     av.style.background = colorFor(activeChat.peerUsername);
     $("messages").innerHTML = "";
 
@@ -534,13 +693,21 @@ function initApp() {
       renderTicks();
     });
 
-    // messages
+    listenMessages();
+    $("msgInput").focus();
+  }
+
+  function listenMessages() {
+    const chatId = activeChat.chatId;
     con(db.ref(`chats/${chatId}/messages`).limitToLast(100), "value", snap => {
       const box = $("messages");
       const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
       let html = "", lastDay = "";
+      currentMessages = {};
       snap.forEach(child => {
-        const m = child.val();
+        const m = child.val(); const mid = child.key;
+        currentMessages[mid] = m;
+        if ((m.time || 0) <= clearedAt) return;
         const day = new Date(m.time || 0).toDateString();
         if (day !== lastDay) {
           lastDay = day;
@@ -548,20 +715,54 @@ function initApp() {
           html += `<div class="day-sep">${esc(label)}</div>`;
         }
         const mine = m.sender === me.uid;
-        const body = (m.type === "voice" && m.audio)
-          ? `<div class="voice-meta">&#127908; Voice &middot; ${fmtDur(m.duration || 0)}</div><audio controls preload="metadata" src="${esc(m.audio)}"></audio>`
-          : esc(m.text);
-        html += `<div class="msg ${mine ? "me" : "peer"}">${body}<span class="meta">${fmtClock(m.time)}${mine ? `<span class="ticks" data-tick>&#10003;</span>` : ""}</span></div>`;
+        let body = "";
+        if (activeChat.isGroup && !mine) {
+          const su = usersCache.get(m.sender) || {};
+          body += `<span class="sender-name">${esc(su.displayName || su.username || "Member")}</span>`;
+        }
+        if (m.deleted) body += `<span>&#128683; Ye message delete kar diya gaya</span>`;
+        else {
+          if (m.replyTo) body += `<div class="quote"><b>${esc(m.replyTo.senderName || "")}</b><span>${esc(m.replyTo.text || "")}</span></div>`;
+          if (m.type === "image" && m.image) body += `<img class="photo" data-viewimg="${mid}" src="${esc(m.image)}" alt="Photo">${m.caption ? esc(m.caption) : ""}`;
+          else if (m.type === "voice" && m.audio) body += `<div class="voice-meta">&#127908; Voice &middot; ${fmtDur(m.duration || 0)}</div><audio controls preload="metadata" src="${esc(m.audio)}"></audio>`;
+          else body += esc(m.text);
+        }
+        const reacts = m.reactions ? Object.values(m.reactions) : [];
+        const reactHtml = reacts.length ? `<span class="reactions">${reacts.map(esc).join("")}${reacts.length > 1 ? " " + reacts.length : ""}</span>` : "";
+        html += `<div class="msg ${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}">${body}<span class="meta">${fmtClock(m.time)}${mine && !activeChat.isGroup ? `<span class="ticks" data-tick>&#10003;</span>` : ""}</span>${reactHtml}</div>`;
       });
       box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
       renderTicks();
       if (nearBottom) box.scrollTop = box.scrollHeight;
-      // keep read while chat open
       db.ref(`userChats/${me.uid}/${chatId}`).update({unread: 0});
     });
+  }
 
+  async function openGroup(c) {
+    clearChatListeners();
+    replyTo = null; $("replyBar").classList.remove("show");
+    const metaSnap = await db.ref(`chats/${c.chatId}/meta`).get();
+    const meta = metaSnap.val() || {};
+    activeChat = {chatId: c.chatId, peerUid: null, peerUsername: "", peerName: meta.name || c.peerName || "Group",
+      isGroup: true, members: meta.members || c.members || {}};
+    const myChatSnap = await db.ref(`userChats/${me.uid}/${c.chatId}`).get();
+    clearedAt = (myChatSnap.val() || {}).clearedAt || 0;
+    $("welcome").classList.add("hidden");
+    const view = $("chatView");
+    view.classList.remove("hidden"); view.style.display = "flex";
+    $("app").classList.add("chat-open");
+    $("peerName").textContent = activeChat.peerName;
+    const av = $("peerAvatar");
+    av.innerHTML = "&#128101;"; av.style.background = colorFor(activeChat.peerName);
+    document.querySelector(".call-btns").style.display = "none";
+    const names = Object.values(activeChat.members).map(m => m.displayName || m.username).join(", ");
+    setPeerStatus(names || "Group chat");
+    $("messages").innerHTML = "";
+    db.ref(`userChats/${me.uid}/${c.chatId}`).update({unread: 0});
+    listenMessages();
     $("msgInput").focus();
   }
+
   function setPeerStatus(text, typing) {
     const el = $("peerStatus");
     el.textContent = text;
@@ -594,18 +795,30 @@ function initApp() {
 
   async function sendPayload(payload, lastMessage) {
     const {chatId, peerUid, peerUsername, peerName} = activeChat;
+    if (!activeChat.isGroup && me.blocked && me.blocked[peerUid]) { toast("Ye user blocked hai. Chat info se unblock karo."); return; }
     const now = Date.now();
     db.ref(`typing/${chatId}/${me.uid}`).remove();
-    await db.ref(`chats/${chatId}/messages`).push({sender: me.uid, time: now, ...payload});
-    await db.ref(`userChats/${me.uid}/${chatId}`).update({
-      peerUid, peerUsername, peerName, lastMessage, lastTime: now, unread: 0
-    });
-    const peerChatRef = db.ref(`userChats/${peerUid}/${chatId}`);
-    await peerChatRef.update({
-      peerUid: me.uid, peerUsername: me.username, peerName: me.displayName,
-      lastMessage, lastTime: now
-    });
-    await peerChatRef.child("unread").transaction(v => (v || 0) + 1);
+    const msg = {sender: me.uid, time: now, ...payload};
+    if (replyTo) { msg.replyTo = replyTo; replyTo = null; $("replyBar").classList.remove("show"); }
+    await db.ref(`chats/${chatId}/messages`).push(msg);
+    if (activeChat.isGroup) {
+      const members = activeChat.members || {};
+      await Promise.all(Object.keys(members).map(async uid => {
+        const ref = db.ref(`userChats/${uid}/${chatId}`);
+        await ref.update({peerUid: "group", peerUsername: "", peerName, isGroup: true, members, lastMessage, lastTime: now, ...(uid === me.uid ? {unread: 0} : {})});
+        if (uid !== me.uid) await ref.child("unread").transaction(v => (v || 0) + 1);
+      }));
+    } else {
+      await db.ref(`userChats/${me.uid}/${chatId}`).update({
+        peerUid, peerUsername, peerName, lastMessage, lastTime: now, unread: 0
+      });
+      const peerChatRef = db.ref(`userChats/${peerUid}/${chatId}`);
+      await peerChatRef.update({
+        peerUid: me.uid, peerUsername: me.username, peerName: me.displayName,
+        lastMessage, lastTime: now
+      });
+      await peerChatRef.child("unread").transaction(v => (v || 0) + 1);
+    }
     const box = $("messages");
     box.scrollTop = box.scrollHeight;
   }
@@ -662,6 +875,279 @@ function initApp() {
     try { await sendPayload({type: "voice", audio, duration}, "\uD83C\uDFA4 Voice message"); }
     catch (e) { toast("Voice message nahi gaya. Internet check karke dobara try karo."); }
   }
+
+
+  /* ---------- WhatsApp options v1.2 ---------- */
+  document.querySelectorAll("[data-close]").forEach(b =>
+    b.addEventListener("click", () => $(b.dataset.close).classList.remove("show")));
+  document.querySelectorAll(".modal").forEach(m =>
+    m.addEventListener("click", ev => { if (ev.target === m) m.classList.remove("show"); }));
+
+  $("themeBtn").addEventListener("click", () => {
+    const light = !document.body.classList.contains("light");
+    localStorage.setItem("mmdh-theme", light ? "light" : "dark");
+    applyPrefs();
+  });
+
+  /* Profile */
+  let pendingPhoto = null;
+  function openProfile() {
+    if (!me) return;
+    pendingPhoto = null;
+    $("profileAvatar").innerHTML = avatarInner(me, me.displayName);
+    $("profileAvatar").style.background = colorFor(me.username);
+    $("profileName").value = me.displayName || "";
+    $("profileAbout").value = me.about || "";
+    const row = $("wallpaperRow"); row.innerHTML = "";
+    WALLPAPERS.forEach(wp => {
+      const d = document.createElement("div");
+      d.className = "swatch" + (localStorage.getItem("mmdh-wallpaper") === wp ? " sel" : "");
+      d.style.background = wp; d.title = "Wallpaper";
+      d.onclick = () => { localStorage.setItem("mmdh-wallpaper", wp); applyPrefs(); openProfile(); };
+      row.appendChild(d);
+    });
+    $("profileModal").classList.add("show");
+  }
+  $("myPhoto").addEventListener("click", openProfile);
+  $("changePhotoBtn").addEventListener("click", () => $("profilePhotoInput").click());
+  $("profilePhotoInput").addEventListener("change", async ev => {
+    const f = ev.target.files[0]; ev.target.value = "";
+    if (!f) return;
+    try { pendingPhoto = await compressImage(f, 256, 0.82);
+      $("profileAvatar").innerHTML = `<img src="${pendingPhoto}" alt="">`; }
+    catch(e) { toast("Photo load nahi hui, doosri try karo."); }
+  });
+  $("profileSaveBtn").addEventListener("click", async () => {
+    const name = $("profileName").value.trim();
+    if (!name) return toast("Naam khaali nahi ho sakta.");
+    const upd = {displayName: name, about: $("profileAbout").value.trim()};
+    if (pendingPhoto) upd.photo = pendingPhoto;
+    await db.ref("users/" + me.uid).update(upd);
+    me = {...me, ...upd};
+    $("profileModal").classList.remove("show");
+    toast("Profile save ho gayi.");
+  });
+
+  /* Status */
+  function renderStatusRow() {
+    const row = $("statusRow");
+    if (!me) { row.innerHTML = ""; return; }
+    const cutoff = Date.now() - 24 * 3600 * 1000;
+    let html = `<div class="status-item mine" id="myStatusItem"><div class="ring"><div class="avatar" style="background:${colorFor(me.username)}">${avatarInner(me, me.displayName)}</div></div><span>My status +</span></div>`;
+    const items = [];
+    usersCache.forEach((u, uid) => {
+      if (uid !== me.uid && u.statusPost && u.statusPost.time > cutoff)
+        items.push({uid, u});
+    });
+    items.sort((a,b) => b.u.statusPost.time - a.u.statusPost.time);
+    html += items.map(({uid, u}) =>
+      `<div class="status-item" data-status-uid="${esc(uid)}"><div class="ring"><div class="avatar" style="background:${colorFor(u.username)}">${avatarInner(u, u.displayName)}</div></div><span>${esc(u.displayName || u.username)}</span></div>`).join("");
+    row.innerHTML = html;
+    $("myStatusItem").addEventListener("click", () => { $("statusText").value = ""; $("statusModal").classList.add("show"); });
+    row.querySelectorAll("[data-status-uid]").forEach(el =>
+      el.addEventListener("click", () => {
+        const u = usersCache.get(el.dataset.statusUid); if (!u || !u.statusPost) return;
+        $("statusViewerName").textContent = u.displayName || u.username;
+        $("statusViewerBody").innerHTML = u.statusPost.image
+          ? `<img src="${esc(u.statusPost.image)}" alt="">${u.statusPost.text ? `<div class="stext">${esc(u.statusPost.text)}</div>` : ""}`
+          : `<div class="stext">${esc(u.statusPost.text || "")}</div>`;
+        $("statusViewerTime").textContent = fmtTime(u.statusPost.time) + " " + fmtClock(u.statusPost.time);
+        $("statusViewer").classList.add("show");
+      }));
+  }
+  $("statusPostBtn").addEventListener("click", async () => {
+    const text = $("statusText").value.trim();
+    if (!text) return toast("Status likho ya photo chuno.");
+    await db.ref("users/" + me.uid).update({statusPost: {text, time: Date.now()}});
+    $("statusModal").classList.remove("show");
+    toast("Status lag gaya — 24 ghante rahega.");
+  });
+  $("statusPhotoBtn").addEventListener("click", () => $("statusPhotoInput").click());
+  $("statusPhotoInput").addEventListener("change", async ev => {
+    const f = ev.target.files[0]; ev.target.value = "";
+    if (!f) return;
+    try {
+      const image = await compressImage(f, 800, 0.78);
+      await db.ref("users/" + me.uid).update({statusPost: {text: $("statusText").value.trim(), image, time: Date.now()}});
+      $("statusModal").classList.remove("show");
+      toast("Photo status lag gaya — 24 ghante rahega.");
+    } catch(e) { toast("Photo load nahi hui."); }
+  });
+
+  /* Group chat — groupId mein sab members ke uid hain, is liye
+     maujooda rules (chatId.contains(uid)) sab par pass hote hain. */
+  $("newGroupBtn").addEventListener("click", () => {
+    const box = $("groupMembers"); box.innerHTML = "";
+    const others = [];
+    usersCache.forEach((u, uid) => { if (uid !== me.uid && u.username) others.push({uid, u}); });
+    others.sort((a,b) => (a.u.displayName||"").localeCompare(b.u.displayName||""));
+    box.innerHTML = others.length ? others.map(({uid, u}) =>
+      `<label><input type="checkbox" value="${esc(uid)}"><span class="avatar" style="background:${colorFor(u.username)}">${avatarInner(u, u.displayName)}</span><span><b>${esc(u.displayName || u.username)}</b><br><small style="color:var(--muted)">@${esc(u.username)}</small></span></label>`).join("")
+      : '<div class="empty">Abhi koi aur user nahi hai.</div>';
+    $("groupName").value = "";
+    $("groupModal").classList.add("show");
+  });
+  $("groupCreateBtn").addEventListener("click", async () => {
+    const name = $("groupName").value.trim();
+    const picked = [...$("groupMembers").querySelectorAll("input:checked")].map(i => i.value);
+    if (!name) return toast("Group ka naam likho.");
+    if (!picked.length) return toast("Kam az kam 1 member chuno.");
+    const memberUids = [me.uid, ...picked].sort();
+    const groupId = "g_" + memberUids.join("_");
+    const members = {};
+    memberUids.forEach(uid => { const u = usersCache.get(uid) || (uid === me.uid ? me : {});
+      members[uid] = {username: u.username || "", displayName: u.displayName || u.username || ""}; });
+    const now = Date.now();
+    await db.ref(`chats/${groupId}/meta`).set({name, members, createdBy: me.uid, createdAt: now});
+    await Promise.all(memberUids.map(uid =>
+      db.ref(`userChats/${uid}/${groupId}`).update({peerUid: "group", peerUsername: "", peerName: name, isGroup: true, members, lastMessage: "Group ban gaya", lastTime: now, unread: 0})));
+    $("groupModal").classList.remove("show");
+    toast("Group ban gaya!");
+    openGroup({chatId: groupId, peerName: name, members});
+  });
+
+  /* Chat info / block / clear */
+  $("peerWho").addEventListener("click", () => {
+    if (!activeChat) return;
+    const av = $("infoAvatar");
+    if (activeChat.isGroup) {
+      av.innerHTML = "&#128101;"; av.style.background = colorFor(activeChat.peerName);
+      $("infoName").textContent = activeChat.peerName;
+      $("infoSub").textContent = Object.keys(activeChat.members || {}).length + " members";
+      $("infoAbout").textContent = Object.values(activeChat.members || {}).map(m => m.displayName || m.username).join(", ");
+      $("blockBtn").style.display = "none";
+    } else {
+      const u = usersCache.get(activeChat.peerUid) || {};
+      av.innerHTML = avatarInner(u, activeChat.peerName);
+      av.style.background = colorFor(activeChat.peerUsername);
+      $("infoName").textContent = activeChat.peerName;
+      $("infoSub").textContent = "@" + activeChat.peerUsername;
+      $("infoAbout").textContent = u.about || "";
+      $("blockBtn").style.display = "block";
+      const blocked = me.blocked && me.blocked[activeChat.peerUid];
+      $("blockBtn").textContent = blocked ? "Unblock karo" : "Block karo";
+    }
+    $("infoModal").classList.add("show");
+  });
+  $("clearChatBtn").addEventListener("click", async () => {
+    if (!activeChat) return;
+    clearedAt = Date.now();
+    await db.ref(`userChats/${me.uid}/${activeChat.chatId}`).update({clearedAt, lastMessage: "", unread: 0});
+    $("messages").innerHTML = '<div class="empty">Chat clear ho gayi (sirf aap ki taraf se).</div>';
+    $("infoModal").classList.remove("show");
+    toast("Chat clear ho gayi.");
+  });
+  $("blockBtn").addEventListener("click", async () => {
+    if (!activeChat || activeChat.isGroup) return;
+    const blocked = me.blocked && me.blocked[activeChat.peerUid];
+    await db.ref(`users/${me.uid}/blocked/${activeChat.peerUid}`).set(blocked ? null : true);
+    me.blocked = me.blocked || {};
+    if (blocked) delete me.blocked[activeChat.peerUid]; else me.blocked[activeChat.peerUid] = true;
+    $("infoModal").classList.remove("show");
+    toast(blocked ? "User unblock ho gaya." : "User block ho gaya. Ab aap isay message nahi bhej sakte.");
+  });
+
+  /* Emoji picker */
+  const EMOJIS = "😀 😂 🤣 😊 😍 😘 😎 🤔 😴 😢 😭 😡 👍 👎 👏 🙏 💪 ❤️ 🔥 🎉 ✅ ❌ ⭐ 🌙 ☀️ 🍕 ☕ ⚽ 🏏 🚗 🏠 📱 💰 🎁 🌹 😅 😉 😜 🤗 😇 🥳 😱 🤯 👀 💯 🙌 👌 ✌️ 🤝".split(" ");
+  $("emojiPicker").innerHTML = EMOJIS.map(e => `<button type="button">${e}</button>`).join("");
+  $("emojiPicker").querySelectorAll("button").forEach(b =>
+    b.addEventListener("click", () => {
+      const pos = input.selectionStart || input.value.length;
+      input.value = input.value.slice(0, pos) + b.textContent + input.value.slice(pos);
+      input.focus();
+      input.dispatchEvent(new Event("input"));
+    }));
+  $("emojiBtn").addEventListener("click", () => $("emojiPicker").classList.toggle("show"));
+
+  /* Photo messages */
+  $("attachBtn").addEventListener("click", () => { if (activeChat) $("photoInput").click(); });
+  $("photoInput").addEventListener("change", async ev => {
+    const f = ev.target.files[0]; ev.target.value = "";
+    if (!f || !activeChat) return;
+    try {
+      let image = await compressImage(f, 800, 0.78);
+      if (image.length > 650000) image = await compressImage(f, 560, 0.65);
+      const caption = input.value.trim();
+      input.value = ""; input.style.height = "auto";
+      await sendPayload({type: "image", image, ...(caption ? {caption} : {})}, "\uD83D\uDCF7 Photo");
+    } catch(e) { toast("Photo nahi gayi. Doosri photo try karo."); }
+  });
+  $("imgViewer").addEventListener("click", () => $("imgViewer").classList.remove("show"));
+
+  /* Message menu: reply / copy / delete / reactions */
+  const REACTS = ["❤️","😂","😮","😢","👍","🙏"];
+  $("reactRow").innerHTML = REACTS.map(e => `<button type="button" data-react="${e}">${e}</button>`).join("");
+  function hideMenu() { $("msgMenu").classList.remove("show"); menuMsg = null; }
+  function showMenu(mid, x, y) {
+    const m = currentMessages[mid]; if (!m || m.deleted) return;
+    menuMsg = {id: mid, data: m};
+    $("menuDelete").style.display = m.sender === me.uid ? "block" : "none";
+    $("menuCopy").style.display = m.text ? "block" : "none";
+    const menu = $("msgMenu");
+    menu.classList.add("show");
+    menu.style.left = Math.min(x, innerWidth - 230) + "px";
+    menu.style.top = Math.min(y, innerHeight - 260) + "px";
+  }
+  let pressTimer = null;
+  $("messages").addEventListener("contextmenu", ev => {
+    const el = ev.target.closest(".msg"); if (!el) return;
+    ev.preventDefault(); showMenu(el.dataset.mid, ev.clientX, ev.clientY);
+  });
+  $("messages").addEventListener("touchstart", ev => {
+    const el = ev.target.closest(".msg"); if (!el) return;
+    pressTimer = setTimeout(() => showMenu(el.dataset.mid, ev.touches[0].clientX, ev.touches[0].clientY), 550);
+  }, {passive: true});
+  $("messages").addEventListener("touchend", () => clearTimeout(pressTimer));
+  $("messages").addEventListener("touchmove", () => clearTimeout(pressTimer));
+  $("messages").addEventListener("dblclick", async ev => {
+    const el = ev.target.closest(".msg"); if (!el || !activeChat) return;
+    const mid = el.dataset.mid, m = currentMessages[mid];
+    if (!m || m.deleted) return;
+    const cur = m.reactions && m.reactions[me.uid];
+    await db.ref(`chats/${activeChat.chatId}/messages/${mid}/reactions/${me.uid}`).set(cur === "❤️" ? null : "❤️");
+  });
+  $("messages").addEventListener("click", ev => {
+    const img = ev.target.closest("[data-viewimg]");
+    if (img) {
+      const m = currentMessages[img.dataset.viewimg] || {};
+      $("imgViewerImg").src = m.image || "";
+      $("imgViewerCaption").textContent = m.caption || "";
+      $("imgViewer").classList.add("show");
+    }
+  });
+  document.addEventListener("click", ev => {
+    if (!$("msgMenu").contains(ev.target)) hideMenu();
+  });
+  $("reactRow").querySelectorAll("[data-react]").forEach(b =>
+    b.addEventListener("click", async () => {
+      if (!menuMsg || !activeChat) return;
+      const {id, data} = menuMsg; hideMenu();
+      const cur = data.reactions && data.reactions[me.uid];
+      await db.ref(`chats/${activeChat.chatId}/messages/${id}/reactions/${me.uid}`).set(cur === b.dataset.react ? null : b.dataset.react);
+    }));
+  $("menuReply").addEventListener("click", () => {
+    if (!menuMsg) return;
+    const m = menuMsg.data;
+    const su = usersCache.get(m.sender) || {};
+    replyTo = {id: menuMsg.id, senderName: m.sender === me.uid ? "You" : (su.displayName || su.username || activeChat.peerName), text: snippetOf(m).slice(0, 120)};
+    $("replyQuote").textContent = "Reply: " + replyTo.text;
+    $("replyBar").classList.add("show");
+    hideMenu(); input.focus();
+  });
+  $("replyCancel").addEventListener("click", () => { replyTo = null; $("replyBar").classList.remove("show"); });
+  $("menuCopy").addEventListener("click", async () => {
+    if (menuMsg && menuMsg.data.text) {
+      try { await navigator.clipboard.writeText(menuMsg.data.text); toast("Copy ho gaya."); }
+      catch(e) { toast("Copy nahi hua."); }
+    }
+    hideMenu();
+  });
+  $("menuDelete").addEventListener("click", async () => {
+    if (!menuMsg || !activeChat) return;
+    const id = menuMsg.id; hideMenu();
+    await db.ref(`chats/${activeChat.chatId}/messages/${id}`).update({deleted: true, text: null, image: null, audio: null, caption: null, replyTo: null});
+    toast("Message delete ho gaya sab ke liye.");
+  });
 
   /* ---------- Audio / video calls (WebRTC + RTDB signaling) ----------
      Signaling chats/{chatId}/call/{callId} ke andar hai — maujooda
