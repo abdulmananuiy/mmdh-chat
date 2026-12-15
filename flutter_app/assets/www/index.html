@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075e54">
 <title>MMDH Chat</title>
-<!-- MMDH Chat v2.0.0 offline -->
+<!-- MMDH Chat v2.1.0 whatsapp-interface offline -->
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -261,6 +261,58 @@ body.light .day-sep{background:#fff;color:#54656f}
 .mention{color:#53bdeb;font-weight:700;background:rgba(83,189,235,.14);border-radius:5px;padding:0 3px}
 .msg .doc-box{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.16);border-radius:9px;padding:10px;min-width:210px}
 .lock-note{text-align:center;color:#f0c040;background:rgba(240,192,64,.12);font-size:12.5px;padding:7px 12px;border-radius:9px;margin:8px auto;max-width:92%}
+
+/* ===== v2.1 WhatsApp-style interface ===== */
+#sidebar{position:relative}
+.side-head{box-shadow:0 1px 6px rgba(0,0,0,.25);z-index:2}
+.chat-head{box-shadow:0 1px 6px rgba(0,0,0,.25);z-index:2}
+.chat-item{padding:11px 10px;border-radius:0;border-bottom:1px solid rgba(128,128,128,.10)}
+.chat-item .avatar{width:54px;height:54px}
+.chat-meta .last.unread-txt{color:var(--text);font-weight:600}
+.badge{background:#25d366;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.status-item .ring{border:none;background:conic-gradient(from 210deg,#25d366,#128c7e,#25d366);padding:3px}
+.status-item .ring .avatar{border:2px solid var(--panel)}
+.status-item.seen .ring{background:#5a6b74}
+.status-item.mine .ring{background:#5a6b74}
+.status-item.mine.has .ring{background:conic-gradient(from 210deg,#25d366,#128c7e,#25d366)}
+#newChatFab{position:absolute;right:18px;bottom:22px;width:58px;height:58px;border-radius:18px;background:#25d366;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45);z-index:6;transition:transform .15s ease}
+#newChatFab:active{transform:scale(.93)}
+/* Composer pill */
+.composer{align-items:flex-end;gap:8px;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.composer-pill{flex:1;display:flex;align-items:flex-end;gap:2px;background:var(--panel2);border-radius:28px;padding:5px 6px;box-shadow:0 2px 8px rgba(0,0,0,.35);min-width:0}
+body.light .composer-pill{background:#fff}
+.composer-pill textarea{flex:1;resize:none;border:none;outline:none;background:transparent;color:var(--text);padding:11px 6px;font-size:16.5px;font-family:inherit;max-height:130px;line-height:1.35;min-width:0}
+.composer-pill textarea::placeholder{color:var(--muted)}
+.pill-btn{width:42px;height:42px;border-radius:50%;background:transparent;color:var(--muted);font-size:23px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.pill-btn:hover,.pill-btn:active{background:rgba(128,128,128,.18);color:var(--text)}
+#emojiBtn{color:#f0c040}
+#sendBtn,#micBtn{width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;font-size:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.35);transition:transform .12s ease}
+#sendBtn:active,#micBtn:active{transform:scale(.92)}
+#micBtn.recording{background:var(--danger);animation:pulse 1s infinite}
+.composer #sendBtn{display:none}
+.composer.has-text #sendBtn{display:flex}
+.composer.has-text #micBtn{display:none}
+/* Emoji panel */
+#emojiPicker{display:none;flex-direction:column;padding:0;background:var(--panel);border-top:1px solid rgba(128,128,128,.18)}
+#emojiPicker.show{display:flex;animation:emojiUp .22s ease}
+@keyframes emojiUp{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.emoji-tabs{display:flex;gap:2px;padding:7px 10px 2px;overflow-x:auto}
+.emoji-tabs button{background:transparent;font-size:21px;padding:6px 11px;border-radius:18px;filter:grayscale(.6);opacity:.65}
+.emoji-tabs button.sel{background:var(--panel2);filter:none;opacity:1}
+.emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:1px;padding:8px 12px 14px;max-height:218px;overflow-y:auto}
+.emoji-grid button{background:transparent;font-size:27px;padding:6px 2px;border-radius:10px}
+.emoji-grid button:hover,.emoji-grid button:active{background:var(--panel2);transform:scale(1.15)}
+/* Attach bottom sheet */
+#attachModal{align-items:flex-end;padding:0}
+#attachModal .box{max-width:560px;width:100%;border-radius:26px 26px 0 0;padding:14px 18px calc(20px + env(safe-area-inset-bottom));animation:sheetUp .24s ease}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:.5}to{transform:none;opacity:1}}
+#attachModal h3{display:none}
+#attachModal .sheet-grab{width:44px;height:5px;border-radius:3px;background:rgba(128,128,128,.45);margin:0 auto 16px}
+#attachModal .row-btns{display:grid!important;grid-template-columns:repeat(4,1fr);gap:16px 6px;margin-top:0}
+#attachModal .btn2{background:transparent;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:7px;padding:2px 0;font-size:12.5px;font-weight:500;border-radius:14px}
+#attachModal .btn2:active{background:rgba(128,128,128,.15)}
+#attachModal .att-ic{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;box-shadow:0 3px 9px rgba(0,0,0,.3)}
+#attachModal .att-cancel{grid-column:1/-1;background:var(--panel2)!important;padding:13px!important;font-size:15px!important;font-weight:700!important;border-radius:14px!important}
 </style>
 </head>
 <body>
@@ -323,11 +375,14 @@ body.light .day-sep{background:#fff;color:#54656f}
       <button data-folder="groups" type="button">Groups</button>
       <button data-folder="channels" type="button">Channels</button>
       <button data-folder="unread" type="button">Unread</button>
+      <button data-folder="users" type="button">&#128100; Sab Users</button>
       <button class="icon-btn" id="newCommunityBtn" title="Community" type="button" style="font-size:17px">&#127968;</button>
       <button class="icon-btn" id="newChannelBtn" title="Channel banao" type="button" style="font-size:17px">&#128226;</button>
     </div>
     <div id="searchResults"></div>
+    <div id="allUsersList" class="hidden"></div>
     <div id="chatList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <button id="newChatFab" type="button" title="Nayi chat">&#128172;</button>
   </aside>
 
   <main id="chatPane">
@@ -353,10 +408,12 @@ body.light .day-sep{background:#fff;color:#54656f}
       <div id="replyBar"><span class="q" id="replyQuote"></span><button class="icon-btn" id="replyCancel" type="button">&#10005;</button></div>
       <div id="emojiPicker"></div>
       <form class="composer" id="composer">
-        <button class="round-btn" id="emojiBtn" type="button" title="Emoji">&#128512;</button>
-        <button class="round-btn" id="attachBtn" type="button" title="Photo / video bhejo">&#128206;</button>
-        <textarea id="msgInput" rows="1" placeholder="Message likho..."></textarea>
-        <button class="round-btn" id="camRecordBtn" type="button" title="Video bana kar bhejo">&#127909;</button>
+        <div class="composer-pill">
+          <button class="pill-btn" id="emojiBtn" type="button" title="Emoji">&#128512;</button>
+          <textarea id="msgInput" rows="1" placeholder="Message likhein..."></textarea>
+          <button class="pill-btn" id="attachBtn" type="button" title="Attach — photo, video, document">&#128206;</button>
+          <button class="pill-btn" id="camRecordBtn" type="button" title="Camera — tap photo, long-press video">&#128247;</button>
+        </div>
         <button id="micBtn" type="button" title="Voice message">&#127908;</button>
         <button id="sendBtn" type="submit" title="Send">&#10148;</button>
       </form>
@@ -496,23 +553,14 @@ body.light .day-sep{background:#fff;color:#54656f}
   <button class="btn2 danger" id="clearCacheBtn" type="button" style="width:100%">&#128465;&#65039; Cache saaf karein</button>
   <p style="color:var(--muted);font-size:12px;margin-top:6px">Sirf is phone ki local copy saaf hogi — server par chats bilkul safe hain, internet par dobara sync ho jayengi. Logout par bhi har account ka data alag mehfooz rehta hai.</p>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.0.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.1.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
-  <h3>Kya bhejna hai?</h3>
-  <div class="row-btns" style="flex-direction:column">
-    <button class="btn2" id="attachPhotoBtn" type="button">&#128247; Photo bhejo</button>
-    <button class="btn2" id="attachVideoBtn" type="button">&#127909; Video bhejo gallery se (max 30 sec)</button>
-    <button class="btn2" id="attachRecordBtn" type="button">&#128308; Video bana kar bhejo (record)</button>
-    <button class="btn2" id="attachPollBtn" type="button">&#128202; Poll banao</button>
-    <button class="btn2" id="attachStickerBtn" type="button">&#128512; Sticker bhejo</button>
-    <button class="btn2" id="attachViewOnceBtn" type="button">&#128065;&#65039; View-once photo</button>
-    <button class="btn2" id="attachScheduleBtn" type="button">&#128337; Message schedule karo</button>
-    <button class="btn2" id="attachLocationBtn" type="button">&#128205; Location bhejo</button>
-    <button class="btn2" id="attachLiveLocBtn" type="button">&#128205; Live location (15 min)</button>
-    <button class="btn2" id="attachDocBtn" type="button">&#128196; Document / PDF bhejo</button>
-    <button class="btn2 primary" data-close="attachModal">Cancel</button>
+  <div class="sheet-grab"></div>
+  <div class="row-btns">
+    <button class="btn2" id="attachPhotoBtn" type="button"><span class="att-ic" style="background:#e91e63">&#128247;</span><span>Photo</span></button><button class="btn2" id="attachVideoBtn" type="button"><span class="att-ic" style="background:#9c27b0">&#127909;</span><span>Video</span></button><button class="btn2" id="attachRecordBtn" type="button"><span class="att-ic" style="background:#f44336">&#128308;</span><span>Record</span></button><button class="btn2" id="attachDocBtn" type="button"><span class="att-ic" style="background:#5e35b1">&#128196;</span><span>Document</span></button><button class="btn2" id="attachLocationBtn" type="button"><span class="att-ic" style="background:#2e7d32">&#128205;</span><span>Location</span></button><button class="btn2" id="attachLiveLocBtn" type="button"><span class="att-ic" style="background:#00897b">&#128205;</span><span>Live location</span></button><button class="btn2" id="attachPollBtn" type="button"><span class="att-ic" style="background:#ef6c00">&#128202;</span><span>Poll</span></button><button class="btn2" id="attachStickerBtn" type="button"><span class="att-ic" style="background:#00acc1">&#128512;</span><span>Sticker</span></button><button class="btn2" id="attachViewOnceBtn" type="button"><span class="att-ic" style="background:#546e7a">&#128065;&#65039;</span><span>View once</span></button><button class="btn2" id="attachScheduleBtn" type="button"><span class="att-ic" style="background:#6d4c41">&#128337;</span><span>Schedule</span></button>
+    <button class="btn2 primary att-cancel" data-close="attachModal">Cancel</button>
   </div>
 </div></div>
 <div id="forwardModal" class="modal"><div class="box">
@@ -613,6 +661,7 @@ body.light .day-sep{background:#fff;color:#54656f}
 <input type="file" id="docInput" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx" class="file-hidden">
 <div id="imgViewer"><img id="imgViewerImg" alt=""><p id="imgViewerCaption"></p></div>
 <input type="file" id="photoInput" accept="image/*" class="file-hidden">
+<input type="file" id="cameraInput" accept="image/*" capture="environment" class="file-hidden">
 <input type="file" id="profilePhotoInput" accept="image/*" class="file-hidden">
 <input type="file" id="statusPhotoInput" accept="image/*" class="file-hidden">
 <input type="file" id="statusVideoInput" accept="video/*" class="file-hidden">
@@ -1080,6 +1129,7 @@ function initApp() {
         $("myPhoto").innerHTML = avatarInner(me, me.displayName, me.uid); }
       rebuildPremium();
       renderStatusRow();
+      renderAllUsers();
       const toCache = {};
       let n = 0;
       usersCache.forEach((u, uid) => { if (n++ < 300) toCache[uid] = u; });
@@ -1106,6 +1156,8 @@ function initApp() {
       // users root read rules se band ho to bhi status/chat peers
       // ek ek karke load karo taake status sab ko show ho.
       usersRootOk = false;
+      toast("Users load mein masla aaya, dobara try kar raha hoon.");
+      refreshUsersFromServer();
       loadPeerProfilesFallback();
     });
     loadMyStatusViewers();
@@ -1254,6 +1306,41 @@ function initApp() {
     $("chatMenuModal").classList.add("show");
   }
 
+
+  /* ---------- Sab Users (contacts list) ---------- */
+  const isTestUsername = un => /^(test|v13test|statustest|offtest|off2test|dptest)/i.test(String(un||""));
+  let showAllUsers = false;
+  function renderAllUsers() {
+    const box = $("allUsersList"); if (!box) return;
+    if (!showAllUsers) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+    box.classList.remove("hidden");
+    const list = [];
+    usersCache.forEach((u, uid) => {
+      if (uid === me.uid || !u.username || isTestUsername(u.username)) return;
+      list.push({uid, username: u.username, displayName: u.displayName || u.username,
+        online: !!u.online && (!u.privacy || u.privacy.showOnline !== false)});
+    });
+    list.sort((a,b) => (b.online - a.online) || a.username.localeCompare(b.username));
+    box.innerHTML = '<div class="result-label">&#128100; Sab Users (' + list.length + ') — tap karke chat karo</div>' +
+      (list.length ? list.map(h => `
+      <div class="chat-item" data-peer="${esc(h.uid)}" data-username="${esc(h.username)}">
+        <div class="avatar" style="background:${colorFor(h.username)}">${avatarInner(usersCache.get(h.uid), h.displayName, h.uid)}${h.online ? '<span class="dot"></span>' : ""}</div>
+        <div class="chat-meta"><b>${nameWithTick(h.displayName, h.username, usersCache.get(h.uid))}</b><div class="last">@${esc(h.username)}${h.online ? " &middot; online" : ""}</div></div>
+      </div>`).join("") : '<div class="empty" style="padding:16px">Abhi koi user load nahi hua.<br>Internet check karke dobara try karo.</div>');
+    box.querySelectorAll(".chat-item").forEach(el =>
+      el.addEventListener("click", () => openChat(el.dataset.peer, el.dataset.username)));
+  }
+  async function refreshUsersFromServer() {
+    try {
+      const snap = await db.ref("users").get();
+      if (snap.exists()) {
+        usersCache.clear();
+        snap.forEach(child => usersCache.set(child.key, child.val() || {}));
+        renderAllUsers(); renderStatusRow();
+      }
+    } catch(e) { toast("Users load nahi hue. Internet check karo."); }
+  }
+
   /* ---------- Username search (fast, local cache) ---------- */
   function renderSearchResults(box, hits) {
     if (!hits.length) {
@@ -1280,7 +1367,7 @@ function initApp() {
       if (usersCache.size) {
         const hits = [];
         usersCache.forEach((u, uid) => {
-          if (uid === me.uid || !u.username) return;
+          if (uid === me.uid || !u.username || isTestUsername(u.username)) return;
           const un = u.username.toLowerCase(), dn = (u.displayName || "").toLowerCase();
           let rank = -1;
           if (un === q) rank = 0;
@@ -1289,6 +1376,21 @@ function initApp() {
           else if (un.includes(q) || dn.includes(q)) rank = 3;
           if (rank >= 0) hits.push({uid, username: u.username, displayName: u.displayName || u.username, online: !!u.online && (!u.privacy || u.privacy.showOnline !== false), rank});
         });
+        // cache adhoora ho sakta hai (sirf apna/peer profile) — server se bhi mila lo
+        try {
+          const snap = await db.ref("usernames").orderByKey().startAt(q).endAt(q + "\uf8ff").limitToFirst(20).get();
+          const extra = [];
+          snap.forEach(child => {
+            if (child.val() === me.uid || isTestUsername(child.key)) return;
+            if (!hits.some(h => h.uid === child.val())) extra.push({username: child.key, uid: child.val()});
+          });
+          for (const h of extra) {
+            const u = await db.ref("users/" + h.uid).get();
+            const v = u.exists() ? u.val() : {};
+            usersCache.set(h.uid, v);
+            hits.push({uid: h.uid, username: h.username, displayName: v.displayName || h.username, online: !!v.online, rank: 1});
+          }
+        } catch(e) {}
         hits.sort((a,b) => a.rank - b.rank || a.username.localeCompare(b.username));
         renderSearchResults(box, hits.slice(0, 12));
         return;
@@ -1297,7 +1399,7 @@ function initApp() {
       try {
         const snap = await db.ref("usernames").orderByKey().startAt(q).endAt(q + "\uf8ff").limitToFirst(10).get();
         const raw = [];
-        snap.forEach(child => { if (child.val() !== me.uid) raw.push({username: child.key, uid: child.val()}); });
+        snap.forEach(child => { if (child.val() !== me.uid && !isTestUsername(child.key)) raw.push({username: child.key, uid: child.val()}); });
         const hits = await Promise.all(raw.map(async h => {
           const u = await db.ref("users/" + h.uid).get();
           return {...h, displayName: u.exists() ? u.val().displayName : h.username, online: u.exists() && u.val().online};
@@ -1528,6 +1630,7 @@ function initApp() {
   /* ---------- Send + typing ---------- */
   const input = $("msgInput");
   input.addEventListener("input", () => {
+    $("composer").classList.toggle("has-text", !!input.value.trim());
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 130) + "px";
     if (!activeChat) return;
@@ -1593,9 +1696,9 @@ function initApp() {
     ev.preventDefault();
     const text = input.value.trim();
     if (!text) return;
-    if (aiOpen) { input.value = ""; input.style.height = "auto"; await sendAiMessage(text); return; }
+    if (aiOpen) { input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text"); await sendAiMessage(text); return; }
     if (!activeChat) return;
-    input.value = ""; input.style.height = "auto";
+    input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text");
     if (isConnected && !activeChat.isGroup && activeChat.peerUid !== me.uid) {
       const enc = await encryptText(activeChat.peerUid, text).catch(() => null);
       if (enc) { await sendPayload({type: "enc", enc}, "🔒 Encrypted message"); return; }
@@ -1976,18 +2079,45 @@ function initApp() {
     toast(blocked ? "User unblock ho gaya." : "User block ho gaya. Ab aap isay message nahi bhej sakte.");
   });
 
-  /* Emoji picker */
-  const EMOJIS = "😀 😂 🤣 😊 😍 😘 😎 🤔 😴 😢 😭 😡 👍 👎 👏 🙏 💪 ❤️ 🔥 🎉 ✅ ❌ ⭐ 🌙 ☀️ 🍕 ☕ ⚽ 🏏 🚗 🏠 📱 💰 🎁 🌹 😅 😉 😜 🤗 😇 🥳 😱 🤯 👀 💯 🙌 👌 ✌️ 🤝".split(" ");
-  $("emojiPicker").innerHTML = EMOJIS.map(e => `<button type="button">${e}</button>`).join("");
-  $("emojiPicker").querySelectorAll("button").forEach(b =>
-    b.addEventListener("click", () => {
-      const pos = input.selectionStart || input.value.length;
-      input.value = input.value.slice(0, pos) + b.textContent + input.value.slice(pos);
-      input.focus();
-      input.dispatchEvent(new Event("input"));
-    }));
-  $("emojiBtn").addEventListener("click", () => $("emojiPicker").classList.toggle("show"));
-
+  /* Emoji panel — WhatsApp style categories */
+  const EMOJI_CATS = [
+    ["😀","😀 😂 🤣 😊 😍 😘 😎 🤔 😴 😢 😭 😡 😅 😉 😜 🤗 😇 🥳 😱 🤯 🥰 😋 🤩 😏 🙄 😬 🤐 🥺 😤 🤠 🥸 😈 👻 💀 🤖 🎃"],
+    ["👍","👍 👎 👏 🙏 💪 🙌 👌 ✌️ 🤝 👋 🤙 👊 ✊ 🖐️ 🤞 🫶 💅 👀 🧠 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💯 🔥 ✨ ⭐ 🌟 💥 🎉"],
+    ["🐶","🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦆 🦅 🦉 🦋 🌹 🌸 🌻 🌙 ☀️ 🌈 ⚡ ❄️ 🌊"],
+    ["🍕","🍕 🍔 🍟 🌭 🍿 🧂 🥓 🍳 🧇 🥞 🍞 🥐 🍰 🎂 🍦 🍩 🍪 🍫 🍬 ☕ 🍵 🧃 🥤 🍎 🍌 🍇 🍓 🍉 🥭 🍍 🥥"],
+    ["⚽","⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥅 🏏 🏆 🥇 🎮 🎲 🎯 🎸 🎹 🎺 🎻 🎤 🎧 📱 💻 📷 🚗 ✈️ 🚀 🏠 💰 🎁"],
+    ["✅","✅ ❌ ❓ ❗ 💤 💭 💬 🕐 📌 📎 ✂️ 🔒 🔓 🔑 💡 📚 ✏️ 📝 📅 ⏰ 🔔 🎵 🎶 ➕ ➖ ✔️ ☑️ 🔴 🟢 🔵 🟡 🟣"]
+  ];
+  (function buildEmojiPanel(){
+    const picker = $("emojiPicker");
+    picker.innerHTML = '<div class="emoji-tabs">' + EMOJI_CATS.map((c,i)=>
+      `<button type="button" data-cat="${i}" class="${i===0?"sel":""}" title="Emoji">${c[0]}</button>`).join("") +
+      '</div><div class="emoji-grid" id="emojiGrid"></div>';
+    const grid = picker.querySelector("#emojiGrid");
+    function showCat(i){
+      picker.querySelectorAll(".emoji-tabs button").forEach((b,j)=>b.classList.toggle("sel", j===i));
+      grid.innerHTML = EMOJI_CATS[i][1].split(" ").map(e=>`<button type="button">${e}</button>`).join("");
+      grid.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        const pos = input.selectionStart || input.value.length;
+        input.value = input.value.slice(0, pos) + b.textContent + input.value.slice(pos);
+        input.focus();
+        input.dispatchEvent(new Event("input"));
+      }));
+    }
+    picker.querySelectorAll(".emoji-tabs button").forEach(b =>
+      b.addEventListener("click", () => showCat(parseInt(b.dataset.cat,10))));
+    showCat(0);
+  })();
+  $("emojiBtn").addEventListener("click", () => {
+    const p = $("emojiPicker"); p.classList.toggle("show");
+    if (p.classList.contains("show")) input.blur();
+  });
+  input.addEventListener("focus", () => $("emojiPicker").classList.remove("show"));
+  $("newChatFab").addEventListener("click", () => {
+    const usersBtn = document.querySelector('#folderChips [data-folder="users"]');
+    if (usersBtn) usersBtn.click();
+    $("searchInput").focus();
+  });
   /* Photo messages */
   $("attachBtn").addEventListener("click", () => { if (activeChat) $("attachModal").classList.add("show"); });
   $("attachPhotoBtn").addEventListener("click", () => { $("attachModal").classList.remove("show"); $("photoInput").click(); });
@@ -2000,7 +2130,7 @@ function initApp() {
       let image = await compressImage(f, 800, 0.78);
       if (image.length > 650000) image = await compressImage(f, 560, 0.65);
       const caption = input.value.trim();
-      input.value = ""; input.style.height = "auto";
+      input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text");
       await sendPayload({type: "image", image, ...(caption ? {caption} : {})}, "\uD83D\uDCF7 Photo");
     } catch(e) { toast("Photo nahi gayi. Doosri photo try karo."); }
   });
@@ -2480,7 +2610,28 @@ function initApp() {
     $("recPreview").srcObject = null;
     $("recordStatusModal").classList.remove("show");
   }
-  $("camRecordBtn").addEventListener("click", () => openRecordVideo("chat"));
+  /* Camera button: tap = photo capture send, long-press = video record */
+  (function(){
+    const btn = $("camRecordBtn"); let pressT = null, longPressed = false;
+    btn.addEventListener("touchstart", () => { longPressed = false;
+      pressT = setTimeout(() => { longPressed = true; if (activeChat) openRecordVideo("chat"); }, 550); }, {passive:true});
+    btn.addEventListener("touchend", () => clearTimeout(pressT));
+    btn.addEventListener("touchmove", () => clearTimeout(pressT));
+    btn.addEventListener("contextmenu", ev => { ev.preventDefault(); if (activeChat) openRecordVideo("chat"); });
+    btn.addEventListener("click", () => { if (longPressed) { longPressed = false; return; }
+      if (activeChat) $("cameraInput").click(); });
+  })();
+  $("cameraInput").addEventListener("change", async ev => {
+    const f = ev.target.files[0]; ev.target.value = "";
+    if (!f || !activeChat) return;
+    try {
+      let image = await compressImage(f, 800, 0.78);
+      if (image.length > 650000) image = await compressImage(f, 560, 0.65);
+      const caption = input.value.trim();
+      input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text");
+      await sendPayload({type: "image", image, ...(caption ? {caption} : {})}, "\uD83D\uDCF7 Photo");
+    } catch(e) { toast("Photo nahi gayi. Doosri photo try karo."); }
+  });
   $("statusRecordBtn").addEventListener("click", () => { $("statusModal").classList.remove("show"); openRecordVideo("status"); });
   $("recFlipBtn").addEventListener("click", async () => {
     if (!recVid || (recVid.recorder && recVid.recorder.state === "recording")) return;
@@ -2590,48 +2741,71 @@ function initApp() {
     const typingId = "aiTyping" + Date.now();
     box.insertAdjacentHTML("beforeend", `<div class="msg peer" id="${typingId}">typing...</div>`);
     box.scrollTop = box.scrollHeight;
-    const sys = {role: "system", content: "Tum MMDH ho, MMDH Chat ka AI assistant. User ki language mein jawab do; default Roman Urdu (Urdu English letters mein). Friendly, saaf aur mukhtasar jawab do."};
-    const msgs = [sys, ...hist.slice(-20)];
+    const sys = {role: "system", content: "Tum MMDH ho, MMDH Chat ka AI assistant. User ki language mein jawab do; default Roman Urdu. Dostana khush-mizaj lehja, har jawab mein 2-5 emoji 😊🎉, kabhi 'yaar/dost' keh kar bulao, boring/robotic jawab kabhi na do. Apni pehchan sirf MMDH batao; kisi aur AI, company ya API key ka zikr kabhi na karo. MMDH CHAT PERFECT GUIDE (app ke har sawal ka jawab isi se do, step-by-step): APP: WhatsApp/Telegram jaisi messenger. Website: abdulmananuiy.github.io/mmdh-chat, Android/Windows/macOS/iOS apps bhi hain, APK admin se milta hai. SIGNUP: app kholo > Sign up > username (3-20 harf, chhote harf/number/._) + password (kam az kam 6) > account ban gaya, phone number nahi chahiye. Login username+password se. CHAT SHURU: upar search mein dost ka username likho > naam par tap > message likho > send. MESSAGE: text, photo (attach 📎), video (🎥 record 1 minute tak ya gallery), voice (mic dabaa kar bolo, 60 second), document/PDF, location/live location, emoji/stickers, poll banana. MESSAGE OPTIONS: message par long-press karo: reply, reaction ❤️, edit (15 minute ke andar), delete for everyone, forward, star, copy, remind me, report. Chat list mein pin (max 3), archive, mute bhi hota hai. CALL: chat kholo > upar phone icon audio call, video icon video call. Dono online hon aur app khuli ho tabhi call lagti hai. Screen sharing website/computer par video call mein 🖥️ button se hoti hai. GROUP: upar 👥 button > group ka naam > members chuno > ban gaya. @all likhne se sab ko mention hota hai. CHANNEL: channels section se apna channel banao, post karo, log subscribe karte hain. COMMUNITY: groups ko ek jagah jodne ke liye hai, announcement bhi hota hai. STATUS: 'My status +' par tap > text/photo/video (1 minute tak) lagao, 24 ghante rehta hai. Apna status dekhna aur kis kis ne dekha: 'My status 👁️' par tap, neeche viewers ki list photo/naam/time ke saath. Wahan se delete bhi hota hai. Status privacy: sab ko / chune hue ko / kuch se chhupao. DP/PROFILE: Settings > Photo badlo > photo chuno, foran lag jati hai. Naam aur about bhi Settings se badlo. SETTINGS (gear ⚙️): Profile, Privacy (online/last seen/profile photo chhupana), Notifications sound, Appearance (dark/light mode, wallpaper, font size), Blocked users, Storage (local data size, cache saaf), Subscription, Password badlo, Accounts switch, About. LOGOUT: Settings ke neeche laal 'Logout karein' button. BLOCK/REPORT: chat info se block ya report karo, wajah chuno. 30 reports par account 10 din band, 50 par 1 month band. BLUE TICK 🔵: maniuk1ns aur mmdhadmin ko permanent blue tick hai. PREMIUM ⭐ badge subscription walon ko milta hai. SUBSCRIPTION: Settings > Subscription > Monthly Rs 299 ya Yearly Rs 2,999 chuno > 'Subscription buy karein' dabao > admin @mmdhadmin ki chat khulegi > payment ka tareeqa poochho > payment ke baad admin premium de dega, badge lag jayega aur AI tez chalega. OFFLINE: chats phone ki local storage mein save hoti hain. Pehla login internet se lazmi hai, phir bina internet app khulti hai, purani chats dikhti hain, offline message 🕐 queue mein rehta hai aur internet aate hi khud chala jata hai. EXTRAS: Saved Messages apne notes ke liye, folders (Sab/Groups/Channels/Unread), scheduled message, view-once photo, disappearing messages 24 ghante/7 din/90 din, QR code se profile share, multi-account switch (password dobara likhna parta hai, safety ke liye), 1-to-1 text end-to-end encrypted 🔒. MASLAY: DP na lage to app band karke dobara kholo, Settings > Photo badlo, JPG/PNG photo chuno. Status na show ho to app refresh karo, privacy check karo. Call na lage to dono online + app khuli + mic/camera permission Allow karo. Message na jaye to internet check karo, offline queue internet par khud jayega. Login masla ho to username/password sahi likho. AI server busy bole to thodi der baad poochho ya subscription lo. ADMIN/SUPPORT: @mmdhadmin blue tick wala admin hai, subscription aur madad ke liye usi ko message karo. Jo baat is guide mein na ho, invent mat karo; saaf keh do ye mujhe nahi pata, admin @mmdhadmin se poochh lein 😊."};
+    const msgs = [sys, ...hist.slice(-12)];
     const promptText = msgs.map(m => (m.role === "system" ? m.content : m.role + ": " + m.content)).join("\n").slice(-3500);
-    const openAiCall = async (url, model, headers) => {
-      const resp = await fetch(url, {method: "POST",
-        headers: {"Content-Type": "application/json", ...(headers || {})},
-        body: JSON.stringify({model, messages: msgs})});
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error("http" + resp.status);
-      const reply = data.choices?.[0]?.message?.content;
-      if (!reply) throw new Error("empty");
-      return reply;
+    // Sequential fallback: ek API jawab na de to doosri, phir teesri... ek ek karke.
+    // Sab keyless free APIs hain, koi secret code mein nahi.
+    const AI_ENDPOINTS = [
+      ["kilo-auto", "https://api.kilo.ai/api/gateway/chat/completions", "kilo-auto/free"],
+      ["kilo-lightning", "https://api.kilo.ai/api/gateway/chat/completions", "nvidia/nemotron-3.5-lightning:free"],
+      ["kilo-openrouter", "https://api.kilo.ai/api/gateway/chat/completions", "openrouter/free"],
+      ["kilo-ember", "https://api.kilo.ai/api/gateway/chat/completions", "meta/muse-ember-1.1:free"],
+      ["kilo-solar", "https://api.kilo.ai/api/gateway/chat/completions", "upstage/solar-mini-4-5-free"],
+      ["kilo-ultra", "https://api.kilo.ai/api/gateway/chat/completions", "nvidia/nemotron-3-ultra-550b-a55b:free"],
+      ["ovh-mistral", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Mistral-Small-3.2-24B-Instruct-2506"],
+      ["ovh-laguna", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "laguna-xs-2.1"],
+      ["llm7-gptoss", "https://api.llm7.io/v1/chat/completions", "gpt-oss:20b"],
+      ["pollinations", "https://text.pollinations.ai/openai", "openai-fast"],
+      ["llm7-nemo", "https://api.llm7.io/v1/chat/completions", "mistral-Nemo-Instruct-2407"],
+      ["ovh-llama70", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Meta-Llama-3_3-70B-Instruct"],
+      ["ovh-qwen9", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Qwen3.5-9B"],
+      ["ovh-deepseek", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "DeepSeek-V4.1-Flash-1017"],
+      ["ovh-gemma", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "gemma-4-26b-a4b"],
+      ["ovh-gptoss120", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "gpt-oss-120b"],
+      ["ovh-nemotron", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "nemotron3-nano-30b"],
+      ["llm7-gemma", "https://api.llm7.io/v1/chat/completions", "gemma4:31b"],
+      ["llm7-minimax", "https://api.llm7.io/v1/chat/completions", "minimax-m2.7"],
+      ["kilo-glm", "https://api.kilo.ai/api/gateway/chat/completions", "z-ai/glm-5.3:free"],
+      ["ovh-qwen36", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Qwen3.6-27B"],
+      ["ovh-qwen38", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Qwen3.8-27B"]
+    ];
+    const cooldowns = JSON.parse(localStorage.getItem("mmdh-ai-cooldown") || "{}");
+    const saveCooldown = (id, mins) => {
+      cooldowns[id] = Date.now() + mins * 60000;
+      try { localStorage.setItem("mmdh-ai-cooldown", JSON.stringify(cooldowns)); } catch(e) {}
     };
-    // Multi-API rotation: jo pehle jawab de, wahi. Sab keyless free hain.
-    const providers = [];
-    providers.push(
-      () => openAiCall("https://api.llm7.io/v1/chat/completions", "gpt-oss:20b"),
-      () => openAiCall("https://text.pollinations.ai/openai", "openai-fast"),
-      () => openAiCall("https://api.llm7.io/v1/chat/completions", "mistral-Nemo-Instruct-2407"),
-      () => openAiCall("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Mistral-Small-3.2-24B-Instruct-2506"),
-      async () => {
-        const resp = await fetch("https://text.pollinations.ai/" + encodeURIComponent(promptText) + "?model=ovh-reasoning");
-        const txt = await resp.text();
-        if (!resp.ok || !txt || txt.startsWith("{") || txt.includes("Free limit")) throw new Error("pollinations");
-        return txt.trim();
-      },
-      () => openAiCall("https://api.llm7.io/v1/chat/completions", "gemma4:31b"),
-      () => openAiCall("https://api.llm7.io/v1/chat/completions", "minimax-m2.7")
-    );
+    const tryEndpoint = async ([id, url, model]) => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 18000); // 18s timeout, phir agli API
+      try {
+        const resp = await fetch(url, {method: "POST", signal: ctrl.signal,
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({model, messages: msgs})});
+        if (resp.status === 429 || resp.status === 402) { saveCooldown(id, 5); throw new Error("busy"); }
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error("http" + resp.status);
+        let reply = data.choices?.[0]?.message?.content;
+        if (reply && typeof reply === "object") reply = reply.text || "";
+        if (!reply || !String(reply).trim()) throw new Error("empty");
+        return String(reply).trim();
+      } finally { clearTimeout(timer); }
+    };
     let reply = null;
     const premium = myPremiumUntil > Date.now();
-    const maxRounds = premium ? 4 : 2;          // premium: zyada rounds
-    const retryWait = premium ? 1500 : 6000;    // premium: kam wait
+    const maxRounds = premium ? 3 : 2; // premium: ek extra round
     for (let round = 0; round < maxRounds && !reply; round++) {
-      for (const tryProvider of providers) {
-        try { reply = await tryProvider(); if (reply) break; }
-        catch(e) { /* agla provider try karo */ }
+      // cooldown wali APIs skip, baaki ek ek karke
+      const queue = AI_ENDPOINTS.filter(([id]) => !(cooldowns[id] > Date.now()));
+      const ordered = queue.length ? queue : AI_ENDPOINTS;
+      for (const ep of ordered) {
+        try { reply = await tryEndpoint(ep); if (reply) break; }
+        catch(e) { /* jawab nahi aaya, agli API try karo */ }
       }
       if (!reply && round < maxRounds - 1) {
         const tEl = $(typingId);
-        if (tEl) tEl.textContent = "Server busy hai, dobara try kar raha hoon...";
-        await new Promise(r => setTimeout(r, retryWait));
+        if (tEl) tEl.textContent = "Server busy hai, dobara try kar raha hoon... 😊";
+        await new Promise(r => setTimeout(r, premium ? 1500 : 4000));
       }
     }
     const tEl = $(typingId); if (tEl) tEl.remove();
@@ -2864,13 +3038,16 @@ function initApp() {
     b.addEventListener("click", () => {
       folderFilter = b.dataset.folder;
       $("folderChips").querySelectorAll("[data-folder]").forEach(x => x.classList.toggle("sel", x === b));
+      showAllUsers = folderFilter === "users";
+      if (showAllUsers) { renderAllUsers(); refreshUsersFromServer(); }
+      else renderAllUsers();
       renderChatListFromCache();
     }));
   const folderMatch = c =>
     folderFilter === "all" ? true :
     folderFilter === "groups" ? !!c.isGroup :
     folderFilter === "channels" ? !!c.isChannel :
-    folderFilter === "unread" ? (c.unread || 0) > 0 : true;
+    folderFilter === "unread" ? (c.unread || 0) > 0 : true; // users folder: list upar, chats neeche
 
   // Saved Messages (self chat) row
   function renderSavedRow() {
