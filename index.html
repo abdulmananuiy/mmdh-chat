@@ -248,6 +248,13 @@ body.light .day-sep{background:#fff;color:#54656f}
 #banScreen{position:fixed;inset:0;background:var(--bg);z-index:120;display:none;align-items:center;justify-content:center;padding:22px;text-align:center}
 #banScreen.show{display:flex}
 .share-qr{width:170px;height:170px;border-radius:14px;background:#fff;padding:8px}
+
+.blue-tick{display:inline-flex;vertical-align:-3px;margin-left:5px}
+.blue-tick svg{width:17px;height:17px}
+.msg .loc-box{background:rgba(0,0,0,.16);border-radius:9px;padding:10px;min-width:210px}
+.mention{color:#53bdeb;font-weight:700;background:rgba(83,189,235,.14);border-radius:5px;padding:0 3px}
+.msg .doc-box{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.16);border-radius:9px;padding:10px;min-width:210px}
+.lock-note{text-align:center;color:#f0c040;background:rgba(240,192,64,.12);font-size:12.5px;padding:7px 12px;border-radius:9px;margin:8px auto;max-width:92%}
 </style>
 </head>
 <body>
@@ -309,6 +316,7 @@ body.light .day-sep{background:#fff;color:#54656f}
       <button data-folder="groups" type="button">Groups</button>
       <button data-folder="channels" type="button">Channels</button>
       <button data-folder="unread" type="button">Unread</button>
+      <button class="icon-btn" id="newCommunityBtn" title="Community" type="button" style="font-size:17px">&#127968;</button>
       <button class="icon-btn" id="newChannelBtn" title="Channel banao" type="button" style="font-size:17px">&#128226;</button>
     </div>
     <div id="searchResults"></div>
@@ -389,6 +397,9 @@ body.light .day-sep{background:#fff;color:#54656f}
   <button class="btn2" id="statusPhotoBtn" type="button" style="width:100%">&#128247; Photo status</button>
   <div class="row-btns"><button class="btn2" id="statusVideoBtn" type="button">&#127909; Video status (gallery)</button><button class="btn2" id="statusRecordBtn" type="button">&#128308; Video record karo</button></div>
   <p style="color:var(--muted);font-size:12.5px;margin-top:8px">Video status max 15 second, chhoti video rakho.</p>
+  <div class="field" style="margin-top:10px"><label>Status kis ko dikhe?</label>
+  <span class="seg" id="statusPrivacy"><button type="button" data-v="everyone" class="sel">Sab ko</button><button type="button" data-v="hide">Kuch se chhupao</button><button type="button" data-v="only">Sirf chune hue</button></span></div>
+  <div class="field"><label>Usernames (comma se alag, hide/only ke liye)</label><input id="statusPrivacyUsers" placeholder="e.g. ali, sara123"></div>
   <div class="row-btns"><button class="btn2" data-close="statusModal">Cancel</button><button class="btn2 primary" id="statusPostBtn">Post karo</button></div>
 </div></div>
 <div id="statusViewer" class="modal"><div class="box">
@@ -406,7 +417,8 @@ body.light .day-sep{background:#fff;color:#54656f}
   <div class="info-head"><div class="avatar" id="infoAvatar">?</div><h3 id="infoName" style="margin:0"></h3><p id="infoSub"></p><p id="infoAbout"></p></div>
   <div class="row-btns" style="flex-direction:column">
     <button class="btn2" id="clearChatBtn">Chat clear karo (sirf meri taraf se)</button>
-    <button class="btn2" id="disappearBtn">Disappearing messages: Off</button>
+    <button class="btn2" id="guestCallBtn" type="button">Call link share karo</button>
+    <div class="field"><label>Disappearing messages</label><span class="seg" id="disappearSeg"><button type="button" data-v="0">Off</button><button type="button" data-v="24">24h</button><button type="button" data-v="168">7 din</button><button type="button" data-v="2160">90 din</button></span></div>
     <button class="btn2 danger" id="reportBtn">Report user</button>
     <button class="btn2 danger" id="blockBtn">Block karo</button>
     <button class="btn2 primary" data-close="infoModal">Band karo</button>
@@ -419,6 +431,7 @@ body.light .day-sep{background:#fff;color:#54656f}
   <button class="item" id="menuForward">Forward</button>
   <button class="item" id="menuStar">Star</button>
   <button class="item" id="menuEdit">Edit</button>
+  <button class="item" id="menuRemind">Remind me</button>
   <button class="item danger" id="menuReport">Report user</button>
   <button class="item danger" id="menuDelete">Delete for everyone</button>
 </div>
@@ -441,6 +454,10 @@ body.light .day-sep{background:#fff;color:#54656f}
   <div class="set-row"><span class="grow">Font size</span><span class="seg" id="setFont"><button type="button" data-v="small">Chhota</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="large">Bara</button></span></div>
   <div class="set-section">Blocked users</div>
   <div id="blockedList"></div>
+  <div class="set-section">Accounts</div>
+  <div id="accountList"></div>
+  <button class="btn2" id="addAccountBtn" type="button" style="width:100%">&#10133; Doosra account add / switch karo</button>
+  <p style="color:var(--muted);font-size:12px;margin-top:6px">Password save nahi hota — switch par password dobara likhna hoga.</p>
   <div class="set-section">Profile share karo</div>
   <div style="text-align:center"><img class="share-qr" id="shareQr" alt="QR"><p style="color:var(--muted);font-size:13px;margin:8px 0" id="shareLinkText"></p>
   <button class="btn2" id="copyLinkBtn" type="button" style="width:100%">&#128279; Username link copy karo</button></div>
@@ -464,6 +481,9 @@ body.light .day-sep{background:#fff;color:#54656f}
     <button class="btn2" id="attachStickerBtn" type="button">&#128512; Sticker bhejo</button>
     <button class="btn2" id="attachViewOnceBtn" type="button">&#128065;&#65039; View-once photo</button>
     <button class="btn2" id="attachScheduleBtn" type="button">&#128337; Message schedule karo</button>
+    <button class="btn2" id="attachLocationBtn" type="button">&#128205; Location bhejo</button>
+    <button class="btn2" id="attachLiveLocBtn" type="button">&#128205; Live location (15 min)</button>
+    <button class="btn2" id="attachDocBtn" type="button">&#128196; Document / PDF bhejo</button>
     <button class="btn2 primary" data-close="attachModal">Cancel</button>
   </div>
 </div></div>
@@ -514,6 +534,8 @@ body.light .day-sep{background:#fff;color:#54656f}
   <div class="field"><label>Option 2</label><input id="pollO2" maxlength="60"></div>
   <div class="field"><label>Option 3 (optional)</label><input id="pollO3" maxlength="60"></div>
   <div class="field"><label>Option 4 (optional)</label><input id="pollO4" maxlength="60"></div>
+  <div class="set-row"><span class="grow">Voter ke naam chhupao</span><span class="switch-tgl"><input type="checkbox" id="pollHideVoters"><span class="track"></span></span></div>
+  <div class="field"><label>Poll kab band ho?</label><span class="seg" id="pollEnd"><button type="button" data-v="0" class="sel">Kabhi nahi</button><button type="button" data-v="60">1 ghanta</button><button type="button" data-v="1440">1 din</button></span></div>
   <div class="row-btns"><button class="btn2" data-close="pollModal">Cancel</button><button class="btn2 primary" id="pollSendBtn">Poll bhejo</button></div>
 </div></div>
 <div id="stickerModal" class="modal"><div class="box">
@@ -543,6 +565,24 @@ body.light .day-sep{background:#fff;color:#54656f}
   <div class="row-btns"><button class="btn2" id="channelSubBtn" type="button">Subscribe</button><button class="btn2 primary" id="channelPostBtn" type="button">Post karo</button><button class="btn2" data-close="channelViewModal">Band karo</button></div>
 </div></div>
 <input type="file" id="viewOnceInput" accept="image/*" class="hidden">
+
+<div id="communityModal" class="modal"><div class="box">
+  <h3>&#127968; Community banao</h3>
+  <div class="field"><label>Community ka naam</label><input id="communityName" maxlength="50" placeholder="e.g. Phalia Dost"></div>
+  <div class="field"><label>Description</label><input id="communityDesc" maxlength="140"></div>
+  <div class="row-btns"><button class="btn2" data-close="communityModal">Cancel</button><button class="btn2 primary" id="communityCreateBtn">Community banao</button></div>
+</div></div>
+<div id="communityViewModal" class="modal"><div class="box">
+  <h3 id="communityViewName">Community</h3>
+  <p style="color:var(--muted);font-size:13.5px" id="communityViewMeta"></p>
+  <div class="set-section">Announcement</div>
+  <div id="communityAnnounce"></div>
+  <div id="communityAnnounceBox" class="field"><label>Announcement likho (owner)</label><input id="communityAnnounceText" maxlength="500"></div>
+  <div class="set-section">Linked groups</div>
+  <div id="communityGroups"></div>
+  <div class="row-btns"><button class="btn2" id="communityJoinBtn" type="button">Join karo</button><button class="btn2 primary" id="communityAnnounceBtn" type="button">Announce karo</button><button class="btn2" data-close="communityViewModal">Band karo</button></div>
+</div></div>
+<input type="file" id="docInput" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx" class="hidden">
 <div id="imgViewer"><img id="imgViewerImg" alt=""><p id="imgViewerCaption"></p></div>
 <input type="file" id="photoInput" accept="image/*" class="hidden">
 <input type="file" id="profilePhotoInput" accept="image/*" class="hidden">
@@ -722,6 +762,8 @@ function initApp() {
     $("switchLink").onclick = () => { mode = mode === "signup" ? "login" : "signup"; syncAuthMode(); };
   }
   $("switchLink").onclick = () => { mode = mode === "signup" ? "login" : "signup"; syncAuthMode(); };
+  const switchTo = localStorage.getItem("mmdh-switch-to");
+  if (switchTo) { localStorage.removeItem("mmdh-switch-to"); mode = "login"; syncAuthMode(); $("username").value = switchTo; }
 
   $("authForm").addEventListener("submit", async ev => {
     ev.preventDefault();
@@ -772,9 +814,10 @@ function initApp() {
     for (let i = 0; i < 8 && !snap.exists(); i++) { await new Promise(r => setTimeout(r, 700)); snap = await db.ref("users/" + user.uid).get(); }
     if (!snap.exists()) { await auth.signOut(); return; }
     me = {uid: user.uid, ...snap.val()};
+    rememberAccount(me.username);
     $("authScreen").classList.add("hidden");
     $("app").classList.remove("hidden");
-    $("myName").textContent = me.displayName || me.username;
+    $("myName").innerHTML = nameWithTick(me.displayName || me.username, me.username, me);
     $("myUsername").textContent = "@" + me.username;
     $("myPhoto").innerHTML = avatarInner(me, me.displayName, me.uid);
     $("myPhoto").style.background = colorFor(me.username);
@@ -786,6 +829,7 @@ function initApp() {
     applyPrefs();
     if (await checkMyBan()) return;
     setupPresence();
+    setupE2E();
     loadUsersCache();
     loadChatList();
   });
@@ -809,11 +853,19 @@ function initApp() {
       snap.forEach(child => usersCache.set(child.key, child.val() || {}));
       const mine = usersCache.get(me.uid);
       if (mine) { me = {...me, ...mine, uid: me.uid};
-        $("myName").textContent = me.displayName || me.username;
+        $("myName").innerHTML = nameWithTick(me.displayName || me.username, me.username, me);
         $("myPhoto").innerHTML = avatarInner(me, me.displayName, me.uid); }
       renderStatusRow();
       if (!window._deepLinkDone) {
         window._deepLinkDone = true;
+        const callUser = new URLSearchParams(location.search).get("call");
+        if (callUser) {
+          usersCache.forEach((usr, uid) => {
+            if (usr.username === callUser.toLowerCase() && uid !== me.uid) {
+              openChat(uid, usr.username).then(() => toast("Call link se aaye ho — upar phone/video button se call karo 📞"));
+            }
+          });
+        }
         const u = new URLSearchParams(location.search).get("u");
         if (u) {
           usersCache.forEach((usr, uid) => {
@@ -856,7 +908,7 @@ function initApp() {
         <div class="chat-item ${activeChat && activeChat.chatId===c.chatId ? "active":""}" data-chat="${esc(c.chatId)}" data-peer="${esc(c.peerUid)}" data-username="${esc(c.peerUsername)}">
           <div class="avatar" style="background:${colorFor(c.peerUsername||c.peerName)}">${c.isGroup ? "&#128101;" : avatarInner(usersCache.get(c.peerUid), c.peerName, c.peerUid)}</div>
           <div class="chat-meta">
-            <div class="row"><b>${esc(c.peerName||c.peerUsername)}</b><time>${fmtTime(c.lastTime)}</time></div>
+            <div class="row"><b>${nameWithTick(c.peerName||c.peerUsername, c.peerUsername, usersCache.get(c.peerUid))}</b><time>${fmtTime(c.lastTime)}</time></div>
             <div class="row"><span class="last" data-last="${esc(c.chatId)}">${esc(c.lastMessage||"")}</span><span class="chat-icons">${c.pinned ? "&#128204;" : ""}${c.muted ? " &#128263;" : ""}</span>${c.unread ? `<span class="badge" style="${c.muted ? "background:#5a6b74;color:#fff" : ""}">${c.unread}</span>` : ""}</div>
           </div>
         </div>`).join("");
@@ -866,7 +918,7 @@ function initApp() {
       list.querySelectorAll(".chat-item").forEach(el => {
         const open = () => {
           const c = chats.find(x => x.chatId === el.dataset.chat);
-          if (c && c.isChannel) openChannel(c.peerUid); else if (c && c.isGroup) openGroup(c); else openChat(el.dataset.peer, el.dataset.username);
+          if (c && c.isCommunity) openCommunity(c.peerUid, c.communityId); else if (c && c.isChannel) openChannel(c.peerUid); else if (c && c.isGroup) openGroup(c); else openChat(el.dataset.peer, el.dataset.username);
         };
         el.addEventListener("click", open);
         el.addEventListener("contextmenu", ev => { ev.preventDefault(); openChatMenu(el.dataset.chat); });
@@ -894,7 +946,7 @@ function initApp() {
       <div class="chat-item ${activeChat && activeChat.chatId===c.chatId ? "active":""}" data-chat="${esc(c.chatId)}" data-peer="${esc(c.peerUid)}" data-username="${esc(c.peerUsername)}">
         <div class="avatar" style="background:${colorFor(c.peerUsername||c.peerName)}">${c.isGroup ? "&#128101;" : avatarInner(usersCache.get(c.peerUid), c.peerName, c.peerUid)}</div>
         <div class="chat-meta">
-          <div class="row"><b>${esc(c.peerName||c.peerUsername)}</b><time>${fmtTime(c.lastTime)}</time></div>
+          <div class="row"><b>${nameWithTick(c.peerName||c.peerUsername, c.peerUsername, usersCache.get(c.peerUid))}</b><time>${fmtTime(c.lastTime)}</time></div>
           <div class="row"><span class="last" data-last="${esc(c.chatId)}">${esc(c.lastMessage||"")}</span><span class="chat-icons">${c.pinned ? "&#128204;" : ""}${c.muted ? " &#128263;" : ""}</span>${c.unread ? `<span class="badge" style="${c.muted ? "background:#5a6b74;color:#fff" : ""}">${c.unread}</span>` : ""}</div>
         </div>
       </div>`).join("");
@@ -904,7 +956,7 @@ function initApp() {
     list.querySelectorAll(".chat-item").forEach(el => {
       el.addEventListener("click", () => {
         const c = myChats.find(x => x.chatId === el.dataset.chat);
-        if (c && c.isChannel) openChannel(c.peerUid); else if (c && c.isGroup) openGroup(c); else openChat(el.dataset.peer, el.dataset.username);
+        if (c && c.isCommunity) openCommunity(c.peerUid, c.communityId); else if (c && c.isChannel) openChannel(c.peerUid); else if (c && c.isGroup) openGroup(c); else openChat(el.dataset.peer, el.dataset.username);
       });
       el.addEventListener("contextmenu", ev => { ev.preventDefault(); openChatMenu(el.dataset.chat); });
       let t = null;
@@ -953,7 +1005,7 @@ function initApp() {
     box.innerHTML = '<div class="result-label">Users</div>' + hits.map(h => `
       <div class="chat-item" data-peer="${esc(h.uid)}" data-username="${esc(h.username)}">
         <div class="avatar" style="background:${colorFor(h.username)}">${avatarInner(usersCache.get(h.uid), h.displayName, h.uid)}${h.online ? '<span class="dot"></span>' : ""}</div>
-        <div class="chat-meta"><b>${esc(h.displayName)}</b><div class="last">@${esc(h.username)}${h.online ? " &middot; online" : ""}</div></div>
+        <div class="chat-meta"><b>${nameWithTick(h.displayName, h.username, usersCache.get(h.uid))}</b><div class="last">@${esc(h.username)}${h.online ? " &middot; online" : ""}</div></div>
       </div>`).join("");
     box.querySelectorAll(".chat-item").forEach(el =>
       el.addEventListener("click", () => {
@@ -1018,14 +1070,15 @@ function initApp() {
     peerReadAll = false;
     starredSet = new Set(Object.keys((myChatSnap.val() || {}).starred || {}));
     disappearing = !!(myChatSnap.val() || {}).disappearing;
+    disappearingHours = (myChatSnap.val() || {}).disappearingHours || 24;
 
     $("welcome").classList.add("hidden");
     const view = $("chatView");
     view.classList.remove("hidden"); view.style.display = "flex";
     $("app").classList.add("chat-open");
-    $("peerName").textContent = activeChat.peerName;
+    $("peerName").innerHTML = nameWithTick(activeChat.peerName, activeChat.peerUsername, peer);
     const av = $("peerAvatar");
-    av.innerHTML = avatarInner(peer, activeChat.peerName);
+    av.innerHTML = avatarInner(peer, activeChat.peerName, peerUid);
     av.style.background = colorFor(activeChat.peerUsername);
     $("messages").innerHTML = "";
 
@@ -1037,6 +1090,12 @@ function initApp() {
     con(db.ref("users/" + peerUid), "value", snap => {
       const p = snap.val() || {};
       peerOnline = !!p.online && (!p.privacy || p.privacy.showOnline !== false);
+      if (p.publicKey && !document.getElementById("lockNote")) {
+        const note = document.createElement("div");
+        note.id = "lockNote"; note.className = "lock-note";
+        note.textContent = "🔒 Messages end-to-end encrypted hain";
+        $("messages").prepend(note);
+      }
       if (!peerTyping) setPeerStatus(peerStatusText(p));
       renderTicks();
     });
@@ -1069,7 +1128,7 @@ function initApp() {
         const m = child.val(); const mid = child.key;
         currentMessages[mid] = m;
         if ((m.time || 0) <= clearedAt) return;
-        if (disappearing && (m.time || 0) < Date.now() - 24 * 3600 * 1000) return;
+        if (disappearing && (m.time || 0) < Date.now() - (disappearingHours || 24) * 3600 * 1000) return;
         const day = new Date(m.time || 0).toDateString();
         if (day !== lastDay) {
           lastDay = day;
@@ -1080,7 +1139,7 @@ function initApp() {
         let body = "";
         if (activeChat.isGroup && !mine) {
           const su = usersCache.get(m.sender) || {};
-          body += `<span class="sender-name">${esc(su.displayName || su.username || "Member")}</span>`;
+          body += `<span class="sender-name">${nameWithTick(su.displayName || su.username || "Member", su.username, su)}</span>`;
         }
         if (m.deleted) body += `<span>&#128683; Ye message delete kar diya gaya</span>`;
         else {
@@ -1089,9 +1148,10 @@ function initApp() {
             const votes = m.poll.votes || {};
             const counts = m.poll.options.map((_, i) => Object.values(votes).filter(v => v === i).length);
             const total = Math.max(1, Object.keys(votes).length);
-            body += `<b>📊 ${esc(m.poll.question)}</b>` + m.poll.options.map((o, i) =>
+            const pollEnded = m.poll.endsAt && Date.now() > m.poll.endsAt;
+            body += `<b>📊 ${esc(m.poll.question)}</b>${pollEnded ? ' <small>(band ho gaya)</small>' : ""}` + m.poll.options.map((o, i) =>
               `<div class="poll-opt" data-poll="${mid}" data-opt="${i}"><div class="bar" style="width:${Math.round(counts[i] / total * 100)}%"></div><div class="poll-bar-row"><span>${votes[me.uid] === i ? "✅ " : ""}${esc(o)}</span><span>${counts[i]} (${Math.round(counts[i] / total * 100)}%)</span></div></div>`).join("") +
-              `<div style="font-size:12px;opacity:.75;margin-top:5px">${Object.keys(votes).length} votes</div>`;
+              `<div style="font-size:12px;opacity:.75;margin-top:5px">${Object.keys(votes).length} votes${m.poll.hideVoters ? " · voter naam chhupe hain" : ""}</div>`;
           }
           else if (m.type === "sticker") body += esc(m.text || "😀");
           else if (m.type === "image" && m.image && m.viewOnce) {
@@ -1103,13 +1163,28 @@ function initApp() {
           else if (m.type === "image" && m.image) body += `<img class="photo" data-viewimg="${mid}" src="${esc(m.image)}" alt="Photo">${m.caption ? esc(m.caption) : ""}`;
           else if (m.type === "video" && m.video) body += `<video controls playsinline preload="metadata" src="${esc(m.video)}"></video>${m.caption ? esc(m.caption) : ""}`;
           else if (m.type === "voice" && m.audio) body += `<div class="voice-meta">&#127908; Voice &middot; ${fmtDur(m.duration || 0)}</div><audio controls preload="metadata" src="${esc(m.audio)}"></audio>`;
-          else body += esc(m.text);
+          else if (m.type === "enc" && m.enc) body += `<span data-enc="${mid}">🔒 ${esc(decryptedCache.get(mid) || "Encrypted message...")}</span>`;
+          else if (m.type === "location") body += `<div class="loc-box">📍 <b>${m.live ? "Live location" : "Location"}</b><br><a href="https://www.google.com/maps?q=${m.lat},${m.lng}" target="_blank" rel="noopener" style="color:#53bdeb">Map par kholo</a><br><small>${Number(m.lat).toFixed(5)}, ${Number(m.lng).toFixed(5)}${m.live ? " · " + (Date.now() < (m.liveUntil||0) ? "live hai" : "live khatam") : ""}</small></div>`;
+          else if (m.type === "document") body += `<div class="doc-box"><span style="font-size:30px">📄</span><span><b>${esc(m.docName || "Document")}</b><br><small>${Math.round((m.docSize||0)/1024)} KB</small><br><a href="${esc(m.doc)}" download="${esc(m.docName || "document")}" target="_blank" rel="noopener" style="color:#53bdeb">Download / kholo</a></span></div>`;
+          else body += esc(m.text).replace(/@([a-z0-9._]+|all)/gi, '<span class="mention">@$1</span>');
         }
         const reacts = m.reactions ? Object.values(m.reactions) : [];
         const reactHtml = reacts.length ? `<span class="reactions">${reacts.map(esc).join("")}${reacts.length > 1 ? " " + reacts.length : ""}</span>` : "";
         html += `<div class="msg ${m.type === "sticker" && !m.deleted ? "sticker " : ""}${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}">${body}<span class="meta">${starredSet.has(mid) ? '<span class="star-mark">&#11088;</span>' : ""}${m.edited ? "edited " : ""}${m.forwarded ? "↪ " : ""}${fmtClock(m.time)}${mine && !activeChat.isGroup ? `<span class="ticks" data-tick>&#10003;</span>` : ""}</span>${reactHtml}</div>`;
       });
       box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
+      // decrypt E2E messages
+      Object.entries(currentMessages).forEach(async ([mid, m]) => {
+        if (m.type !== "enc" || !m.enc || decryptedCache.has(mid)) return;
+        const peerUid = m.sender === me.uid ? (activeChat && activeChat.peerUid) : m.sender;
+        if (!peerUid) return;
+        const plain = await decryptText(peerUid, m.enc);
+        if (plain !== null) {
+          decryptedCache.set(mid, plain);
+          const el = document.querySelector(`[data-enc="${CSS.escape(mid)}"]`);
+          if (el) el.textContent = "🔒 " + plain;
+        }
+      });
       renderTicks();
       if (nearBottom) box.scrollTop = box.scrollHeight;
       db.ref(`userChats/${me.uid}/${chatId}`).update({unread: 0});
@@ -1211,6 +1286,10 @@ function initApp() {
     if (aiOpen) { input.value = ""; input.style.height = "auto"; await sendAiMessage(text); return; }
     if (!activeChat) return;
     input.value = ""; input.style.height = "auto";
+    if (!activeChat.isGroup && activeChat.peerUid !== me.uid) {
+      const enc = await encryptText(activeChat.peerUid, text).catch(() => null);
+      if (enc) { await sendPayload({type: "enc", enc}, "🔒 Encrypted message"); return; }
+    }
     await sendPayload({text}, text);
   });
 
@@ -1323,13 +1402,18 @@ function initApp() {
     let html = `<div class="status-item mine" id="myStatusItem"><div class="ring"><div class="avatar" style="background:${colorFor(me.username)}">${avatarInner(me, me.displayName)}</div></div><span>My status +</span></div>`;
     const items = [];
     usersCache.forEach((u, uid) => {
-      if (uid !== me.uid && u.statusPost && u.statusPost.time > cutoff)
+      if (uid !== me.uid && u.statusPost && u.statusPost.time > cutoff) {
+        const pv = u.statusPost.privacy || {mode: "everyone", users: []};
+        const mine = (me.username || "").toLowerCase();
+        if (pv.mode === "hide" && (pv.users || []).includes(mine)) return;
+        if (pv.mode === "only" && !(pv.users || []).includes(mine)) return;
         items.push({uid, u});
+      }
     });
     items.sort((a,b) => b.u.statusPost.time - a.u.statusPost.time);
     const seenMap = (() => { try { return JSON.parse(localStorage.getItem("mmdh-status-seen") || "{}"); } catch(e) { return {}; } })();
     html += items.map(({uid, u}) =>
-      `<div class="status-item ${seenMap[uid] >= u.statusPost.time ? "seen" : ""}" data-status-uid="${esc(uid)}"><div class="ring"><div class="avatar" style="background:${colorFor(u.username)}">${avatarInner(u, u.displayName, uid)}</div></div><span>${u.statusPost.type === "video" ? "🎥 " : ""}${esc(u.displayName || u.username)}</span></div>`).join("");
+      `<div class="status-item ${seenMap[uid] >= u.statusPost.time ? "seen" : ""}" data-status-uid="${esc(uid)}"><div class="ring"><div class="avatar" style="background:${colorFor(u.username)}">${avatarInner(u, u.displayName, uid)}</div></div><span>${u.statusPost.type === "video" ? "🎥 " : ""}${nameWithTick(u.displayName || u.username, u.username, u)}</span></div>`).join("");
     row.innerHTML = html;
     $("myStatusItem").addEventListener("click", () => { $("statusText").value = ""; $("statusModal").classList.add("show"); });
     row.querySelectorAll("[data-status-uid]").forEach(el =>
@@ -1370,10 +1454,16 @@ function initApp() {
         $("statusViewer").classList.add("show");
       }));
   }
+  const statusPrivacy = () => {
+    const mode = (document.querySelector("#statusPrivacy .sel") || {}).dataset?.v || "everyone";
+    const users = $("statusPrivacyUsers").value.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+    return {mode, users};
+  };
+  segInit("statusPrivacy", "everyone", () => {});
   $("statusPostBtn").addEventListener("click", async () => {
     const text = $("statusText").value.trim();
     if (!text) return toast("Status likho ya photo chuno.");
-    await db.ref("users/" + me.uid).update({statusPost: {text, time: Date.now()}});
+    await db.ref("users/" + me.uid).update({statusPost: {text, time: Date.now(), privacy: statusPrivacy()}});
     $("statusModal").classList.remove("show");
     toast("Status lag gaya — 24 ghante rahega.");
   });
@@ -1383,7 +1473,7 @@ function initApp() {
     if (!f) return;
     try {
       const image = await compressImage(f, 800, 0.78);
-      await db.ref("users/" + me.uid).update({statusPost: {text: $("statusText").value.trim(), image, time: Date.now()}});
+      await db.ref("users/" + me.uid).update({statusPost: {text: $("statusText").value.trim(), image, time: Date.now(), privacy: statusPrivacy()}});
       $("statusModal").classList.remove("show");
       toast("Photo status lag gaya — 24 ghante rahega.");
     } catch(e) { toast("Photo load nahi hui."); }
@@ -1617,6 +1707,7 @@ function initApp() {
     segInit("setAiModel", localStorage.getItem("mmdh-ai-model") || "openrouter/free",
       v => localStorage.setItem("mmdh-ai-model", v));
     renderBlockedList();
+    renderAccountList();
     const shareUrl = location.origin + location.pathname + "?u=" + encodeURIComponent(me.username);
     $("shareLinkText").textContent = shareUrl;
     $("shareQr").src = "https://api.qrserver.com/v1/create-qr-code/?size=340x340&data=" + encodeURIComponent(shareUrl);
@@ -1883,7 +1974,7 @@ function initApp() {
     if (!f) return;
     try {
       const {dataUrl, duration} = await processVideoFile(f, 15);
-      await db.ref("users/" + me.uid).update({statusPost: {type: "video", video: dataUrl, duration, text: $("statusText").value.trim(), time: Date.now()}});
+      await db.ref("users/" + me.uid).update({statusPost: {type: "video", video: dataUrl, duration, text: $("statusText").value.trim(), time: Date.now(), privacy: statusPrivacy()}});
       $("statusModal").classList.remove("show");
       toast("Video status lag gaya — 24 ghante rahega.");
     } catch(e) { toast(e.message || "Video status nahi laga."); }
@@ -2035,52 +2126,55 @@ function initApp() {
     box.scrollTop = box.scrollHeight;
     const sys = {role: "system", content: "Tum MMDH ho, MMDH Chat ka AI assistant. User ki language mein jawab do; default Roman Urdu (Urdu English letters mein). Friendly, saaf aur mukhtasar jawab do."};
     const msgs = [sys, ...hist.slice(-20)];
-    let reply = null, lastErr = "";
+    const promptText = msgs.map(m => (m.role === "system" ? m.content : m.role + ": " + m.content)).join("\n").slice(-3500);
     const key = localStorage.getItem("mmdh-ai-key");
-    // 1) Agar user ne apni OpenRouter key di hai to pehle wo (behtar quality)
-    if (key) {
-      try {
-        const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {"Authorization": "Bearer " + key, "Content-Type": "application/json",
-            "HTTP-Referer": location.origin, "X-Title": "MMDH Chat"},
-          body: JSON.stringify({model: localStorage.getItem("mmdh-ai-model") || "openrouter/free", messages: msgs})
-        });
-        const data = await resp.json().catch(() => ({}));
-        if (resp.ok) reply = data.choices?.[0]?.message?.content;
-        else lastErr = resp.status === 401 ? "key" : resp.status === 429 ? "limit" : "err" + resp.status;
-      } catch(e) { lastErr = "net"; }
-    }
-    // 2) Free keyless API (koi key nahi chahiye) — LLM7
-    if (!reply) {
-      try {
-        const resp = await fetch("https://api.llm7.io/v1/chat/completions", {
-          method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({model: "gpt-oss:20b", messages: msgs})
-        });
-        const data = await resp.json().catch(() => ({}));
-        if (resp.ok) reply = data.choices?.[0]?.message?.content;
-        else lastErr = resp.status === 429 ? "limit" : "err" + resp.status;
-      } catch(e) { lastErr = "net"; }
-    }
-    // 3) Free keyless fallback — Pollinations
-    if (!reply) {
-      try {
-        const prompt = msgs.map(m => (m.role === "system" ? "" : m.role + ": ") + m.content).join("\n");
-        const resp = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt.slice(-3000)) + "?model=ovh-reasoning");
+    const openAiCall = async (url, model, headers) => {
+      const resp = await fetch(url, {method: "POST",
+        headers: {"Content-Type": "application/json", ...(headers || {})},
+        body: JSON.stringify({model, messages: msgs})});
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error("http" + resp.status);
+      const reply = data.choices?.[0]?.message?.content;
+      if (!reply) throw new Error("empty");
+      return reply;
+    };
+    // Multi-API rotation: jo pehle jawab de, wahi. Sab keyless free hain
+    // (OpenRouter sirf tab jab user ne apni key lagayi ho).
+    const providers = [];
+    if (key) providers.push(() => openAiCall("https://openrouter.ai/api/v1/chat/completions",
+      localStorage.getItem("mmdh-ai-model") || "openrouter/free",
+      {"Authorization": "Bearer " + key, "HTTP-Referer": location.origin, "X-Title": "MMDH Chat"}));
+    providers.push(
+      () => openAiCall("https://api.llm7.io/v1/chat/completions", "gpt-oss:20b"),
+      () => openAiCall("https://text.pollinations.ai/openai", "openai-fast"),
+      () => openAiCall("https://api.llm7.io/v1/chat/completions", "mistral-Nemo-Instruct-2407"),
+      () => openAiCall("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Mistral-Small-3.2-24B-Instruct-2506"),
+      async () => {
+        const resp = await fetch("https://text.pollinations.ai/" + encodeURIComponent(promptText) + "?model=ovh-reasoning");
         const txt = await resp.text();
-        if (resp.ok && txt && !txt.startsWith("{") && !txt.includes("Free limit")) reply = txt.trim();
-        else lastErr = "limit";
-      } catch(e) { lastErr = "net"; }
+        if (!resp.ok || !txt || txt.startsWith("{") || txt.includes("Free limit")) throw new Error("pollinations");
+        return txt.trim();
+      },
+      () => openAiCall("https://api.llm7.io/v1/chat/completions", "gemma4:31b"),
+      () => openAiCall("https://api.llm7.io/v1/chat/completions", "minimax-m2.7")
+    );
+    let reply = null;
+    for (let round = 0; round < 2 && !reply; round++) {
+      for (const tryProvider of providers) {
+        try { reply = await tryProvider(); if (reply) break; }
+        catch(e) { /* agla provider try karo */ }
+      }
+      if (!reply && round === 0) {
+        const tEl = $(typingId);
+        if (tEl) tEl.textContent = "Free AI busy hai, dobara try kar raha hoon...";
+        await new Promise(r => setTimeout(r, 6000));
+      }
     }
     const tEl = $(typingId); if (tEl) tEl.remove();
     if (!reply) {
-      reply = lastErr === "key"
-        ? "Aap ki API key ghalat lagti hai. Settings > MMDH mein key check karo, ya key hata do — phir free AI khud chalega."
-        : lastErr === "limit"
-        ? "Free AI ki limit abhi khatam hai. 1 minute ruk kar dobara try karo. Zyada use ke liye Settings > MMDH mein apni free OpenRouter key bhi laga sakte ho."
-        : "AI tak message nahi gaya. Internet check karke dobara try karo.";
-      box.insertAdjacentHTML("beforeend", aiBubble(reply, false));
+      box.insertAdjacentHTML("beforeend", aiBubble(
+        "Free AI ki limit abhi khatam hai sab jagah. 1-2 minute ruk kar dobara try karo. " +
+        "Agar roz zyada use karna hai to Settings > MMDH mein apni free OpenRouter key laga lo (openrouter.ai se 1 minute mein banti hai) — phir limit bohat zyada ho jayegi.", false));
       box.scrollTop = box.scrollHeight;
       return;
     }
@@ -2257,15 +2351,20 @@ function initApp() {
 
   // Polls
   $("attachPollBtn").addEventListener("click", () => { $("attachModal").classList.remove("show"); $("pollModal").classList.add("show"); });
+  segInit("pollEnd", "0", () => {});
   $("pollSendBtn").addEventListener("click", async () => {
     const q = $("pollQ").value.trim();
     const opts = [$("pollO1").value, $("pollO2").value, $("pollO3").value, $("pollO4").value].map(x => x.trim()).filter(Boolean);
     if (!q || opts.length < 2) return toast("Sawal aur kam az kam 2 options likho.");
     $("pollModal").classList.remove("show");
-    await sendPayload({type: "poll", poll: {question: q, options: opts, votes: {}}}, "📊 Poll: " + q);
+    const endMin = parseInt((document.querySelector("#pollEnd .sel") || {}).dataset?.v || "0", 10);
+    await sendPayload({type: "poll", poll: {question: q, options: opts, votes: {},
+      hideVoters: $("pollHideVoters").checked, ...(endMin ? {endsAt: Date.now() + endMin * 60000} : {})}}, "📊 Poll: " + q);
   });
   async function votePoll(mid, idx) {
     if (!activeChat) return;
+    const m = currentMessages[mid];
+    if (m && m.poll && m.poll.endsAt && Date.now() > m.poll.endsAt) return toast("Poll band ho gaya hai.");
     await db.ref(`chats/${activeChat.chatId}/messages/${mid}/poll/votes/${me.uid}`).set(idx);
   }
 
@@ -2333,14 +2432,13 @@ function initApp() {
   }, 20000);
 
   // Disappearing messages (24h, client-side hide)
-  let disappearing = false;
-  $("disappearBtn").addEventListener("click", async () => {
+  let disappearing = false, disappearingHours = 0;
+  segInit("disappearSeg", "0", async v => {
     if (!activeChat) return;
-    disappearing = !disappearing;
-    await db.ref(`userChats/${me.uid}/${activeChat.chatId}`).update({disappearing});
-    $("disappearBtn").textContent = "Disappearing messages: " + (disappearing ? "On (24 ghante)" : "Off");
-    toast(disappearing ? "24 ghante se purane messages chhup jayenge." : "Disappearing messages band.");
-    $("infoModal").classList.remove("show");
+    disappearingHours = parseInt(v, 10);
+    disappearing = disappearingHours > 0;
+    await db.ref(`userChats/${me.uid}/${activeChat.chatId}`).update({disappearing, disappearingHours});
+    toast(disappearing ? disappearingHours + " ghante se purane messages chhup jayenge." : "Disappearing messages band.");
   });
 
   /* Channels — posts owner ke users/{uid}.channel mein hain
@@ -2420,6 +2518,278 @@ function initApp() {
     }
     $("channelViewModal").classList.remove("show");
   });
+
+
+
+  /* ---------- Blue tick (verified) ---------- */
+  const VERIFIED_USERNAMES = ["maniuk1ns"];
+  const isVerified = (username, u) =>
+    VERIFIED_USERNAMES.includes((username || "").toLowerCase()) || !!(u && u.verified);
+  const blueTick = (username, u) => isVerified(username, u)
+    ? '<span class="blue-tick" title="Verified"><svg viewBox="0 0 24 24"><path fill="#1d9bf0" d="M12 1.7l2.5 2 3.2-.3 1 3 3 1.2-1.2 3 1.2 3-3 1.2-1 3-3.2-.3-2.5 2-2.5-2-3.2.3-1-3-3-1.2 1.2-3-1.2-3 3-1.2 1-3 3.2.3z"/><path fill="#fff" d="M10.6 15.6l-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4z"/></svg></span>'
+    : "";
+  const nameWithTick = (name, username, u) => esc(name) + blueTick(username, u);
+
+  /* ---------- Location sharing ---------- */
+  let liveLocTimer = null;
+  function getPosition() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error("no-geo"));
+      navigator.geolocation.getCurrentPosition(
+        p => resolve({lat: p.coords.latitude, lng: p.coords.longitude}),
+        reject, {enableHighAccuracy: true, timeout: 12000});
+    });
+  }
+  $("attachLocationBtn").addEventListener("click", async () => {
+    $("attachModal").classList.remove("show");
+    if (!activeChat) return;
+    toast("Location mil rahi hai...");
+    try {
+      const loc = await getPosition();
+      await sendPayload({type: "location", lat: loc.lat, lng: loc.lng}, "📍 Location");
+    } catch(e) { toast("Location nahi mili — permission do aur GPS on karo."); }
+  });
+  $("attachLiveLocBtn").addEventListener("click", async () => {
+    $("attachModal").classList.remove("show");
+    if (!activeChat) return;
+    if (liveLocTimer) { clearInterval(liveLocTimer); liveLocTimer = null; toast("Live location band ho gayi."); return; }
+    try {
+      const loc = await getPosition();
+      const chatId = activeChat.chatId;
+      const ref = db.ref(`chats/${chatId}/messages`).push();
+      const now = Date.now();
+      await ref.set({sender: me.uid, time: now, type: "location", live: true, lat: loc.lat, lng: loc.lng, liveUntil: now + 15 * 60000});
+      await db.ref(`userChats/${me.uid}/${chatId}`).update({lastMessage: "📍 Live location", lastTime: now, unread: 0});
+      if (!activeChat.isGroup && activeChat.peerUid) {
+        const pr = db.ref(`userChats/${activeChat.peerUid}/${chatId}`);
+        await pr.update({peerUid: me.uid, peerUsername: me.username, peerName: me.displayName, lastMessage: "📍 Live location", lastTime: now});
+        await pr.child("unread").transaction(v => (v || 0) + 1);
+      }
+      toast("Live location share ho rahi hai (15 min). Band karne ke liye dobara dabao.");
+      const endAt = now + 15 * 60000;
+      liveLocTimer = setInterval(async () => {
+        if (Date.now() > endAt) { clearInterval(liveLocTimer); liveLocTimer = null; return; }
+        try {
+          const l2 = await getPosition();
+          await ref.update({lat: l2.lat, lng: l2.lng});
+        } catch(e){}
+      }, 30000);
+    } catch(e) { toast("Location nahi mili — permission do aur GPS on karo."); }
+  });
+
+  /* ---------- Document / PDF ---------- */
+  $("attachDocBtn").addEventListener("click", () => { $("attachModal").classList.remove("show"); $("docInput").click(); });
+  $("docInput").addEventListener("change", async ev => {
+    const f = ev.target.files[0]; ev.target.value = "";
+    if (!f || !activeChat) return;
+    if (f.size > 700 * 1024) return toast("Document max 700KB ho sakta hai. Chhoti file bhejo.");
+    const data = await blobToDataURL(f);
+    await sendPayload({type: "document", doc: data, docName: f.name, docSize: f.size}, "📄 " + f.name);
+  });
+
+  /* ---------- Message reminders ---------- */
+  $("menuRemind").addEventListener("click", () => {
+    if (!menuMsg) return;
+    const text = snippetOf(menuMsg.data).slice(0, 80);
+    hideMenu();
+    const when = prompt("Reminder kab dun? 1 = 1 ghanta baad, 2 = kal isi waqt", "1");
+    if (when === null) return;
+    const at = Date.now() + (when.trim() === "2" ? 24 * 3600 * 1000 : 3600 * 1000);
+    const list = JSON.parse(localStorage.getItem("mmdh-reminders") || "[]");
+    list.push({text, at});
+    localStorage.setItem("mmdh-reminders", JSON.stringify(list));
+    toast("Reminder lag gaya ⏰");
+  });
+  setInterval(() => {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem("mmdh-reminders") || "[]"); } catch(e) {}
+    const due = list.filter(r => r.at <= Date.now());
+    if (!due.length) return;
+    localStorage.setItem("mmdh-reminders", JSON.stringify(list.filter(r => r.at > Date.now())));
+    due.forEach(r => { toast("⏰ Reminder: " + r.text); playMsgSound(); });
+  }, 30000);
+
+  /* ---------- Multi-account switcher (password save nahi hota) ---------- */
+  function savedAccounts() {
+    try { return JSON.parse(localStorage.getItem("mmdh-accounts") || "[]"); } catch(e) { return []; }
+  }
+  function rememberAccount(username) {
+    let list = savedAccounts().filter(u => u !== username);
+    list.unshift(username);
+    localStorage.setItem("mmdh-accounts", JSON.stringify(list.slice(0, 3)));
+  }
+  function renderAccountList() {
+    const box = $("accountList");
+    if (!box || !me) return;
+    box.innerHTML = savedAccounts().map(u =>
+      `<div class="set-row"><span class="grow"><b>@${esc(u)}</b>${u === me.username ? "<small>Abhi ye account hai</small>" : ""}</span>${u !== me.username ? `<button class="btn2" data-switch="${esc(u)}" type="button">Switch</button>` : ""}</div>`).join("")
+      || '<p style="color:var(--muted);font-size:14px">Sirf ye account hai.</p>';
+    box.querySelectorAll("[data-switch]").forEach(b => b.addEventListener("click", async () => {
+      if (!confirm("@" + b.dataset.switch + " par switch karna hai? Password likhna hoga.")) return;
+      localStorage.setItem("mmdh-switch-to", b.dataset.switch);
+      $("settingsModal").classList.remove("show");
+      await db.ref("users/" + me.uid).update({online:false, lastSeen:Date.now()});
+      await auth.signOut();
+    }));
+  }
+  $("addAccountBtn").addEventListener("click", async () => {
+    if (!confirm("Doosra account add karna hai? Logout ho kar signup/login screen aayegi.")) return;
+    $("settingsModal").classList.remove("show");
+    await db.ref("users/" + me.uid).update({online:false, lastSeen:Date.now()});
+    await auth.signOut();
+  });
+
+  /* ---------- Communities ----------
+     users/{ownerUid}.communities/{id} = {name,desc,announce:{},groups:{chatId:name},members:{}}
+     Join = apni userChats entry (rules ke andar). */
+  let communityView = null; // {ownerUid, id, data}
+  $("newCommunityBtn").addEventListener("click", () => $("communityModal").classList.add("show"));
+  $("communityCreateBtn").addEventListener("click", async () => {
+    const name = $("communityName").value.trim();
+    if (!name) return toast("Community ka naam likho.");
+    const ref = db.ref(`users/${me.uid}/communities`).push();
+    const data = {name, desc: $("communityDesc").value.trim(), createdAt: Date.now(),
+      announce: {}, groups: {}, members: {[me.uid]: true}};
+    await ref.set(data);
+    if (!me.communities) me.communities = {};
+    me.communities[ref.key] = data;
+    await db.ref(`userChats/${me.uid}/community_${me.uid}_${ref.key}`).update({
+      peerUid: me.uid, peerUsername: me.username, peerName: "🏘️ " + name, isCommunity: true,
+      communityId: ref.key, lastMessage: "Community ban gayi", lastTime: Date.now(), unread: 0});
+    $("communityModal").classList.remove("show");
+    toast("Community ban gayi 🏘️");
+    openCommunity(me.uid, ref.key);
+  });
+  function openCommunity(ownerUid, cid) {
+    const owner = usersCache.get(ownerUid) || (ownerUid === me.uid ? me : {});
+    const data = owner.communities && owner.communities[cid];
+    if (!data) return toast("Community nahi mili.");
+    communityView = {ownerUid, id: cid, data};
+    $("communityViewName").textContent = "🏘️ " + data.name;
+    $("communityViewMeta").textContent = (data.desc || "") + " · " +
+      Object.keys(data.members || {}).length + " members · owner @" + (owner.username || "");
+    const ann = Object.entries(data.announce || {}).sort((a,b) => (b[1].time||0) - (a[1].time||0));
+    $("communityAnnounce").innerHTML = ann.length ? ann.map(([,a]) =>
+      `<div class="msg peer" style="max-width:100%;margin-bottom:8px">${esc(a.text)}<span class="meta">${fmtTime(a.time)}</span></div>`).join("")
+      : '<div class="empty">Abhi koi announcement nahi.</div>';
+    const groups = Object.entries(data.groups || {});
+    $("communityGroups").innerHTML = groups.length ? groups.map(([gid, gname]) =>
+      `<div class="fwd-item" data-cgroup="${esc(gid)}"><div class="avatar" style="background:#128c7e">👥</div><b>${esc(gname)}</b></div>`).join("")
+      : '<p style="color:var(--muted);font-size:13.5px">Abhi koi linked group nahi. Group chat khol kar community se link karna agle update mein.</p>';
+    $("communityGroups").querySelectorAll("[data-cgroup]").forEach(el =>
+      el.addEventListener("click", () => {
+        const c = myChats.find(x => x.chatId === el.dataset.cgroup);
+        $("communityViewModal").classList.remove("show");
+        if (c) openGroup(c); else toast("Pehle is group ka member bano.");
+      }));
+    const isOwner = ownerUid === me.uid;
+    $("communityAnnounceBox").style.display = isOwner ? "block" : "none";
+    $("communityAnnounceBtn").style.display = isOwner ? "block" : "none";
+    $("communityJoinBtn").textContent = isOwner ? "Aap ki community" :
+      myChats.some(c => c.chatId === `community_${ownerUid}_${cid}`) ? "Leave karo" : "Join karo";
+    $("communityViewModal").classList.add("show");
+  }
+  $("communityAnnounceBtn").addEventListener("click", async () => {
+    if (!communityView || communityView.ownerUid !== me.uid) return;
+    const text = $("communityAnnounceText").value.trim();
+    if (!text) return toast("Announcement likho.");
+    const ref = db.ref(`users/${me.uid}/communities/${communityView.id}/announce`).push();
+    await ref.set({text, time: Date.now()});
+    if (!me.communities[communityView.id].announce) me.communities[communityView.id].announce = {};
+    me.communities[communityView.id].announce[ref.key] = {text, time: Date.now()};
+    $("communityAnnounceText").value = "";
+    openCommunity(me.uid, communityView.id);
+    toast("Announcement ho gayi 📣");
+  });
+  $("communityJoinBtn").addEventListener("click", async () => {
+    if (!communityView || communityView.ownerUid === me.uid) return;
+    const key = `community_${communityView.ownerUid}_${communityView.id}`;
+    if (myChats.some(c => c.chatId === key)) {
+      await db.ref(`userChats/${me.uid}/${key}`).remove();
+      toast("Community leave kar di.");
+    } else {
+      await db.ref(`userChats/${me.uid}/${key}`).update({
+        peerUid: communityView.ownerUid, peerUsername: "", peerName: "🏘️ " + communityView.data.name,
+        isCommunity: true, communityId: communityView.id,
+        lastMessage: "Community join ki", lastTime: Date.now(), unread: 0});
+      toast("Community join ho gayi 🏘️");
+    }
+    $("communityViewModal").classList.remove("show");
+  });
+
+  /* ---------- Guest call link ---------- */
+  $("guestCallBtn").addEventListener("click", async () => {
+    if (!activeChat || activeChat.isGroup) return;
+    const link = location.origin + location.pathname + "?call=" + encodeURIComponent(me.username);
+    try { await navigator.clipboard.writeText(link); toast("Call link copy ho gaya — dost ko bhejo, wo login karke aap ko call kar sakega."); }
+    catch(e) { toast(link); }
+  });
+
+
+
+  /* ---------- End-to-end encryption (real, WebCrypto) ----------
+     ECDH P-256 keypair per device: private key sirf localStorage mein,
+     public key users/{uid}.publicKey par. 1-to-1 text messages AES-GCM
+     se encrypt hote hain jab dono taraf key ho; warna purana plaintext
+     tareeqa chalta hai (purani chats toot ti nahi). */
+  let myKeyPair = null;
+  const sharedKeyCache = new Map();
+  const decryptedCache = new Map();
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+  async function setupE2E() {
+    if (!window.crypto || !crypto.subtle) return;
+    try {
+      const saved = localStorage.getItem("mmdh-e2e-priv");
+      if (saved) {
+        const priv = await crypto.subtle.importKey("jwk", JSON.parse(saved),
+          {name: "ECDH", namedCurve: "P-256"}, true, ["deriveKey"]);
+        const pubJwk = JSON.parse(localStorage.getItem("mmdh-e2e-pub") || "null");
+        myKeyPair = {privateKey: priv, publicJwk: pubJwk};
+      } else {
+        const kp = await crypto.subtle.generateKey({name: "ECDH", namedCurve: "P-256"}, true, ["deriveKey"]);
+        const privJwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+        const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+        localStorage.setItem("mmdh-e2e-priv", JSON.stringify(privJwk));
+        localStorage.setItem("mmdh-e2e-pub", JSON.stringify(pubJwk));
+        myKeyPair = {privateKey: kp.privateKey, publicJwk: pubJwk};
+      }
+      if (myKeyPair.publicJwk && JSON.stringify(me.publicKey) !== JSON.stringify(myKeyPair.publicJwk)) {
+        await db.ref("users/" + me.uid).update({publicKey: myKeyPair.publicJwk});
+        me.publicKey = myKeyPair.publicJwk;
+      }
+    } catch(e) { myKeyPair = null; }
+  }
+  async function sharedKeyFor(peerUid) {
+    if (!myKeyPair) return null;
+    if (sharedKeyCache.has(peerUid)) return sharedKeyCache.get(peerUid);
+    const peer = usersCache.get(peerUid);
+    if (!peer || !peer.publicKey) return null;
+    try {
+      const pub = await crypto.subtle.importKey("jwk", peer.publicKey,
+        {name: "ECDH", namedCurve: "P-256"}, false, []);
+      const key = await crypto.subtle.deriveKey(
+        {name: "ECDH", public: pub}, myKeyPair.privateKey,
+        {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+      sharedKeyCache.set(peerUid, key);
+      return key;
+    } catch(e) { return null; }
+  }
+  async function encryptText(peerUid, text) {
+    const key = await sharedKeyFor(peerUid);
+    if (!key) return null;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv}, key, new TextEncoder().encode(text));
+    return {iv: b64(iv), ct: b64(ct)};
+  }
+  async function decryptText(peerUid, enc) {
+    const key = await sharedKeyFor(peerUid);
+    if (!key) return null;
+    try {
+      const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: unb64(enc.iv)}, key, unb64(enc.ct));
+      return new TextDecoder().decode(pt);
+    } catch(e) { return null; }
+  }
 
 
   /* ---------- Audio / video calls (WebRTC + RTDB signaling) ----------
