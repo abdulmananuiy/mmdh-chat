@@ -1,6 +1,8 @@
 package com.mmdh.chat;
 import android.annotation.SuppressLint;
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -10,6 +12,7 @@ import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.PermissionRequest;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ProgressBar;
@@ -36,6 +39,23 @@ public class MainActivity extends Activity {
             @Override public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) { }
         });
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> {
+                    java.util.List<String> needed = new java.util.ArrayList<>();
+                    for (String r : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)
+                                && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                            needed.add(Manifest.permission.RECORD_AUDIO);
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)
+                                && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
+                            needed.add(Manifest.permission.CAMERA);
+                    }
+                    if (!needed.isEmpty())
+                        requestPermissions(needed.toArray(new String[0]), 1001);
+                    // Grant web permission; Android runtime permission gates actual capture.
+                    request.grant(request.getResources());
+                });
+            }
             @Override public void onProgressChanged(WebView v, int p) {
                 progress.setProgress(p);
                 progress.setVisibility(p < 100 ? ProgressBar.VISIBLE : ProgressBar.GONE);
@@ -48,6 +68,7 @@ public class MainActivity extends Activity {
         lp.gravity = Gravity.TOP;
         root.addView(progress, lp);
         setContentView(root);
+        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA}, 1001);
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
         else webView.loadUrl(URL);
     }
