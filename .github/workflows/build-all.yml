@@ -62,8 +62,13 @@ jobs:
           flutter create --platforms=windows --org com.mmdh --project-name mmdh_chat scaffold
           mv scaffold/windows windows && rm -rf scaffold
           flutter pub get
-          flutter build windows --release
+          flutter build windows --release -v 2>&1 | tee ../windows-build.log
           ls build/windows/x64/runner/Release/
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: windows-build-log
+          path: windows-build.log
       - name: Zip Release folder
         working-directory: flutter_app
         shell: pwsh
@@ -154,4 +159,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mmdh-chat-macos
-          path: mmdh-chat-macos.zip
+          path: flutter_app/mmdh-chat-macos.zip
