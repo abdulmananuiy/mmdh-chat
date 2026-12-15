@@ -354,6 +354,36 @@ body.light .composer-pill{background:#fff}
 #updateBanner{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;background:#128c7e;color:#fff;padding:11px 16px;border-radius:24px;font-size:14px;font-weight:700;display:none;box-shadow:0 8px 26px rgba(0,0,0,.5);align-items:center;gap:12px;max-width:94vw}
 #updateBanner.show{display:flex}
 #updateBanner button{background:#fff;color:#075e54;border-radius:16px;padding:6px 14px;font-weight:800}
+
+/* ===== v2.4 WhatsApp video call screen ===== */
+#callScreen.video-mode{background:#000;background-image:none}
+#callScreen.video-mode #remoteVideo{z-index:1}
+#callScreen.video-mode .call-center{display:none}
+#callScreen.video-mode .call-top{justify-content:center;pointer-events:none}
+#callScreen.video-mode .call-top .ct-btn{display:none}
+#callScreen.video-mode .call-top h2{font-size:21px;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+#callScreen.video-mode .call-top p{font-size:13.5px;color:#d1d7db;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+#callScreen.video-mode #localVideo{top:calc(96px + env(safe-area-inset-top));right:16px;width:104px;height:148px;border-radius:16px;z-index:5;transform:scaleX(-1);touch-action:none;cursor:grab;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+#videoSideBtns{display:none}
+#callScreen.video-mode #videoSideBtns{position:absolute;z-index:6;right:16px;top:calc(262px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:14px}
+#videoSideBtns button{width:52px;height:52px;border-radius:50%;background:rgba(32,44,51,.88);color:#fff;font-size:23px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#videoSideBtns button:active{transform:scale(.93)}
+#callScreen.video-mode .call-panel{width:auto;max-width:94vw;border-radius:999px;padding:10px 12px;background:rgba(24,34,40,.92);margin-bottom:calc(22px + env(safe-area-inset-bottom))}
+#callScreen.video-mode .call-grid{display:flex;gap:10px;align-items:center}
+#callScreen.video-mode .call-cell{font-size:0;gap:0}
+#callScreen.video-mode .call-cell .cc-ic{width:54px;height:54px;font-size:25px;background:rgba(255,255,255,.12)}
+#callScreen.video-mode .call-cell.active .cc-ic{background:#fff;color:#111b21}
+#callScreen.video-mode #shareBtn{display:none}
+#callScreen.video-mode #moreBtn{order:-1}
+#callScreen.video-mode #callMoreMenu{bottom:calc(104px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}
+#callScreen .call-top,#callScreen .call-panel,#videoSideBtns{transition:opacity .25s ease,transform .25s ease}
+#callScreen.controls-hidden .call-top,#callScreen.controls-hidden .call-panel,#callScreen.controls-hidden #videoSideBtns{opacity:0;pointer-events:none}
+#effectsMenu{position:absolute;z-index:7;right:78px;top:calc(330px + env(safe-area-inset-top));background:rgba(32,44,51,.97);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.55);padding:12px;display:none;width:230px}
+#effectsMenu.show{display:block;animation:popIn .16s ease}
+#effectsMenu h4{color:#fff;font-size:14px;margin:2px 4px 10px;text-align:left}
+#effectsMenu .fx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#effectsMenu button{background:rgba(255,255,255,.09);color:#e9edef;border-radius:12px;padding:10px 4px;font-size:12.5px;line-height:1.5}
+#effectsMenu button.sel{background:#25d366;color:#06281c;font-weight:800}
 </style>
 </head>
 <body>
@@ -482,9 +512,27 @@ body.light .composer-pill{background:#fff}
     <button class="ct-btn" id="callAddBtn" title="Add person">&#128100;&#43;</button>
   </div>
   <div class="call-center"><div class="big-avatar" id="callAvatar">?</div></div>
+  <div id="videoSideBtns">
+    <button id="vAddBtn" type="button" title="Add person">&#128100;&#43;</button>
+    <button id="vFlipBtn" type="button" title="Camera flip">&#128260;</button>
+    <button id="vEffectsBtn" type="button" title="Effects">&#10024;</button>
+  </div>
+  <div id="effectsMenu">
+    <h4>&#10024; Effects</h4>
+    <div class="fx-grid">
+      <button type="button" data-fx="none" class="sel">&#128247;<br>Normal</button>
+      <button type="button" data-fx="beauty">&#128132;<br>Beauty</button>
+      <button type="button" data-fx="bright">&#9728;&#65039;<br>Bright</button>
+      <button type="button" data-fx="warm">&#127749;<br>Warm</button>
+      <button type="button" data-fx="cool">&#10052;&#65039;<br>Cool</button>
+      <button type="button" data-fx="vivid">&#127752;<br>Vivid</button>
+      <button type="button" data-fx="mono">&#9899;<br>B&amp;W</button>
+    </div>
+  </div>
   <div id="callMoreMenu">
     <button id="moreChatBtn" type="button">&#128172; Chat kholo</button>
     <button id="moreFlipBtn" type="button">&#128260; Camera flip karo</button>
+    <button id="moreShareBtn" type="button">&#128421;&#65039; Screen share karo</button>
     <button id="moreSpeakerBtn" type="button">&#127911; Speaker on/off</button>
   </div>
   <div class="call-panel"><div class="call-grid">
@@ -748,7 +796,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "2.3.0";
+  const APP_VERSION = "2.4.0";
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").then(reg => {
       reg.addEventListener("updatefound", () => {
@@ -3136,6 +3184,7 @@ function initApp() {
       toast("Screen sharing is device par available nahi, website par try karein.");
       return;
     }
+    stopCallEffect(true);
     const track = screenStream.getVideoTracks()[0];
     const sender = call.pc.getSenders().find(s2 => s2.track && s2.track.kind === "video");
     if (sender) await sender.replaceTrack(track);
@@ -3158,6 +3207,7 @@ function initApp() {
       const lv = $("localVideo");
       if (call.type === "video") { lv.srcObject = call.stream; lv.style.display = "block"; }
       else lv.style.display = "none";
+      if (call.effect && call.effect !== "none" && call.type === "video") startCallEffect(call.effect, true);
     }
     toast("Screen sharing band ho gayi.");
   }
@@ -3701,13 +3751,20 @@ function initApp() {
       $("callAvatar").innerHTML = `<img src="${esc(peer.photo)}" alt="">`;
     else $("callAvatar").textContent = initial(name);
     $("callName").textContent = name;
-    $("callStatus").textContent = status;
+    $("callStatus").textContent = (type === "video" && status !== "Ringing...")
+      ? "🔒 End-to-end encrypted" : status;
+    $("callScreen").classList.toggle("video-mode", type === "video");
+    $("callScreen").classList.remove("controls-hidden");
+    $("effectsMenu").classList.remove("show");
     $("callAvatar").style.display = type === "video" ? "none" : "flex";
     $("camBtn").classList.toggle("off", type !== "video"); $("camLabel").textContent = type === "video" ? "Video" : "Video off";
     $("callScreen").classList.add("show");
   }
   function cleanupCallUI() {
-    $("callScreen").classList.remove("show");
+    stopCallEffect(true);
+    $("callScreen").classList.remove("show", "video-mode", "controls-hidden");
+    $("effectsMenu").classList.remove("show");
+    const lv0 = $("localVideo"); lv0.style.filter = ""; lv0.style.left = ""; lv0.style.top = ""; lv0.style.right = "";
     $("incomingCall").classList.remove("show");
     $("remoteVideo").style.display = "none";
     $("localVideo").style.display = "none";
@@ -3783,10 +3840,13 @@ function initApp() {
   function startCallTimer(c) {
     if (c.timerInt) return;
     c.startedAt = Date.now();
-    c.timerInt = setInterval(() => {
-      if (call === c) $("callStatus").textContent = fmtDur((Date.now() - c.startedAt) / 1000);
-    }, 500);
-    $("callStatus").textContent = "0:00";
+    const tick = () => {
+      if (call !== c) return;
+      const t = fmtDur((Date.now() - c.startedAt) / 1000);
+      $("callStatus").textContent = c.type === "video" ? "🔒 End-to-end encrypted · " + t : t;
+    };
+    c.timerInt = setInterval(tick, 500);
+    tick();
   }
   function listenRemoteCandidates(c, path) {
     const ref = db.ref(`chats/${c.chatId}/call/${c.callId}/${path}`);
@@ -3837,7 +3897,7 @@ function initApp() {
       else if (d.answer && !c.pc.currentRemoteDescription) {
         await c.pc.setRemoteDescription(new RTCSessionDescription(d.answer));
         flushCandidates(c);
-        $("callStatus").textContent = "Call ho rahi hai...";
+        $("callStatus").textContent = c.type === "video" ? "🔒 End-to-end encrypted" : "Call ho rahi hai...";
       }
     };
     stateRef.on("value", fn);
@@ -3901,7 +3961,7 @@ function initApp() {
   $("camBtn").addEventListener("click", () => {
     if (!call || !call.stream) return;
     const t = call.stream.getVideoTracks()[0];
-    if (t) { t.enabled = !t.enabled; $("camBtn").classList.toggle("off", !t.enabled); $("camLabel").textContent = t.enabled ? "Video" : "Video off"; }
+    if (t) { t.enabled = !t.enabled; if (call.fxStream) call.fxStream.getVideoTracks().forEach(x => x.enabled = t.enabled); $("camBtn").classList.toggle("off", !t.enabled); $("camLabel").textContent = t.enabled ? "Video" : "Video off"; }
     else toast("Ye voice call hai — video ke liye video call karein.");
   });
   /* Call screen extra buttons: speaker / more / minimize / add */
@@ -3931,22 +3991,118 @@ function initApp() {
     $("callScreen").classList.add("show");
   });
   $("callAddBtn").addEventListener("click", () => toast("Group call abhi nahi hai — call link chat info se share karein 😊"));
-  $("moreFlipBtn").addEventListener("click", async () => {
-    $("callMoreMenu").classList.remove("show");
+  async function flipCamera() {
     if (!call || call.type !== "video") { toast("Camera flip sirf video call mein hai."); return; }
     try {
       call.facing = call.facing === "environment" ? "user" : "environment";
       const ns = await navigator.mediaDevices.getUserMedia({video: {facingMode: call.facing}});
       const nt = ns.getVideoTracks()[0];
-      const sender = call.pc.getSenders().find(x => x.track && x.track.kind === "video");
-      if (sender) await sender.replaceTrack(nt);
       const old = call.stream.getVideoTracks()[0];
       if (old) { call.stream.removeTrack(old); old.stop(); }
       call.stream.addTrack(nt);
       const lv = $("localVideo"); lv.srcObject = call.stream;
+      lv.style.transform = call.facing === "environment" ? "none" : "scaleX(-1)";
+      if (call.effect && call.effect !== "none" && !screenStream) await startCallEffect(call.effect, true);
+      else {
+        const sender = call.pc.getSenders().find(x => x.track && x.track.kind === "video");
+        if (sender && !screenStream) await sender.replaceTrack(nt);
+      }
       toast("📷 Camera flip ho gaya");
     } catch(e) { toast("Camera flip nahi hua."); }
+  }
+  $("moreFlipBtn").addEventListener("click", () => { $("callMoreMenu").classList.remove("show"); flipCamera(); });
+  $("vFlipBtn").addEventListener("click", flipCamera);
+  $("vAddBtn").addEventListener("click", () => toast("Group call abhi nahi hai — call link chat info se share karein 😊"));
+  $("moreShareBtn").addEventListener("click", () => { $("callMoreMenu").classList.remove("show"); $("shareBtn").click(); });
+
+  /* ===== Video call effects (preview + canvas se bhejni wali video) ===== */
+  const FX_FILTERS = {
+    none: "", beauty: "brightness(1.12) contrast(1.05) saturate(1.15)",
+    bright: "brightness(1.35) contrast(1.05)", warm: "sepia(.45) saturate(1.3) brightness(1.05)",
+    cool: "hue-rotate(18deg) saturate(1.1) brightness(1.05)",
+    vivid: "saturate(1.7) contrast(1.15)", mono: "grayscale(1) contrast(1.1)"
+  };
+  function stopCallEffect(silent) {
+    const c = call;
+    if (c && c.fxRaf) cancelAnimationFrame(c.fxRaf);
+    if (c) { c.fxRaf = null; if (c.fxStream) c.fxStream.getTracks().forEach(t => t.stop()); c.fxStream = null; }
+    if (!silent) $("localVideo").style.filter = "";
+  }
+  async function startCallEffect(name, keepSelection) {
+    if (!call || call.type !== "video") return;
+    call.effect = name;
+    const filter = FX_FILTERS[name] || "";
+    $("localVideo").style.filter = filter;
+    document.querySelectorAll("#effectsMenu [data-fx]").forEach(b =>
+      b.classList.toggle("sel", b.dataset.fx === name));
+    const sender = call.pc && call.pc.getSenders().find(x => x.track && x.track.kind === "video");
+    stopCallEffect(true);
+    if (name === "none") {
+      const cam = call.stream && call.stream.getVideoTracks()[0];
+      if (sender && cam && !screenStream) { try { await sender.replaceTrack(cam); } catch(e){} }
+      if (!keepSelection) toast("✨ Effect band — Normal video");
+      return;
+    }
+    if (screenStream) { toast("✨ Effect preview par lag gaya (screen share chal rahi hai)"); return; }
+    try {
+      const src = document.createElement("video");
+      src.muted = true; src.playsInline = true; src.srcObject = call.stream;
+      await src.play();
+      const canvas = document.createElement("canvas");
+      canvas.width = src.videoWidth || 640; canvas.height = src.videoHeight || 480;
+      const ctx = canvas.getContext("2d");
+      const draw = () => {
+        if (!call || call.effect !== name) return;
+        try { ctx.filter = filter || "none"; ctx.drawImage(src, 0, 0, canvas.width, canvas.height); } catch(e){}
+        call.fxRaf = requestAnimationFrame(draw);
+      };
+      draw();
+      call.fxStream = canvas.captureStream(30);
+      const fxTrack = call.fxStream.getVideoTracks()[0];
+      const cam = call.stream.getVideoTracks()[0];
+      if (cam) fxTrack.enabled = cam.enabled;
+      if (sender) await sender.replaceTrack(fxTrack);
+      if (!keepSelection) toast("✨ Effect lag gaya — doosri taraf bhi dikhega");
+    } catch(e) {
+      toast("✨ Effect sirf apni preview par lag gaya");
+    }
+  }
+  $("vEffectsBtn").addEventListener("click", e => {
+    e.stopPropagation();
+    $("callMoreMenu").classList.remove("show");
+    $("effectsMenu").classList.toggle("show");
   });
+  document.querySelectorAll("#effectsMenu [data-fx]").forEach(b =>
+    b.addEventListener("click", () => { $("effectsMenu").classList.remove("show"); startCallEffect(b.dataset.fx); }));
+
+  /* ===== Video call: tap = controls hide/show, preview drag ===== */
+  $("callScreen").addEventListener("click", e => {
+    if (!call || call.type !== "video") return;
+    if (e.target.closest("button") || e.target.closest("#callMoreMenu") || e.target.closest("#effectsMenu")) return;
+    if (e.target === $("localVideo")) return;
+    $("effectsMenu").classList.remove("show");
+    $("callMoreMenu").classList.remove("show");
+    $("callScreen").classList.toggle("controls-hidden");
+  });
+  (function makePreviewDraggable() {
+    const lv = $("localVideo");
+    let drag = null;
+    lv.addEventListener("pointerdown", e => {
+      if (!call || call.type !== "video") return;
+      const r = lv.getBoundingClientRect();
+      drag = {dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false};
+      lv.setPointerCapture(e.pointerId);
+    });
+    lv.addEventListener("pointermove", e => {
+      if (!drag) return;
+      drag.moved = true;
+      const x = Math.min(Math.max(6, e.clientX - drag.dx), innerWidth - lv.offsetWidth - 6);
+      const y = Math.min(Math.max(6, e.clientY - drag.dy), innerHeight - lv.offsetHeight - 6);
+      lv.style.left = x + "px"; lv.style.top = y + "px"; lv.style.right = "auto";
+    });
+    lv.addEventListener("pointerup", () => { drag = null; });
+    lv.addEventListener("pointercancel", () => { drag = null; });
+  })();
 
 
 }
