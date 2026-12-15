@@ -14,11 +14,16 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.PermissionRequest;
 import android.webkit.WebViewClient;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.ValueCallback;
 import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progress;
+    private ValueCallback<Uri[]> fileCallback;
+    private static final int FILE_CHOOSER = 2002;
     private static final String URL = "https://abdulmananuiy.github.io/mmdh-chat/";
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +61,16 @@ public class MainActivity extends Activity {
                     request.grant(request.getResources());
                 });
             }
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("image/*");
+                try { startActivityForResult(Intent.createChooser(intent, "Photo chuno"), FILE_CHOOSER); }
+                catch (Exception e) { fileCallback = null; return false; }
+                return true;
+            }
             @Override public void onProgressChanged(WebView v, int p) {
                 progress.setProgress(p);
                 progress.setVisibility(p < 100 ? ProgressBar.VISIBLE : ProgressBar.GONE);
@@ -71,6 +86,16 @@ public class MainActivity extends Activity {
         requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA}, 1001);
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
         else webView.loadUrl(URL);
+    }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_CHOOSER && fileCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null)
+                result = new Uri[]{data.getData()};
+            fileCallback.onReceiveValue(result);
+            fileCallback = null;
+        }
     }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); webView.saveState(out); }
     @Override public void onBackPressed() {
