@@ -1,0 +1,151 @@
+name: Build MMDH Chat All Platforms
+on:
+  workflow_dispatch:
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - name: Scaffold + overlay
+        working-directory: flutter_app
+        run: |
+          set -eux
+          flutter create --platforms=android --org com.mmdh --project-name mmdh_chat scaffold
+          cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml
+          cp -r android/app/src/main/res/mipmap-* /tmp/
+          rm -rf android && mv scaffold/android android && rm -rf scaffold
+          cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp -r /tmp/mipmap-* android/app/src/main/res/
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          mkdir -p android/app/src/main/kotlin/com/mmdh/chat
+          mv android/app/src/main/kotlin/com/mmdh/mmdh_chat/MainActivity.kt android/app/src/main/kotlin/com/mmdh/chat/MainActivity.kt
+          sed -i 's/package com.mmdh.mmdh_chat/package com.mmdh.chat/' android/app/src/main/kotlin/com/mmdh/chat/MainActivity.kt
+          for f in android/app/build.gradle android/app/build.gradle.kts; do
+            if [ -f "$f" ]; then
+              sed -i 's/com\.mmdh\.mmdh_chat/com.mmdh.chat/g' "$f"
+              sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' "$f"
+              sed -i 's/minSdk flutter.minSdkVersion/minSdk 24/' "$f"
+            fi
+          done
+      - name: Build APK
+        working-directory: flutter_app
+        run: |
+          flutter pub get
+          flutter build apk --release
+          ls -lh build/app/outputs/flutter-apk/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mmdh-chat-flutter-apk
+          path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - name: Scaffold windows + build
+        working-directory: flutter_app
+        shell: bash
+        run: |
+          set -eux
+          flutter create --platforms=windows --org com.mmdh --project-name mmdh_chat scaffold
+          mv scaffold/windows windows && rm -rf scaffold
+          flutter pub get
+          flutter build windows --release
+          ls build/windows/x64/runner/Release/
+      - name: Zip Release folder
+        working-directory: flutter_app
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath ../mmdh-chat-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mmdh-chat-windows
+          path: mmdh-chat-windows.zip
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install linux deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - name: Scaffold linux + build
+        working-directory: flutter_app
+        run: |
+          set -eux
+          flutter create --platforms=linux --org com.mmdh --project-name mmdh_chat scaffold
+          mv scaffold/linux linux && rm -rf scaffold
+          flutter pub get
+          flutter build linux --release
+          tar -czf ../mmdh-chat-linux.tar.gz -C build/linux/x64/release/bundle .
+          ls -lh ../mmdh-chat-linux.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mmdh-chat-linux
+          path: mmdh-chat-linux.tar.gz
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - name: Scaffold ios + permissions + build unsigned
+        working-directory: flutter_app
+        run: |
+          set -eux
+          flutter create --platforms=ios --org com.mmdh --project-name mmdh_chat scaffold
+          mv scaffold/ios ios && rm -rf scaffold
+          # bundle id com.mmdh.chat
+          sed -i '' 's/com.mmdh.mmdhChat/com.mmdh.chat/g; s/com.mmdh.mmdh_chat/com.mmdh.chat/g' ios/Runner.xcodeproj/project.pbxproj || true
+          PLIST=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Video call aur photo ke liye camera chahiye'" $PLIST || true
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Call aur voice message ke liye mic chahiye'" $PLIST || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Photo/video bhejne ke liye gallery chahiye'" $PLIST || true
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'MMDH Chat'" $PLIST || true
+          flutter pub get
+          flutter build ios --release --no-codesign
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -qry ../mmdh-chat-ios-unsigned.ipa Payload
+          ls -lh ../mmdh-chat-ios-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mmdh-chat-ios-unsigned
+          path: mmdh-chat-ios-unsigned.ipa
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - name: Scaffold macos + entitlements + build
+        working-directory: flutter_app
+        run: |
+          set -eux
+          flutter create --platforms=macos --org com.mmdh --project-name mmdh_chat scaffold
+          mv scaffold/macos macos && rm -rf scaffold
+          sed -i '' 's/com.mmdh.mmdhChat/com.mmdh.chat/g; s/com.mmdh.mmdh_chat/com.mmdh.chat/g' macos/Runner.xcodeproj/project.pbxproj || true
+          for E in macos/Runner/DebugProfile.entitlements macos/Runner/Release.entitlements; do
+            /usr/libexec/PlistBuddy -c "Add :com.apple.security.network.client bool true" $E || true
+            /usr/libexec/PlistBuddy -c "Add :com.apple.security.device.camera bool true" $E || true
+            /usr/libexec/PlistBuddy -c "Add :com.apple.security.device.audio-input bool true" $E || true
+          done
+          flutter pub get
+          flutter build macos --release
+          cd build/macos/Build/Products/Release
+          zip -qry ../../../../../mmdh-chat-macos.zip *.app
+          ls -lh ../../../../../mmdh-chat-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mmdh-chat-macos
+          path: mmdh-chat-macos.zip
