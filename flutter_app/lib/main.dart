@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'call_service.dart';
+
 /// MMDH Chat (Flutter) — AUTO-UPDATE: app LIVE website load karti hai
 /// (https://abdulmananuiy.github.io/mmdh-chat/), is liye har web upgrade
 /// app mein khud aa jata hai, naya APK nahi lagana parta.
@@ -10,6 +12,7 @@ import 'package:permission_handler/permission_handler.dart';
 /// Local asset sirf pehli dafa / remote bilkul na khule to fallback hai.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  initForegroundTask();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Color(0xFF075E54),
     statusBarIconBrightness: Brightness.light,
@@ -50,6 +53,20 @@ class _ChatWebViewPageState extends State<ChatWebViewPage> {
   void initState() {
     super.initState();
     _requestPermissions();
+    initCallNotifications(_onNotificationResponse);
+  }
+
+  void _onNotificationResponse(dynamic response) {
+    // Accept/Reject: app khulegi, web ko action batao — web call
+    // answer/reject kar degi jab incoming call show hogi.
+    final payload = (response.payload ?? '').toString();
+    final action = (response.actionId ?? '').toString();
+    if (!payload.startsWith('call:')) return;
+    final callId = payload.split(':').last;
+    final what = action == 'reject' ? 'reject' : 'accept';
+    _controller?.evaluateJavascript(
+        source:
+            "localStorage.setItem('mmdh-call-action', '$callId:$what');");
   }
 
   Future<void> _requestPermissions() async {
@@ -112,7 +129,19 @@ class _ChatWebViewPageState extends State<ChatWebViewPage> {
                         assetFilePath: 'assets/www/index.html');
                   }
                 },
-                onWebViewCreated: (controller) => _controller = controller,
+                onWebViewCreated: (controller) {
+                  _controller = controller;
+                  controller.addJavaScriptHandler(
+                    handlerName: 'mmdhAuth',
+                    callback: (args) async {
+                      if (args.isNotEmpty && args.first is Map) {
+                        await startCallService(
+                            Map<String, dynamic>.from(args.first as Map));
+                      }
+                      return true;
+                    },
+                  );
+                },
                 onLoadStop: (controller, url) {
                   if (mounted) setState(() => _loading = false);
                 },
