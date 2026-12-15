@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-/// MMDH Chat (Flutter) — poori app local asset se khulti hai,
-/// is liye offline bhi app open hoti hai aur cached chats dikhti hain.
-/// Internet aane par Firebase khud sync kar leta hai aur offline
-/// queue walay messages chale jate hain (index.html ka outbox).
+/// MMDH Chat (Flutter) — AUTO-UPDATE: app LIVE website load karti hai
+/// (https://abdulmananuiy.github.io/mmdh-chat/), is liye har web upgrade
+/// app mein khud aa jata hai, naya APK nahi lagana parta.
+/// Offline: Service Worker cached shell + IndexedDB chats se app khulti hai.
+/// Local asset sirf pehli dafa / remote bilkul na khule to fallback hai.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -43,6 +44,7 @@ class ChatWebViewPage extends StatefulWidget {
 class _ChatWebViewPageState extends State<ChatWebViewPage> {
   InAppWebViewController? _controller;
   bool _loading = true;
+  bool _usedFallback = false;
 
   @override
   void initState() {
@@ -84,8 +86,9 @@ class _ChatWebViewPageState extends State<ChatWebViewPage> {
           child: Stack(
             children: [
               InAppWebView(
-                // Local asset: offline bhi foran khulta hai.
-                initialFile: 'assets/www/index.html',
+                // AUTO-UPDATE: live website — har upgrade khud aa jayega.
+                initialUrlRequest: URLRequest(
+                    url: WebUri('https://abdulmananuiy.github.io/mmdh-chat/')),
                 initialSettings: InAppWebViewSettings(
                   javaScriptEnabled: true,
                   domStorageEnabled: true,
@@ -98,7 +101,17 @@ class _ChatWebViewPageState extends State<ChatWebViewPage> {
                   // Firebase Auth + offline cache localStorage mein rehta hai,
                   // is liye cache clear kabhi nahi karna.
                   clearCache: false,
+                  cacheEnabled: true,
+                  javaScriptCanOpenWindowsAutomatically: true,
                 ),
+                onReceivedError: (controller, request, error) async {
+                  // Remote bilkul na khule (pehli dafa offline) to local fallback.
+                  if (request.isForMainFrame == true && !_usedFallback) {
+                    _usedFallback = true;
+                    await controller.loadFile(
+                        assetFilePath: 'assets/www/index.html');
+                  }
+                },
                 onWebViewCreated: (controller) => _controller = controller,
                 onLoadStop: (controller, url) {
                   if (mounted) setState(() => _loading = false);
