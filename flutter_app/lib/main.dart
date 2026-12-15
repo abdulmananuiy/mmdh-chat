@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+/// MMDH Chat (Flutter) — poori app local asset se khulti hai,
+/// is liye offline bhi app open hoti hai aur cached chats dikhti hain.
+/// Internet aane par Firebase khud sync kar leta hai aur offline
+/// queue walay messages chale jate hain (index.html ka outbox).
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Color(0xFF075E54),
+    statusBarIconBrightness: Brightness.light,
+  ));
+  runApp(const MmdhChatApp());
+}
+
+class MmdhChatApp extends StatelessWidget {
+  const MmdhChatApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'MMDH Chat',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF075E54)),
+        scaffoldBackgroundColor: const Color(0xFF0B141A),
+      ),
+      home: const ChatWebViewPage(),
+    );
+  }
+}
+
+class ChatWebViewPage extends StatefulWidget {
+  const ChatWebViewPage({super.key});
+
+  @override
+  State<ChatWebViewPage> createState() => _ChatWebViewPageState();
+}
+
+class _ChatWebViewPageState extends State<ChatWebViewPage> {
+  InAppWebViewController? _controller;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _requestPermissions();
+  }
+
+  Future<void> _requestPermissions() async {
+    // Call / voice / video record aur photo-video picker ke liye.
+    // Mana karne par bhi app chalti hai, sirf wo feature nahi chalega.
+    await [
+      Permission.camera,
+      Permission.microphone,
+      Permission.notification,
+      Permission.photos,
+      Permission.videos,
+    ].request();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        final controller = _controller;
+        if (controller != null && await controller.canGoBack()) {
+          await controller.goBack();
+        } else {
+          await SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Stack(
+            children: [
+              InAppWebView(
+                // Local asset: offline bhi foran khulta hai.
+                initialFile: 'assets/www/index.html',
+                initialSettings: InAppWebViewSettings(
+                  javaScriptEnabled: true,
+                  domStorageEnabled: true,
+                  databaseEnabled: true,
+                  mediaPlaybackRequiresUserGesture: false,
+                  allowsInlineMediaPlayback: true,
+                  useHybridComposition: true,
+                  supportZoom: false,
+                  transparentBackground: false,
+                  // Firebase Auth + offline cache localStorage mein rehta hai,
+                  // is liye cache clear kabhi nahi karna.
+                  clearCache: false,
+                ),
+                onWebViewCreated: (controller) => _controller = controller,
+                onLoadStop: (controller, url) {
+                  if (mounted) setState(() => _loading = false);
+                },
+                // getUserMedia (call, voice, video record) ki permission
+                onPermissionRequest: (controller, request) async {
+                  await _requestPermissions();
+                  return PermissionResponse(
+                    resources: request.resources,
+                    action: PermissionResponseAction.GRANT,
+                  );
+                },
+                // Photo/video/document picker plugin khud handle karta hai.
+                onConsoleMessage: (controller, message) {
+                  debugPrint('MMDH web: ${message.message}');
+                },
+              ),
+              if (_loading)
+                Container(
+                  color: const Color(0xFF0B141A),
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset('assets/www/icon-192.png',
+                          width: 96, height: 96),
+                      const SizedBox(height: 16),
+                      const Text('MMDH Chat',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 20),
+                      const CircularProgressIndicator(
+                          color: Color(0xFF25D366)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
