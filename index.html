@@ -17,6 +17,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 button{font-family:inherit;cursor:pointer;border:none}
 input{font-family:inherit}
 .hidden{display:none!important}
+  .file-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 /* ---------- Auth / setup ---------- */
 .screen{height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 50% -10%,#144d43 0%,var(--bg) 60%)}
 .card{width:100%;max-width:400px;background:var(--panel);border:1px solid #222d34;border-radius:20px;padding:32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
@@ -579,7 +580,7 @@ body.light .day-sep{background:#fff;color:#54656f}
   <div id="channelPostBox" class="field"><label>Nayi post (sirf owner)</label><input id="channelPostText" maxlength="600" placeholder="Post likho..."></div>
   <div class="row-btns"><button class="btn2" id="channelSubBtn" type="button">Subscribe</button><button class="btn2 primary" id="channelPostBtn" type="button">Post karo</button><button class="btn2" data-close="channelViewModal">Band karo</button></div>
 </div></div>
-<input type="file" id="viewOnceInput" accept="image/*" class="hidden">
+<input type="file" id="viewOnceInput" accept="image/*" class="file-hidden">
 
 <div id="communityModal" class="modal"><div class="box">
   <h3>&#127968; Community banao</h3>
@@ -597,13 +598,13 @@ body.light .day-sep{background:#fff;color:#54656f}
   <div id="communityGroups"></div>
   <div class="row-btns"><button class="btn2" id="communityJoinBtn" type="button">Join karo</button><button class="btn2 primary" id="communityAnnounceBtn" type="button">Announce karo</button><button class="btn2" data-close="communityViewModal">Band karo</button></div>
 </div></div>
-<input type="file" id="docInput" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx" class="hidden">
+<input type="file" id="docInput" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx" class="file-hidden">
 <div id="imgViewer"><img id="imgViewerImg" alt=""><p id="imgViewerCaption"></p></div>
-<input type="file" id="photoInput" accept="image/*" class="hidden">
-<input type="file" id="profilePhotoInput" accept="image/*" class="hidden">
-<input type="file" id="statusPhotoInput" accept="image/*" class="hidden">
-<input type="file" id="statusVideoInput" accept="video/*" class="hidden">
-<input type="file" id="videoInput" accept="video/*" class="hidden">
+<input type="file" id="photoInput" accept="image/*" class="file-hidden">
+<input type="file" id="profilePhotoInput" accept="image/*" class="file-hidden">
+<input type="file" id="statusPhotoInput" accept="image/*" class="file-hidden">
+<input type="file" id="statusVideoInput" accept="video/*" class="file-hidden">
+<input type="file" id="videoInput" accept="video/*" class="file-hidden">
 <div id="toast"></div>
 <audio id="remoteAudio" autoplay></audio>
 
@@ -717,18 +718,37 @@ function initApp() {
     return (u && u.photo && !hidePhoto) ? `<img src="${esc(u.photo)}" alt="">` : esc(initial(name || (u && (u.displayName || u.username)) || "?"));
   };
   const snippetOf = m => !m ? "" : m.deleted ? "Ye message delete kar diya gaya" : m.type === "image" ? "\uD83D\uDCF7 Photo" : m.type === "voice" ? "\uD83C\uDFA4 Voice message" : m.type === "video" ? "\uD83C\uDFA5 Video" : (m.text || "");
-  function compressImage(file, maxPx, quality) {
-    return new Promise((resolve, reject) => {
-      const img = new Image(); const url = URL.createObjectURL(file);
-      img.onload = () => { URL.revokeObjectURL(url);
-        const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
-        const c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(img.width * scale));
-        c.height = Math.max(1, Math.round(img.height * scale));
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL("image/jpeg", quality)); };
-      img.onerror = reject; img.src = url;
-    });
+  async function compressImage(file, maxPx, quality) {
+    if (!file) throw new Error("file nahi mili");
+    let bmp = null, img = null, url = null;
+    try {
+      if (window.createImageBitmap) { try { bmp = await createImageBitmap(file); } catch(e) { bmp = null; } }
+      if (!bmp) {
+        url = URL.createObjectURL(file);
+        img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = () => reject(new Error("photo format support nahi (HEIC ho sakti hai) — JPG/PNG photo chuno"));
+          i.src = url;
+        });
+      }
+      const src = bmp || img;
+      const w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight;
+      if (!w0 || !h0) throw new Error("photo khaali hai");
+      const scale = Math.min(1, maxPx / Math.max(w0, h0));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(w0 * scale));
+      c.height = Math.max(1, Math.round(h0 * scale));
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+      let out = c.toDataURL("image/jpeg", quality);
+      if (out.length > 140000 && maxPx <= 256) out = c.toDataURL("image/jpeg", 0.6);
+      return out;
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+      if (bmp && bmp.close) bmp.close();
+    }
   }
   const WALLPAPERS = ["#0b141a","#ece5dd","#10261f","#1c1c2e","#2b1a24","#0f2438"];
   function applyPrefs() {
@@ -1403,22 +1423,46 @@ function initApp() {
   }
   $("myPhoto").addEventListener("click", openProfile);
   $("changePhotoBtn").addEventListener("click", () => $("profilePhotoInput").click());
+  $("profileAvatar").addEventListener("click", () => $("profilePhotoInput").click());
+  $("profileAvatar").style.cursor = "pointer";
+  function refreshMyAvatars() {
+    if (!me) return;
+    const inner = avatarInner(me, me.displayName, me.uid);
+    $("myPhoto").innerHTML = inner;
+    $("profileAvatar").innerHTML = inner;
+    $("setAvatar").innerHTML = inner;
+    renderStatusRow();
+    if (typeof renderChatListFromCache === "function") renderChatListFromCache();
+  }
+  // DP: ek hi handler — photo chunte hi foran save (Profile + Settings dono se)
   $("profilePhotoInput").addEventListener("change", async ev => {
-    const f = ev.target.files[0]; ev.target.value = "";
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
     if (!f) return;
-    try { pendingPhoto = await compressImage(f, 256, 0.82);
-      $("profileAvatar").innerHTML = `<img src="${pendingPhoto}" alt="">`; }
-    catch(e) { toast("Photo load nahi hui, doosri try karo."); }
+    if (!me) return toast("Pehle login karo, phir DP lagao.");
+    toast("DP lag rahi hai...");
+    try {
+      const photo = await compressImage(f, 256, 0.82);
+      await db.ref("users/" + me.uid).update({photo});
+      me.photo = photo; pendingPhoto = null;
+      refreshMyAvatars();
+      toast("Profile photo (DP) lag gayi \u2705");
+    } catch(e) {
+      toast("DP nahi lagi: " + (e && e.message ? e.message : "internet check karke dobara try karo"));
+    }
   });
   $("profileSaveBtn").addEventListener("click", async () => {
     const name = $("profileName").value.trim();
     if (!name) return toast("Naam khaali nahi ho sakta.");
     const upd = {displayName: name, about: $("profileAbout").value.trim()};
-    if (pendingPhoto) upd.photo = pendingPhoto;
-    await db.ref("users/" + me.uid).update(upd);
-    me = {...me, ...upd};
-    $("profileModal").classList.remove("show");
-    toast("Profile save ho gayi.");
+    try {
+      await db.ref("users/" + me.uid).update(upd);
+      me = {...me, ...upd};
+      $("myName").innerHTML = nameWithTick(me.displayName || me.username, me.username, me);
+      refreshMyAvatars();
+      $("profileModal").classList.remove("show");
+      toast("Profile save ho gayi.");
+    } catch(e) { toast("Profile save nahi hui: " + (e.message || "internet check karo")); }
   });
 
   /* Status */
@@ -1762,6 +1806,8 @@ function initApp() {
   }
   $("settingsBtn").addEventListener("click", openSettings);
   $("setPhotoBtn").addEventListener("click", () => $("profilePhotoInput").click());
+  $("setAvatar").addEventListener("click", () => $("profilePhotoInput").click());
+  $("setAvatar").style.cursor = "pointer";
   $("setName").addEventListener("change", async () => {
     const name = $("setName").value.trim(); if (!name) return;
     await db.ref("users/" + me.uid).update({displayName: name}); me.displayName = name;
@@ -1800,19 +1846,7 @@ function initApp() {
         ? "Maujooda password ghalat hai." : "Password nahi badla. Dobara try karo.");
     }
   });
-  // profile photo input also used from settings
-  const _origProfilePhoto = $("profilePhotoInput");
-  _origProfilePhoto.addEventListener("change", async ev => {
-    if (!$("settingsModal").classList.contains("show")) return;
-    const f = ev.target.files[0]; if (!f) return;
-    try {
-      const photo = await compressImage(f, 256, 0.82);
-      await db.ref("users/" + me.uid).update({photo}); me.photo = photo;
-      $("setAvatar").innerHTML = `<img src="${photo}" alt="">`;
-      $("myPhoto").innerHTML = `<img src="${photo}" alt="">`;
-      toast("Profile photo lag gayi.");
-    } catch(e) { toast("Photo load nahi hui."); }
-  });
+  // DP handler ek hi hai (Profile section mein) — Settings ka button wahi input kholta hai
 
   /* ---------- v1.3: chat menu pin/mute/archive ---------- */
   $("cmPin").addEventListener("click", async () => {
