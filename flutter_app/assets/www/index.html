@@ -491,8 +491,12 @@ body.light .day-sep{background:#fff;color:#54656f}
   <div class="field"><label>Maujooda password</label><input id="setCurPass" type="password" autocomplete="current-password"></div>
   <div class="field"><label>Naya password (kam az kam 6 characters)</label><input id="setNewPass" type="password" autocomplete="new-password"></div>
   <button class="btn2 primary" id="changePassBtn" type="button" style="width:100%">Password badal do</button>
+  <div class="set-section">&#128190; Storage (local data)</div>
+  <div class="set-row"><span class="grow">Is phone par save data<small id="storageInfo">Hisab ho raha hai...</small></span></div>
+  <button class="btn2 danger" id="clearCacheBtn" type="button" style="width:100%">&#128465;&#65039; Cache saaf karein</button>
+  <p style="color:var(--muted);font-size:12px;margin-top:6px">Sirf is phone ki local copy saaf hogi — server par chats bilkul safe hain, internet par dobara sync ho jayengi. Logout par bhi har account ka data alag mehfooz rehta hai.</p>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 1.3.0 &middot; Username se signup, live chat, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.0.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -722,20 +726,65 @@ function initApp() {
   let offlineSince = 0;
   const CACHE_KEY = "mmdh-offline-cache-v1";
   const OUTBOX_KEY = "mmdh-outbox-v1";
-  function loadCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch(e) { return {}; } }
-  function saveCache(patch) {
-    try {
-      const c = Object.assign(loadCache(), patch, {savedAt: Date.now()});
-      localStorage.setItem(CACHE_KEY, JSON.stringify(c));
-    } catch(e) {
-      // quota full: photos/media hata kar dobara try
+  /* IndexedDB local DB: saara data (chats, messages media samet,
+     profiles, status) user ke phone par, har account uid se alag. */
+  let idbPromise = null;
+  function idbOpen() {
+    if (!idbPromise) idbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open("mmdh-local-db", 1);
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        if (!d.objectStoreNames.contains("kv")) d.createObjectStore("kv");
+        if (!d.objectStoreNames.contains("messages")) d.createObjectStore("messages");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    }).catch(() => null);
+    return idbPromise;
+  }
+  async function idbOp(store, mode, fn) {
+    const d = await idbOpen(); if (!d) return null;
+    return new Promise(resolve => {
       try {
-        const c = Object.assign(loadCache(), patch, {savedAt: Date.now()});
-        if (c.users) Object.values(c.users).forEach(u => { delete u.photo; if (u.statusPost) { delete u.statusPost.image; delete u.statusPost.video; } });
-        if (c.messages) Object.values(c.messages).forEach(ms => Object.values(ms).forEach(m => { delete m.image; }));
-        localStorage.setItem(CACHE_KEY, JSON.stringify(c));
-      } catch(e2) {}
-    }
+        const tx = d.transaction(store, mode);
+        const req = fn(tx.objectStore(store));
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        tx.onerror = () => resolve(null);
+      } catch(e) { resolve(null); }
+    });
+  }
+  const idbGet = (store, key) => idbOp(store, "readonly", st => st.get(key));
+  const idbPut = (store, key, val) => idbOp(store, "readwrite", st => st.put(val, key));
+  const idbDel = (store, key) => idbOp(store, "readwrite", st => st.delete(key));
+  const idbKeys = store => idbOp(store, "readonly", st => st.getAllKeys());
+  let memCache = null;   // IDB se load hua full cache (media samet)
+  async function loadIdbCache(uid) {
+    const c = await idbGet("kv", "cache:" + uid);
+    if (c && c.uid === uid) memCache = c;
+    return memCache;
+  }
+  function loadCache() {
+    if (memCache) return memCache;
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch(e) { return {}; }
+  }
+  function saveCache(patch) {
+    const c = Object.assign(loadCache(), patch, {savedAt: Date.now()});
+    memCache = c;
+    if (c.uid) idbPut("kv", "cache:" + c.uid, c);   // full data IDB mein
+    try {
+      // localStorage mein halki copy (foran startup ke liye)
+      const light = {...c};
+      if (light.users) { light.users = {}; Object.entries(c.users).forEach(([k, u]) => light.users[k] = stripUser(u)); }
+      if (light.messages) {
+        light.messages = {};
+        Object.entries(c.messages).forEach(([cid, ms]) => {
+          light.messages[cid] = {};
+          Object.entries(ms).slice(-50).forEach(([mid, m]) => light.messages[cid][mid] = stripMsg(m));
+        });
+      }
+      localStorage.setItem(CACHE_KEY, JSON.stringify(light));
+    } catch(e) {}
   }
   function stripMsg(m) {
     const o = {...m};
@@ -949,6 +998,7 @@ function initApp() {
   /* ---------- Session ---------- */
   auth.onAuthStateChanged(async user => {
     clearListeners();
+    if (user) await loadIdbCache(user.uid);
     activeChat = null;
     if (!user) {
       me = null; usersCache.clear();
@@ -1032,7 +1082,7 @@ function initApp() {
       renderStatusRow();
       const toCache = {};
       let n = 0;
-      usersCache.forEach((u, uid) => { if (n++ < 200) toCache[uid] = stripUser(u); });
+      usersCache.forEach((u, uid) => { if (n++ < 300) toCache[uid] = u; });
       saveCache({uid: me.uid, users: toCache});
       cacheProfile();
       if (!window._deepLinkDone) {
@@ -1331,10 +1381,14 @@ function initApp() {
   }
 
   function listenMessagesRefresh() {
-    if (!activeChat) return;
+    if (!activeChat || !me) return;
+    const chatId = activeChat.chatId;
     const c = loadCache();
-    const msgs = (c.messages || {})[activeChat.chatId];
+    const msgs = (c.messages || {})[chatId];
     if (msgs) renderMessagesObj(msgs);
+    idbGet("messages", me.uid + "|" + chatId).then(rec => {
+      if (rec && rec.msgs && activeChat && activeChat.chatId === chatId) renderMessagesObj(rec.msgs);
+    });
   }
   function listenMessages() {
     const chatId = activeChat.chatId;
@@ -1342,16 +1396,14 @@ function initApp() {
     con(db.ref(`chats/${chatId}/messages`).limitToLast(100), "value", snap => {
       const obj = {};
       snap.forEach(child => { obj[child.key] = child.val(); });
-      const keys = Object.keys(obj).slice(-50);
+      const keys = Object.keys(obj).slice(-200);
       const toCache = {};
-      keys.forEach(k => { toCache[k] = stripMsg(obj[k]); });
+      keys.forEach(k => { toCache[k] = obj[k]; });   // media samet, jaisa aaya
       const c = loadCache();
       const allMsgs = c.messages || {};
-      allMsgs[chatId] = toCache;
-      // sirf aakhri 30 chats cache rakho
-      const chatKeys = Object.keys(allMsgs);
-      if (chatKeys.length > 30) chatKeys.slice(0, chatKeys.length - 30).forEach(k => delete allMsgs[k]);
+      allMsgs[chatId] = toCache;   // merge: server snapshot hi sach hai (delete/tombstone samet)
       saveCache({uid: me.uid, messages: allMsgs});
+      idbPut("messages", me.uid + "|" + chatId, {uid: me.uid, chatId, msgs: toCache, updatedAt: Date.now()});
       renderMessagesObj(obj);
     });
   }
@@ -2043,6 +2095,36 @@ function initApp() {
   });
 
 
+
+  async function refreshStorageInfo() {
+    const el = $("storageInfo"); if (!el || !me) return;
+    let sizeText = "";
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        sizeText = (est.usage / 1048576).toFixed(1) + " MB local data";
+      }
+    } catch(e) {}
+    const c = loadCache();
+    const chatCount = (c.chats || []).length;
+    let msgCount = 0;
+    Object.values(c.messages || {}).forEach(ms => msgCount += Object.keys(ms).length);
+    const keys = await idbKeys("messages");
+    const myKeys = (keys || []).filter(k => String(k).startsWith(me.uid + "|"));
+    el.textContent = [sizeText, chatCount + " chats", msgCount + " messages phone par save",
+      myKeys.length + " chat histories"].filter(Boolean).join(" · ");
+  }
+  $("clearCacheBtn").addEventListener("click", async () => {
+    if (!me) return;
+    if (!confirm("Local cache saaf karna hai? Server par chats safe rahengi, internet par dobara sync ho jayengi.")) return;
+    const keys = await idbKeys("messages");
+    for (const k of (keys || [])) if (String(k).startsWith(me.uid + "|")) await idbDel("messages", k);
+    await idbDel("kv", "cache:" + me.uid);
+    try { localStorage.removeItem(CACHE_KEY); } catch(e) {}
+    memCache = null;
+    toast("Cache saaf ho gaya. Dobara sync ho raha hai...");
+    setTimeout(() => location.reload(), 700);
+  });
   /* ---------- v1.3: Settings ---------- */
   function segInit(id, val, cb) {
     const el = $(id);
@@ -2054,6 +2136,7 @@ function initApp() {
   let setPendingPhoto = null;
   function openSettings() {
     if (!me) return;
+    refreshStorageInfo();
     setPendingPhoto = null;
     $("setAvatar").innerHTML = avatarInner(me, me.displayName, me.uid);
     $("setAvatar").style.background = colorFor(me.username);
