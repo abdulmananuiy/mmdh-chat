@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075e54">
 <title>MMDH Chat</title>
-<!-- MMDH Chat v2.2.0 auto-update offline -->
+<!-- MMDH Chat v2.3.0 call-notification offline -->
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -604,8 +604,14 @@ body.light .composer-pill{background:#fff}
   <div class="set-row"><span class="grow">Is phone par save data<small id="storageInfo">Hisab ho raha hai...</small></span></div>
   <button class="btn2 danger" id="clearCacheBtn" type="button" style="width:100%">&#128465;&#65039; Cache saaf karein</button>
   <p style="color:var(--muted);font-size:12px;margin-top:6px">Sirf is phone ki local copy saaf hogi — server par chats bilkul safe hain, internet par dobara sync ho jayengi. Logout par bhi har account ka data alag mehfooz rehta hai.</p>
+  <div class="set-section">&#128276; Call notification guide</div>
+  <p style="color:var(--muted);font-size:12.5px;line-height:1.65">Call har haal mein aaye is ke liye phone Settings mein ye karein:<br>
+  1&#65039;&#8419; Apps &gt; MMDH Chat &gt; Notifications <b>Allow</b> karein<br>
+  2&#65039;&#8419; Battery &gt; MMDH Chat &gt; <b>Unrestricted / No restrictions</b> chunein (battery optimization band)<br>
+  3&#65039;&#8419; Xiaomi/Oppo/Vivo par <b>Autostart ON</b> karein aur app ko recent apps mein lock karein<br>
+  4&#65039;&#8419; Full-screen notification / "Display over other apps" allow karein agar phone poochhe</p>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.2.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.3.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -742,7 +748,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "2.2.0";
+  const APP_VERSION = "2.3.0";
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").then(reg => {
       reg.addEventListener("updatefound", () => {
@@ -1165,9 +1171,53 @@ function initApp() {
     loadSubscriptions();
     loadUsersCache();
     loadChatList();
+    bridgeAuthToApp(user);
     updateOfflineBanner();
     if (isConnected) flushOutbox();
   });
+
+
+  /* Call notification bridge: Flutter app ko uid/token do taake
+     background service incoming call par full-screen ring kare. */
+  let bridgeTimer = null;
+  async function bridgeAuthToApp(user) {
+    try {
+      if (!window.flutter_inappwebview || !user) return;
+      const idToken = await user.getIdToken();
+      window.flutter_inappwebview.callHandler("mmdhAuth", {
+        uid: user.uid, idToken, refreshToken: user.refreshToken,
+        apiKey: CONFIG.apiKey, dbUrl: CONFIG.databaseURL,
+        name: me ? (me.displayName || me.username) : ""
+      });
+      clearInterval(bridgeTimer);
+      bridgeTimer = setInterval(async () => {
+        try {
+          const t = await auth.currentUser.getIdToken(true);
+          window.flutter_inappwebview.callHandler("mmdhAuth", {
+            uid: auth.currentUser.uid, idToken: t,
+            refreshToken: auth.currentUser.refreshToken,
+            apiKey: CONFIG.apiKey, dbUrl: CONFIG.databaseURL, name: me ? (me.displayName || me.username) : ""
+          });
+        } catch(e){}
+      }, 30 * 60 * 1000);
+    } catch(e){}
+  }
+  /* Notification Accept/Reject action (app se aata hai) */
+  setInterval(() => {
+    try {
+      const act = localStorage.getItem("mmdh-call-action");
+      if (!act || !pendingIncoming) return;
+      const [cid, what] = act.split(":");
+      if (cid !== pendingIncoming.callId) return;
+      localStorage.removeItem("mmdh-call-action");
+      if (what === "accept") acceptCall();
+      else if (what === "reject") {
+        db.ref(`chats/${pendingIncoming.chatId}/call/${pendingIncoming.callId}`).update({state: "rejected"});
+        pendingIncoming = null;
+        $("incomingCall").classList.remove("show");
+      }
+    } catch(e){}
+  }, 800);
 
   function setupPresence() {
     const statusRef = db.ref("users/" + me.uid);
