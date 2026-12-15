@@ -397,7 +397,7 @@ body.light .day-sep{background:#fff;color:#54656f}
   <div class="field"><label>Status text</label><textarea id="statusText" rows="3" maxlength="200" placeholder="Aaj ka status..."></textarea></div>
   <button class="btn2" id="statusPhotoBtn" type="button" style="width:100%">&#128247; Photo status</button>
   <div class="row-btns"><button class="btn2" id="statusVideoBtn" type="button">&#127909; Video status (gallery)</button><button class="btn2" id="statusRecordBtn" type="button">&#128308; Video record karo</button></div>
-  <p style="color:var(--muted);font-size:12.5px;margin-top:8px">Video status max 15 second, chhoti video rakho.</p>
+  <p style="color:var(--muted);font-size:12.5px;margin-top:8px">Video status max 1 minute (60 second). Bari video khud compress ho jayegi.</p>
   <div class="field" style="margin-top:10px"><label>Status kis ko dikhe?</label>
   <span class="seg" id="statusPrivacy"><button type="button" data-v="everyone" class="sel">Sab ko</button><button type="button" data-v="hide">Kuch se chhupao</button><button type="button" data-v="only">Sirf chune hue</button></span></div>
   <div class="field"><label>Usernames (comma se alag, hide/only ke liye)</label><input id="statusPrivacyUsers" placeholder="e.g. ali, sara123"></div>
@@ -520,7 +520,7 @@ body.light .day-sep{background:#fff;color:#54656f}
 <div id="recordStatusModal" class="modal"><div class="box">
   <h3 id="recModalTitle">&#127909; Video record karo</h3>
   <video id="recPreview" autoplay playsinline muted></video>
-  <p style="color:var(--muted);font-size:13.5px;margin-top:8px"><span id="recLimitText">Max 15 second.</span> <b id="recStatusTime"></b></p>
+  <p style="color:var(--muted);font-size:13.5px;margin-top:8px"><span id="recLimitText">Max 1 minute (60 second).</span> <b id="recStatusTime"></b></p>
   <div class="row-btns"><button class="btn2" id="recStatusCancel" type="button">Cancel</button><button class="btn2" id="recFlipBtn" type="button">&#128260; Camera badlo</button><button class="btn2 danger" id="recStatusToggle" type="button">&#128308; Record</button></div>
 </div></div>
 
@@ -1507,7 +1507,7 @@ function initApp() {
           muteBtn.innerHTML = "&#128263; Sound on karo";
           muteBtn.onclick = () => { v.muted = !v.muted; muteBtn.innerHTML = v.muted ? "&#128263; Sound on karo" : "&#128266; Mute karo"; };
           v.onloadedmetadata = () => {
-            const dur = Math.min(v.duration || sp.duration || 15, 30);
+            const dur = Math.min(v.duration || sp.duration || 60, 60);
             fill.style.transition = `width ${dur}s linear`;
             requestAnimationFrame(() => fill.style.width = "100%");
           };
@@ -1968,7 +1968,7 @@ function initApp() {
   $("chatSearchNext").addEventListener("click", () => jumpSearchHit(searchIdx + 1));
 
   /* ---------- v1.3: video processing (status + chat) ---------- */
-  const MAX_VIDEO_B64 = 1900000; // ~1.4MB binary
+  const MAX_VIDEO_B64 = 2500000; // ~1.87MB binary, 60s video ke liye
   function blobToDataURL(blob) {
     return new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   }
@@ -1980,7 +1980,7 @@ function initApp() {
       v.onerror = reject; v.src = url;
     });
   }
-  async function reencodeVideo(file, maxSec) {
+  async function reencodeVideo(file, maxSec, durationSec) {
     // canvas capture re-encode: 360p-ish, ~500kbps video + audio if available
     const url = URL.createObjectURL(file);
     const v = document.createElement("video");
@@ -2001,7 +2001,11 @@ function initApp() {
     } catch(e){}
     const mime = ["video/webm;codecs=vp8,opus","video/webm","video/mp4"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     if (!mime) { URL.revokeObjectURL(url); throw new Error("no-recorder"); }
-    const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 500000, audioBitsPerSecond: 64000});
+    // 60s video bhi size cap mein aye: duration ke hisaab se bitrate
+    const dur = Math.max(1, durationSec || maxSec);
+    const totalBps = Math.min(560000, Math.max(160000, Math.floor(1750000 * 8 / dur)));
+    const audioBps = 32000;
+    const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: Math.max(120000, totalBps - audioBps), audioBitsPerSecond: audioBps});
     const chunks = [];
     rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     const done = new Promise(res => rec.onstop = res);
@@ -2025,22 +2029,27 @@ function initApp() {
     let meta;
     try { meta = await videoMeta(url); } finally { URL.revokeObjectURL(url); }
     if (!isFinite(meta.duration) || meta.duration > maxSec + 0.5)
-      throw new Error("Video max " + maxSec + " second ki ho. Chhoti video chuno ya record karo.");
+      throw new Error("Video max 1 minute (60 second) ki ho. Is se chhoti video chuno ya record karo.");
     let blob = file;
-    if (file.size > 1100000) {
-      toast("Video compress ho rahi hai, thora wait karo...");
-      blob = await reencodeVideo(file, maxSec);
+    if (file.size > 1350000) {
+      toast("Video tayyar ho rahi hai... compress ho rahi hai, thora wait karo.");
+      blob = await reencodeVideo(file, maxSec, meta.duration);
     }
-    const dataUrl = await blobToDataURL(blob);
+    let dataUrl = await blobToDataURL(blob);
+    if (dataUrl.length > MAX_VIDEO_B64) {
+      toast("Video tayyar ho rahi hai... aur compress kar raha hoon.");
+      blob = await reencodeVideo(file, maxSec, Math.max(meta.duration, 75));
+      dataUrl = await blobToDataURL(blob);
+    }
     if (dataUrl.length > MAX_VIDEO_B64)
-      throw new Error("Video bohat bari hai. Chhoti / low quality video try karo.");
+      throw new Error("Video bohat bari hai. 1 minute se chhoti / low quality video try karo.");
     return {dataUrl, duration: Math.round(meta.duration)};
   }
   $("videoInput").addEventListener("change", async ev => {
     const f = ev.target.files[0]; ev.target.value = "";
     if (!f || !activeChat) return;
     try {
-      const {dataUrl, duration} = await processVideoFile(f, 30);
+      const {dataUrl, duration} = await processVideoFile(f, 60);
       const caption = input.value.trim(); input.value = ""; input.style.height = "auto";
       await sendPayload({type: "video", video: dataUrl, duration, ...(caption ? {caption} : {})}, "\uD83C\uDFA5 Video");
     } catch(e) { toast(e.message || "Video nahi gayi. Doosri try karo."); }
@@ -2050,7 +2059,7 @@ function initApp() {
     const f = ev.target.files[0]; ev.target.value = "";
     if (!f) return;
     try {
-      const {dataUrl, duration} = await processVideoFile(f, 15);
+      const {dataUrl, duration} = await processVideoFile(f, 60);
       await db.ref("users/" + me.uid).update({statusPost: {type: "video", video: dataUrl, duration, text: $("statusText").value.trim(), time: Date.now(), privacy: statusPrivacy()}});
       $("statusModal").classList.remove("show");
       toast("Video status lag gaya — 24 ghante rahega.");
@@ -2060,12 +2069,12 @@ function initApp() {
   /* ---------- v1.3: record video (chat + status) ---------- */
   let recVid = null;
   async function openRecordVideo(mode) {
-    // mode: "chat" (max 30s) | "status" (max 15s)
+    // mode: "chat" (max 60s) | "status" (max 60s / 1 minute)
     if (mode === "chat" && !activeChat) return;
     recVid = {mode, facing: "user", stream: null, recorder: null, chunks: [], timer: null, start: 0,
-      maxSec: mode === "status" ? 15 : 30};
+      maxSec: 60};
     $("recModalTitle").textContent = mode === "status" ? "🎥 Video status record karo" : "🎥 Video bana kar bhejo";
-    $("recLimitText").textContent = "Max " + recVid.maxSec + " second.";
+    $("recLimitText").textContent = "Max 1 minute (60 second).";
     $("recStatusTime").textContent = "";
     $("recStatusToggle").innerHTML = "&#128308; Record";
     $("recordStatusModal").classList.add("show");
@@ -2112,7 +2121,7 @@ function initApp() {
     if (!mime) { toast("Is browser mein video recording support nahi hai."); return; }
     recVid.chunks = [];
     try {
-      recVid.recorder = new MediaRecorder(recVid.stream, {mimeType: mime, videoBitsPerSecond: 500000, audioBitsPerSecond: 64000});
+      recVid.recorder = new MediaRecorder(recVid.stream, {mimeType: mime, videoBitsPerSecond: 400000, audioBitsPerSecond: 48000});
     } catch(e) { toast("Recording start nahi hui."); return; }
     recVid.recorder.ondataavailable = e => { if (e.data.size) recVid.chunks.push(e.data); };
     recVid.recorder.onstop = finishRecordVideo;
@@ -2132,11 +2141,18 @@ function initApp() {
     const blob = new Blob(chunks, {type: (recorder.mimeType || "video/webm").split(";")[0]});
     closeRecordVideo();
     if (blob.size < 5000) { toast("Video bohat chhoti hai, dobara record karo."); return; }
-    const dataUrl = await blobToDataURL(blob);
+    let dataUrl = await blobToDataURL(blob);
+    if (dataUrl.length > MAX_VIDEO_B64) {
+      try {
+        toast("Video tayyar ho rahi hai... compress ho rahi hai.");
+        const small = await reencodeVideo(blob, 60, duration);
+        dataUrl = await blobToDataURL(small);
+      } catch(e) {}
+    }
     if (dataUrl.length > MAX_VIDEO_B64) { toast("Video bohat bari ho gayi — chhoti record karo."); return; }
     try {
       if (mode === "status") {
-        await db.ref("users/" + me.uid).update({statusPost: {type: "video", video: dataUrl, duration, text: "", time: Date.now()}});
+        await db.ref("users/" + me.uid).update({statusPost: {type: "video", video: dataUrl, duration, text: "", time: Date.now(), privacy: statusPrivacy()}});
         toast("Video status lag gaya — 24 ghante rahega.");
       } else {
         await sendPayload({type: "video", video: dataUrl, duration}, "\uD83C\uDFA5 Video");
