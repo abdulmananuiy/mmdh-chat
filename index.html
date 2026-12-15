@@ -217,6 +217,10 @@ body.light .day-sep{background:#fff;color:#54656f}
 .status-progress div{height:100%;width:0;background:var(--accent)}
 #statusViewer video{max-width:100%;max-height:55dvh;border-radius:14px;margin-bottom:12px;background:#000}
 .status-item.seen .ring{border-color:#5a6b74}
+.status-item.mine.has .ring{border-color:var(--accent);border-style:solid}
+.viewer-row{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid rgba(128,128,128,.15)}
+.viewer-row .avatar{width:38px;height:38px;font-size:15px;flex-shrink:0}
+.viewer-row small{color:var(--muted)}
 #recPreview{width:100%;max-height:50dvh;border-radius:14px;background:#000}
 .fwd-item{display:flex;align-items:center;gap:12px;padding:10px 6px;cursor:pointer;border-radius:12px}
 .fwd-item:hover{background:var(--panel2)}
@@ -406,6 +410,8 @@ body.light .day-sep{background:#fff;color:#54656f}
 <div id="statusViewer" class="modal"><div class="box">
   <h3 id="statusViewerName"></h3><div class="status-progress"><div id="statusProgressFill"></div></div><div id="statusViewerBody"></div>
   <p style="color:var(--muted);font-size:13px" id="statusViewerTime"></p>
+  <div id="statusViewers" style="text-align:left;display:none;margin-top:8px"></div>
+  <div class="row-btns" id="statusOwnBtns" style="display:none"><button class="btn2" id="statusNewBtn" type="button">&#10133; Naya status</button><button class="btn2 danger" id="statusDeleteBtn" type="button">&#128465;&#65039; Status delete karo</button></div>
   <div class="row-btns"><button class="btn2" id="statusMuteBtn" type="button" style="display:none">&#128263; Sound on karo</button><button class="btn2 primary" data-close="statusViewer">Band karo</button></div>
 </div></div>
 <div id="groupModal" class="modal"><div class="box">
@@ -893,8 +899,10 @@ function initApp() {
   // logout sirf Settings se hota hai ("Logout karein")
 
   /* ---------- Fast search cache ---------- */
+  let usersRootOk = false;
   function loadUsersCache() {
     on(db.ref("users"), "value", snap => {
+      usersRootOk = true;
       usersCache.clear();
       snap.forEach(child => usersCache.set(child.key, child.val() || {}));
       const mine = usersCache.get(me.uid);
@@ -920,6 +928,28 @@ function initApp() {
           });
         }
       }
+    }, err => {
+      // users root read rules se band ho to bhi status/chat peers
+      // ek ek karke load karo taake status sab ko show ho.
+      usersRootOk = false;
+      loadPeerProfilesFallback();
+    });
+    loadMyStatusViewers();
+  }
+  const peerFallbackLoaded = new Set();
+  function loadPeerProfilesFallback() {
+    if (!me) return;
+    const uids = new Set([me.uid]);
+    (myChats || []).forEach(c => { if (c.peerUid && !c.isGroup) uids.add(c.peerUid); });
+    uids.forEach(uid => {
+      if (peerFallbackLoaded.has(uid)) return;
+      peerFallbackLoaded.add(uid);
+      on(db.ref("users/" + uid), "value", snap => {
+        const v = snap.val(); if (!v) return;
+        usersCache.set(uid, v);
+        if (uid === me.uid) me = {...me, ...v, uid: me.uid};
+        renderStatusRow();
+      }, () => {});
     });
   }
 
@@ -1013,6 +1043,7 @@ function initApp() {
     });
     watchListTyping(chats);
     renderAiRow(); renderSavedRow();
+    if (!usersRootOk) loadPeerProfilesFallback();
   }
   function watchListTyping(chats) {
     const wanted = new Set(chats.filter(c => !c.isGroup).map(c => c.chatId));
@@ -1466,18 +1497,98 @@ function initApp() {
   });
 
   /* Status */
+  let myStatusViewers = [];      // [{uid, username, displayName, time, statusTime}]
+  let statusAutoClose = null;
+  function myActiveStatus() {
+    const sp = me && me.statusPost;
+    return (sp && sp.time > Date.now() - 24 * 3600 * 1000) ? sp : null;
+  }
+  function loadMyStatusViewers() {
+    if (!me) return;
+    on(db.ref("statusViews/" + me.uid), "value", snap => {
+      myStatusViewers = [];
+      snap.forEach(child => { const v = child.val() || {}; myStatusViewers.push({uid: child.key, ...v}); });
+      myStatusViewers.sort((a,b) => (b.time||0) - (a.time||0));
+      renderStatusRow();
+      if ($("statusViewer").classList.contains("show") && statusViewingUid === me.uid) renderStatusViewersList();
+    }, () => { /* rules publish se pehle viewers nahi aayenge */ });
+  }
+  function renderStatusViewersList() {
+    const box = $("statusViewers");
+    const sp = myActiveStatus();
+    if (!sp) { box.style.display = "none"; return; }
+    const list = myStatusViewers.filter(v => v.statusTime === sp.time);
+    box.style.display = "block";
+    box.innerHTML = `<b>&#128065;&#65039; ${list.length} logon ne dekha</b>` + (list.length
+      ? list.map(v => {
+          const u = usersCache.get(v.uid) || v;
+          return `<div class="viewer-row"><div class="avatar" style="background:${colorFor(u.username || v.username)}">${avatarInner(u, u.displayName || v.displayName, v.uid)}</div><div style="flex:1"><b>${nameWithTick(u.displayName || v.displayName || u.username || v.username, u.username || v.username, u)}</b><br><small>@${esc(u.username || v.username || "")}</small></div><small>${fmtTime(v.time)}</small></div>`;
+        }).join("")
+      : '<p style="color:var(--muted);font-size:13px;margin-top:6px">Abhi kisi ne nahi dekha.</p>');
+  }
+  let statusViewingUid = null;
+  function openStatusViewer(uid) {
+    const u = uid === me.uid ? me : usersCache.get(uid);
+    if (!u || !u.statusPost) return;
+    const sp = u.statusPost;
+    statusViewingUid = uid;
+    clearTimeout(statusAutoClose);
+    if (uid !== me.uid) {
+      const seenMap = (() => { try { return JSON.parse(localStorage.getItem("mmdh-status-seen") || "{}"); } catch(e) { return {}; } })();
+      seenMap[uid] = sp.time;
+      localStorage.setItem("mmdh-status-seen", JSON.stringify(seenMap));
+      // viewer record — owner ko "kis kis ne dekha" list milegi
+      db.ref("statusViews/" + uid + "/" + me.uid).set({
+        time: Date.now(), statusTime: sp.time,
+        username: me.username || "", displayName: me.displayName || me.username || ""
+      }).catch(() => {});
+      renderStatusRow();
+    }
+    $("statusViewerName").innerHTML = uid === me.uid ? "Mera status" : nameWithTick(u.displayName || u.username, u.username, u);
+    const fill = $("statusProgressFill");
+    fill.style.transition = "none"; fill.style.width = "0";
+    if (sp.type === "video" && sp.video) {
+      $("statusViewerBody").innerHTML = `<video id="statusVideoEl" src="${esc(sp.video)}" autoplay playsinline muted></video>${sp.text ? `<div class="stext">${esc(sp.text)}</div>` : ""}`;
+      const v = $("statusVideoEl");
+      const muteBtn = $("statusMuteBtn");
+      muteBtn.style.display = "block";
+      muteBtn.innerHTML = "&#128263; Sound on karo";
+      muteBtn.onclick = () => { v.muted = !v.muted; muteBtn.innerHTML = v.muted ? "&#128263; Sound on karo" : "&#128266; Mute karo"; };
+      v.onloadedmetadata = () => {
+        const dur = Math.min(v.duration || sp.duration || 60, 60);
+        fill.style.transition = `width ${dur}s linear`;
+        requestAnimationFrame(() => fill.style.width = "100%");
+      };
+      v.onended = () => { if (uid !== me.uid) $("statusViewer").classList.remove("show"); };
+    } else {
+      $("statusMuteBtn").style.display = "none";
+      $("statusViewerBody").innerHTML = sp.image
+        ? `<img src="${esc(sp.image)}" alt="">${sp.text ? `<div class="stext">${esc(sp.text)}</div>` : ""}`
+        : `<div class="stext">${esc(sp.text || "")}</div>`;
+      fill.style.transition = "width 5s linear";
+      requestAnimationFrame(() => fill.style.width = "100%");
+      if (uid !== me.uid)
+        statusAutoClose = setTimeout(() => { if ($("statusViewer").classList.contains("show")) $("statusViewer").classList.remove("show"); }, 5200);
+    }
+    $("statusViewerTime").textContent = fmtTime(sp.time) + " " + fmtClock(sp.time);
+    $("statusOwnBtns").style.display = uid === me.uid ? "flex" : "none";
+    if (uid === me.uid) renderStatusViewersList(); else $("statusViewers").style.display = "none";
+    $("statusViewer").classList.add("show");
+  }
   function renderStatusRow() {
     const row = $("statusRow");
     if (!me) { row.innerHTML = ""; return; }
     const cutoff = Date.now() - 24 * 3600 * 1000;
-    let html = `<div class="status-item mine" id="myStatusItem"><div class="ring"><div class="avatar" style="background:${colorFor(me.username)}">${avatarInner(me, me.displayName)}</div></div><span>My status +</span></div>`;
+    const mine = myActiveStatus();
+    const viewCount = mine ? myStatusViewers.filter(v => v.statusTime === mine.time).length : 0;
+    let html = `<div class="status-item mine ${mine ? "has" : ""}" id="myStatusItem"><div class="ring"><div class="avatar" style="background:${colorFor(me.username)}">${avatarInner(me, me.displayName, me.uid)}</div></div><span>${mine ? "My status &#128065;&#65039;" + viewCount : "My status +"}</span></div>`;
     const items = [];
     usersCache.forEach((u, uid) => {
       if (uid !== me.uid && u.statusPost && u.statusPost.time > cutoff) {
         const pv = u.statusPost.privacy || {mode: "everyone", users: []};
-        const mine = (me.username || "").toLowerCase();
-        if (pv.mode === "hide" && (pv.users || []).includes(mine)) return;
-        if (pv.mode === "only" && !(pv.users || []).includes(mine)) return;
+        const myName = (me.username || "").toLowerCase();
+        if (pv.mode === "hide" && (pv.users || []).includes(myName)) return;
+        if (pv.mode === "only" && !(pv.users || []).includes(myName)) return;
         items.push({uid, u});
       }
     });
@@ -1486,44 +1597,12 @@ function initApp() {
     html += items.map(({uid, u}) =>
       `<div class="status-item ${seenMap[uid] >= u.statusPost.time ? "seen" : ""}" data-status-uid="${esc(uid)}"><div class="ring"><div class="avatar" style="background:${colorFor(u.username)}">${avatarInner(u, u.displayName, uid)}</div></div><span>${u.statusPost.type === "video" ? "🎥 " : ""}${nameWithTick(u.displayName || u.username, u.username, u)}</span></div>`).join("");
     row.innerHTML = html;
-    $("myStatusItem").addEventListener("click", () => { $("statusText").value = ""; $("statusModal").classList.add("show"); });
+    $("myStatusItem").addEventListener("click", () => {
+      if (myActiveStatus()) openStatusViewer(me.uid);
+      else { $("statusText").value = ""; $("statusModal").classList.add("show"); }
+    });
     row.querySelectorAll("[data-status-uid]").forEach(el =>
-      el.addEventListener("click", () => {
-        const uid = el.dataset.statusUid;
-        const u = usersCache.get(uid); if (!u || !u.statusPost) return;
-        const seenMap = (() => { try { return JSON.parse(localStorage.getItem("mmdh-status-seen") || "{}"); } catch(e) { return {}; } })();
-        seenMap[uid] = u.statusPost.time;
-        localStorage.setItem("mmdh-status-seen", JSON.stringify(seenMap));
-        el.classList.add("seen");
-        $("statusViewerName").textContent = u.displayName || u.username;
-        const fill = $("statusProgressFill");
-        fill.style.transition = "none"; fill.style.width = "0";
-        const sp = u.statusPost;
-        if (sp.type === "video" && sp.video) {
-          $("statusViewerBody").innerHTML = `<video id="statusVideoEl" src="${esc(sp.video)}" autoplay playsinline muted></video>${sp.text ? `<div class="stext">${esc(sp.text)}</div>` : ""}`;
-          const v = $("statusVideoEl");
-          const muteBtn = $("statusMuteBtn");
-          muteBtn.style.display = "block";
-          muteBtn.innerHTML = "&#128263; Sound on karo";
-          muteBtn.onclick = () => { v.muted = !v.muted; muteBtn.innerHTML = v.muted ? "&#128263; Sound on karo" : "&#128266; Mute karo"; };
-          v.onloadedmetadata = () => {
-            const dur = Math.min(v.duration || sp.duration || 60, 60);
-            fill.style.transition = `width ${dur}s linear`;
-            requestAnimationFrame(() => fill.style.width = "100%");
-          };
-          v.onended = () => $("statusViewer").classList.remove("show");
-        } else {
-          $("statusMuteBtn").style.display = "none";
-          $("statusViewerBody").innerHTML = sp.image
-            ? `<img src="${esc(sp.image)}" alt="">${sp.text ? `<div class="stext">${esc(sp.text)}</div>` : ""}`
-            : `<div class="stext">${esc(sp.text || "")}</div>`;
-          fill.style.transition = "width 5s linear";
-          requestAnimationFrame(() => fill.style.width = "100%");
-          setTimeout(() => { if ($("statusViewer").classList.contains("show")) $("statusViewer").classList.remove("show"); }, 5200);
-        }
-        $("statusViewerTime").textContent = fmtTime(sp.time) + " " + fmtClock(sp.time);
-        $("statusViewer").classList.add("show");
-      }));
+      el.addEventListener("click", () => openStatusViewer(el.dataset.statusUid)));
   }
   const statusPrivacy = () => {
     const mode = (document.querySelector("#statusPrivacy .sel") || {}).dataset?.v || "everyone";
@@ -1531,12 +1610,31 @@ function initApp() {
     return {mode, users};
   };
   segInit("statusPrivacy", "everyone", () => {});
+  async function postStatus(statusPost, okMsg) {
+    const pv = statusPost.privacy || statusPrivacy();
+    if (pv.mode === "only" && !(pv.users || []).length) {
+      toast("Sirf chune hue ke liye usernames likho, ya 'Sab ko' chuno — warna status kisi ko nahi dikhega.");
+      return false;
+    }
+    statusPost.privacy = pv;
+    statusPost.time = Date.now();
+    try {
+      await db.ref("users/" + me.uid).update({statusPost});
+    } catch(e) {
+      toast("Status nahi laga: " + (e.message || "internet check karke dobara try karo."));
+      return false;
+    }
+    me.statusPost = statusPost;
+    usersCache.set(me.uid, {...(usersCache.get(me.uid) || {}), statusPost});
+    renderStatusRow();
+    $("statusModal").classList.remove("show");
+    toast(okMsg || "Status lag gaya ✅ — 24 ghante rahega.");
+    return true;
+  }
   $("statusPostBtn").addEventListener("click", async () => {
     const text = $("statusText").value.trim();
     if (!text) return toast("Status likho ya photo chuno.");
-    await db.ref("users/" + me.uid).update({statusPost: {text, time: Date.now(), privacy: statusPrivacy()}});
-    $("statusModal").classList.remove("show");
-    toast("Status lag gaya — 24 ghante rahega.");
+    await postStatus({text, privacy: statusPrivacy()});
   });
   $("statusPhotoBtn").addEventListener("click", () => $("statusPhotoInput").click());
   $("statusPhotoInput").addEventListener("change", async ev => {
@@ -1544,10 +1642,24 @@ function initApp() {
     if (!f) return;
     try {
       const image = await compressImage(f, 800, 0.78);
-      await db.ref("users/" + me.uid).update({statusPost: {text: $("statusText").value.trim(), image, time: Date.now(), privacy: statusPrivacy()}});
-      $("statusModal").classList.remove("show");
-      toast("Photo status lag gaya — 24 ghante rahega.");
-    } catch(e) { toast("Photo load nahi hui."); }
+      await postStatus({text: $("statusText").value.trim(), image, privacy: statusPrivacy()},
+        "Photo status lag gaya ✅ — 24 ghante rahega.");
+    } catch(e) { toast("Photo load nahi hui. JPG/PNG photo chuno."); }
+  });
+  $("statusNewBtn").addEventListener("click", () => {
+    $("statusViewer").classList.remove("show");
+    $("statusText").value = "";
+    $("statusModal").classList.add("show");
+  });
+  $("statusDeleteBtn").addEventListener("click", async () => {
+    try {
+      await db.ref("users/" + me.uid + "/statusPost").remove();
+      me.statusPost = null;
+      const cached = usersCache.get(me.uid); if (cached) delete cached.statusPost;
+      $("statusViewer").classList.remove("show");
+      renderStatusRow();
+      toast("Status delete ho gaya.");
+    } catch(e) { toast("Status delete nahi hua, dobara try karo."); }
   });
 
   /* Group chat — groupId mein sab members ke uid hain, is liye
@@ -2060,9 +2172,8 @@ function initApp() {
     if (!f) return;
     try {
       const {dataUrl, duration} = await processVideoFile(f, 60);
-      await db.ref("users/" + me.uid).update({statusPost: {type: "video", video: dataUrl, duration, text: $("statusText").value.trim(), time: Date.now(), privacy: statusPrivacy()}});
-      $("statusModal").classList.remove("show");
-      toast("Video status lag gaya — 24 ghante rahega.");
+      await postStatus({type: "video", video: dataUrl, duration, text: $("statusText").value.trim(), privacy: statusPrivacy()},
+        "Video status lag gaya ✅ — 24 ghante rahega.");
     } catch(e) { toast(e.message || "Video status nahi laga."); }
   });
 
@@ -2152,8 +2263,8 @@ function initApp() {
     if (dataUrl.length > MAX_VIDEO_B64) { toast("Video bohat bari ho gayi — chhoti record karo."); return; }
     try {
       if (mode === "status") {
-        await db.ref("users/" + me.uid).update({statusPost: {type: "video", video: dataUrl, duration, text: "", time: Date.now(), privacy: statusPrivacy()}});
-        toast("Video status lag gaya — 24 ghante rahega.");
+        await postStatus({type: "video", video: dataUrl, duration, text: "", privacy: statusPrivacy()},
+          "Video status lag gaya ✅ — 24 ghante rahega.");
       } else {
         await sendPayload({type: "video", video: dataUrl, duration}, "\uD83C\uDFA5 Video");
         toast("Video bhej diya.");
