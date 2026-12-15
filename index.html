@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075e54">
 <title>MMDH Chat</title>
-<!-- MMDH Chat v2.1.0 whatsapp-interface offline -->
+<!-- MMDH Chat v2.2.0 auto-update offline -->
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -351,6 +351,9 @@ body.light .composer-pill{background:#fff}
 .incoming-actions .call-cell .cc-ic{width:68px;height:68px;font-size:30px}
 .incoming-actions .accept .cc-ic{background:#25d366;color:#fff}
 .incoming-actions .reject .cc-ic{background:#e5484d;color:#fff;transform:rotate(135deg)}
+#updateBanner{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;background:#128c7e;color:#fff;padding:11px 16px;border-radius:24px;font-size:14px;font-weight:700;display:none;box-shadow:0 8px 26px rgba(0,0,0,.5);align-items:center;gap:12px;max-width:94vw}
+#updateBanner.show{display:flex}
+#updateBanner button{background:#fff;color:#075e54;border-radius:16px;padding:6px 14px;font-weight:800}
 </style>
 </head>
 <body>
@@ -394,6 +397,7 @@ body.light .composer-pill{background:#fff}
 </div>
 
 <!-- App -->
+<div id="updateBanner"><span>✨ Naya update aa gaya hai!</span><button id="updateReloadBtn" type="button">Refresh karein</button></div>
 <div id="offlineBanner">&#128225; Offline hain — purani chats dikh rahi hain, message internet aane par jayega</div>
 <div id="app" class="hidden">
   <aside id="sidebar">
@@ -601,7 +605,7 @@ body.light .composer-pill{background:#fff}
   <button class="btn2 danger" id="clearCacheBtn" type="button" style="width:100%">&#128465;&#65039; Cache saaf karein</button>
   <p style="color:var(--muted);font-size:12px;margin-top:6px">Sirf is phone ki local copy saaf hogi — server par chats bilkul safe hain, internet par dobara sync ho jayengi. Logout par bhi har account ka data alag mehfooz rehta hai.</p>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.1.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.2.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -736,6 +740,24 @@ const CONFIG = {
 /* ============================================================ */
 
 const $ = id => document.getElementById(id);
+
+  /* Auto-update: Service Worker + version check */
+  const APP_VERSION = "2.2.0";
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (nw) nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller)
+            $("updateBanner").classList.add("show");
+        });
+      });
+    }).catch(()=>{});
+    fetch("version.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.json()).then(v => {
+      if (v && v.version && v.version !== APP_VERSION) $("updateBanner").classList.add("show");
+    }).catch(()=>{});
+  }
+  $("updateReloadBtn").addEventListener("click", () => location.reload());
 const isConfigured = !Object.values(CONFIG).some(v => v.includes("PASTE_FIREBASE_CONFIG_HERE"));
 
 if (!isConfigured) {
