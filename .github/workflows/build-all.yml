@@ -34,9 +34,15 @@ jobs:
       - name: Build APK
         working-directory: flutter_app
         run: |
-          flutter pub get
-          flutter build apk --release
+          set -o pipefail
+          flutter pub get 2>&1 | tee ../android-build.log
+          flutter build apk --release -v 2>&1 | tee -a ../android-build.log
           ls -lh build/app/outputs/flutter-apk/
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-build-log
+          path: android-build.log
       - uses: actions/upload-artifact@v4
         with:
           name: mmdh-chat-flutter-apk
