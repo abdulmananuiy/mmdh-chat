@@ -323,10 +323,12 @@ body.light .day-sep{background:#fff;color:#54656f}
       <button data-folder="groups" type="button">Groups</button>
       <button data-folder="channels" type="button">Channels</button>
       <button data-folder="unread" type="button">Unread</button>
+      <button data-folder="users" type="button">&#128100; Sab Users</button>
       <button class="icon-btn" id="newCommunityBtn" title="Community" type="button" style="font-size:17px">&#127968;</button>
       <button class="icon-btn" id="newChannelBtn" title="Channel banao" type="button" style="font-size:17px">&#128226;</button>
     </div>
     <div id="searchResults"></div>
+    <div id="allUsersList" class="hidden"></div>
     <div id="chatList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
   </aside>
 
@@ -1080,6 +1082,7 @@ function initApp() {
         $("myPhoto").innerHTML = avatarInner(me, me.displayName, me.uid); }
       rebuildPremium();
       renderStatusRow();
+      renderAllUsers();
       const toCache = {};
       let n = 0;
       usersCache.forEach((u, uid) => { if (n++ < 300) toCache[uid] = u; });
@@ -1106,6 +1109,8 @@ function initApp() {
       // users root read rules se band ho to bhi status/chat peers
       // ek ek karke load karo taake status sab ko show ho.
       usersRootOk = false;
+      toast("Users load mein masla aaya, dobara try kar raha hoon.");
+      refreshUsersFromServer();
       loadPeerProfilesFallback();
     });
     loadMyStatusViewers();
@@ -1254,6 +1259,41 @@ function initApp() {
     $("chatMenuModal").classList.add("show");
   }
 
+
+  /* ---------- Sab Users (contacts list) ---------- */
+  const isTestUsername = un => /^(test|v13test|statustest|offtest|off2test|dptest)/i.test(String(un||""));
+  let showAllUsers = false;
+  function renderAllUsers() {
+    const box = $("allUsersList"); if (!box) return;
+    if (!showAllUsers) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+    box.classList.remove("hidden");
+    const list = [];
+    usersCache.forEach((u, uid) => {
+      if (uid === me.uid || !u.username || isTestUsername(u.username)) return;
+      list.push({uid, username: u.username, displayName: u.displayName || u.username,
+        online: !!u.online && (!u.privacy || u.privacy.showOnline !== false)});
+    });
+    list.sort((a,b) => (b.online - a.online) || a.username.localeCompare(b.username));
+    box.innerHTML = '<div class="result-label">&#128100; Sab Users (' + list.length + ') — tap karke chat karo</div>' +
+      (list.length ? list.map(h => `
+      <div class="chat-item" data-peer="${esc(h.uid)}" data-username="${esc(h.username)}">
+        <div class="avatar" style="background:${colorFor(h.username)}">${avatarInner(usersCache.get(h.uid), h.displayName, h.uid)}${h.online ? '<span class="dot"></span>' : ""}</div>
+        <div class="chat-meta"><b>${nameWithTick(h.displayName, h.username, usersCache.get(h.uid))}</b><div class="last">@${esc(h.username)}${h.online ? " &middot; online" : ""}</div></div>
+      </div>`).join("") : '<div class="empty" style="padding:16px">Abhi koi user load nahi hua.<br>Internet check karke dobara try karo.</div>');
+    box.querySelectorAll(".chat-item").forEach(el =>
+      el.addEventListener("click", () => openChat(el.dataset.peer, el.dataset.username)));
+  }
+  async function refreshUsersFromServer() {
+    try {
+      const snap = await db.ref("users").get();
+      if (snap.exists()) {
+        usersCache.clear();
+        snap.forEach(child => usersCache.set(child.key, child.val() || {}));
+        renderAllUsers(); renderStatusRow();
+      }
+    } catch(e) { toast("Users load nahi hue. Internet check karo."); }
+  }
+
   /* ---------- Username search (fast, local cache) ---------- */
   function renderSearchResults(box, hits) {
     if (!hits.length) {
@@ -1280,7 +1320,7 @@ function initApp() {
       if (usersCache.size) {
         const hits = [];
         usersCache.forEach((u, uid) => {
-          if (uid === me.uid || !u.username) return;
+          if (uid === me.uid || !u.username || isTestUsername(u.username)) return;
           const un = u.username.toLowerCase(), dn = (u.displayName || "").toLowerCase();
           let rank = -1;
           if (un === q) rank = 0;
@@ -1289,6 +1329,21 @@ function initApp() {
           else if (un.includes(q) || dn.includes(q)) rank = 3;
           if (rank >= 0) hits.push({uid, username: u.username, displayName: u.displayName || u.username, online: !!u.online && (!u.privacy || u.privacy.showOnline !== false), rank});
         });
+        // cache adhoora ho sakta hai (sirf apna/peer profile) — server se bhi mila lo
+        try {
+          const snap = await db.ref("usernames").orderByKey().startAt(q).endAt(q + "\uf8ff").limitToFirst(20).get();
+          const extra = [];
+          snap.forEach(child => {
+            if (child.val() === me.uid || isTestUsername(child.key)) return;
+            if (!hits.some(h => h.uid === child.val())) extra.push({username: child.key, uid: child.val()});
+          });
+          for (const h of extra) {
+            const u = await db.ref("users/" + h.uid).get();
+            const v = u.exists() ? u.val() : {};
+            usersCache.set(h.uid, v);
+            hits.push({uid: h.uid, username: h.username, displayName: v.displayName || h.username, online: !!v.online, rank: 1});
+          }
+        } catch(e) {}
         hits.sort((a,b) => a.rank - b.rank || a.username.localeCompare(b.username));
         renderSearchResults(box, hits.slice(0, 12));
         return;
@@ -1297,7 +1352,7 @@ function initApp() {
       try {
         const snap = await db.ref("usernames").orderByKey().startAt(q).endAt(q + "\uf8ff").limitToFirst(10).get();
         const raw = [];
-        snap.forEach(child => { if (child.val() !== me.uid) raw.push({username: child.key, uid: child.val()}); });
+        snap.forEach(child => { if (child.val() !== me.uid && !isTestUsername(child.key)) raw.push({username: child.key, uid: child.val()}); });
         const hits = await Promise.all(raw.map(async h => {
           const u = await db.ref("users/" + h.uid).get();
           return {...h, displayName: u.exists() ? u.val().displayName : h.username, online: u.exists() && u.val().online};
@@ -2887,13 +2942,16 @@ function initApp() {
     b.addEventListener("click", () => {
       folderFilter = b.dataset.folder;
       $("folderChips").querySelectorAll("[data-folder]").forEach(x => x.classList.toggle("sel", x === b));
+      showAllUsers = folderFilter === "users";
+      if (showAllUsers) { renderAllUsers(); refreshUsersFromServer(); }
+      else renderAllUsers();
       renderChatListFromCache();
     }));
   const folderMatch = c =>
     folderFilter === "all" ? true :
     folderFilter === "groups" ? !!c.isGroup :
     folderFilter === "channels" ? !!c.isChannel :
-    folderFilter === "unread" ? (c.unread || 0) > 0 : true;
+    folderFilter === "unread" ? (c.unread || 0) > 0 : true; // users folder: list upar, chats neeche
 
   // Saved Messages (self chat) row
   function renderSavedRow() {
