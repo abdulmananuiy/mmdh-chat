@@ -313,6 +313,44 @@ body.light .composer-pill{background:#fff}
 #attachModal .btn2:active{background:rgba(128,128,128,.15)}
 #attachModal .att-ic{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;box-shadow:0 3px 9px rgba(0,0,0,.3)}
 #attachModal .att-cancel{grid-column:1/-1;background:var(--panel2)!important;padding:13px!important;font-size:15px!important;font-weight:700!important;border-radius:14px!important}
+
+/* ===== v2.1 WhatsApp call screen + call log ===== */
+.msg.call-log{align-self:center;background:var(--panel2);border-radius:14px;padding:10px 16px 8px;display:flex;align-items:center;gap:12px;max-width:88%;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.msg.call-log .cl-ic{width:42px;height:42px;border-radius:50%;background:#128c7e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.msg.call-log.missed .cl-ic{background:#e5484d}
+.msg.call-log .cl-main{line-height:1.35}
+.msg.call-log .cl-title{font-weight:700;font-size:15px}
+.msg.call-log .cl-sub{color:var(--muted);font-size:13px}
+.msg.call-log .meta{float:none;margin:0 0 0 6px}
+#callScreen,#incomingCall{background:#0b141a;background-image:radial-gradient(rgba(255,255,255,.045) 1.2px,transparent 1.2px),radial-gradient(rgba(255,255,255,.03) 1px,transparent 1px);background-size:34px 34px,22px 22px;background-position:0 0,12px 14px;padding:0;justify-content:flex-start}
+.call-top{position:relative;z-index:4;width:100%;display:flex;align-items:flex-start;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 0}
+.call-top .ct-btn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:21px;display:flex;align-items:center;justify-content:center}
+.call-top .ct-mid{text-align:center;flex:1;padding-top:2px}
+.call-top h2{color:#fff;font-size:24px;font-weight:600}
+.call-top p{color:#aebac1;font-size:15px;margin-top:3px}
+.call-center{position:relative;z-index:3;flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.call-center .big-avatar{width:168px;height:168px;font-size:64px;background:#128c7e;overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+.call-center .big-avatar img{width:100%;height:100%;object-fit:cover}
+.call-panel{position:relative;z-index:4;width:calc(100% - 28px);max-width:520px;margin:0 auto calc(18px + env(safe-area-inset-bottom));background:rgba(32,44,51,.96);border-radius:30px;padding:20px 14px 14px;box-shadow:0 12px 38px rgba(0,0,0,.5)}
+.call-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px}
+.call-cell{display:flex;flex-direction:column;align-items:center;gap:7px;background:transparent;color:#e9edef;font-size:13.5px}
+.call-cell .cc-ic{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.10);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.call-cell.active .cc-ic{background:#fff;color:#111b21}
+.call-cell.off .cc-ic{background:#e5484d;color:#fff}
+.call-cell.end .cc-ic{background:#e5484d;color:#fff;transform:rotate(135deg)}
+.call-cell:active .cc-ic{transform:scale(.93)}
+.call-cell.end:active .cc-ic{transform:rotate(135deg) scale(.93)}
+#localVideo{right:16px;top:96px;width:104px;height:148px;border-radius:16px;z-index:5}
+#callMoreMenu{position:absolute;z-index:6;right:22px;bottom:238px;background:#233138;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.55);padding:8px;display:none;min-width:210px}
+#callMoreMenu.show{display:block;animation:popIn .16s ease}
+#callMoreMenu button{display:block;width:100%;text-align:left;background:transparent;color:#e9edef;padding:12px 14px;border-radius:10px;font-size:15px}
+#callMoreMenu button:hover{background:rgba(255,255,255,.08)}
+#callPill{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:95;background:#128c7e;color:#fff;border-radius:24px;padding:10px 18px;font-size:14.5px;font-weight:700;display:none;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+#callPill.show{display:block}
+.incoming-actions{display:flex;gap:64px;justify-content:center;padding-bottom:calc(34px + env(safe-area-inset-bottom));position:relative;z-index:4}
+.incoming-actions .call-cell .cc-ic{width:68px;height:68px;font-size:30px}
+.incoming-actions .accept .cc-ic{background:#25d366;color:#fff}
+.incoming-actions .reject .cc-ic{background:#e5484d;color:#fff;transform:rotate(135deg)}
 </style>
 </head>
 <body>
@@ -422,31 +460,41 @@ body.light .composer-pill{background:#fff}
 </div>
 
 <div id="incomingCall" class="overlay">
-  <div class="big-avatar" id="incomingAvatar">?</div>
-  <h2 id="incomingName"></h2>
-  <p id="incomingType">Incoming call...</p>
-  <div class="call-actions">
-    <button class="reject" id="rejectCallBtn" title="Reject">&#128222;</button>
-    <button class="accept" id="acceptCallBtn" title="Accept">&#128222;</button>
+  <div class="call-top"><span style="width:44px"></span>
+    <div class="ct-mid"><h2 id="incomingName"></h2><p id="incomingType">Incoming call...</p></div>
+    <span style="width:44px"></span></div>
+  <div class="call-center"><div class="big-avatar" id="incomingAvatar">?</div></div>
+  <div class="incoming-actions">
+    <button class="call-cell reject" id="rejectCallBtn" title="Reject"><span class="cc-ic">&#128222;</span><span>Reject</span></button>
+    <button class="call-cell accept" id="acceptCallBtn" title="Accept"><span class="cc-ic">&#128222;</span><span>Accept</span></button>
   </div>
 </div>
 <div id="callScreen" class="overlay">
   <video id="remoteVideo" autoplay playsinline></video>
   <video id="localVideo" autoplay playsinline muted></video>
-  <div class="call-ui">
-    <div class="big-avatar" id="callAvatar">?</div>
-    <h2 id="callName"></h2>
-    <p id="callStatus">Calling...</p>
-    <div class="call-actions">
-      <button id="muteBtn" title="Mute">&#127908;</button>
-      <button class="end" id="endCallBtn" title="End call">&#128222;</button>
-      <button id="camBtn" title="Camera">&#128249;</button>
-      <button id="shareBtn" title="Screen share">&#128421;&#65039;</button>
-    </div>
+  <div class="call-top">
+    <button class="ct-btn" id="callMinBtn" title="Minimize">&#8964;</button>
+    <div class="ct-mid"><h2 id="callName"></h2><p id="callStatus">Ringing...</p></div>
+    <button class="ct-btn" id="callAddBtn" title="Add person">&#128100;&#43;</button>
   </div>
+  <div class="call-center"><div class="big-avatar" id="callAvatar">?</div></div>
+  <div id="callMoreMenu">
+    <button id="moreChatBtn" type="button">&#128172; Chat kholo</button>
+    <button id="moreFlipBtn" type="button">&#128260; Camera flip karo</button>
+    <button id="moreSpeakerBtn" type="button">&#127911; Speaker on/off</button>
+  </div>
+  <div class="call-panel"><div class="call-grid">
+    <button class="call-cell" id="speakerBtn" title="Speaker"><span class="cc-ic">&#127911;</span><span>Speaker</span></button>
+    <button class="call-cell" id="camBtn" title="Video"><span class="cc-ic">&#128249;</span><span id="camLabel">Video</span></button>
+    <button class="call-cell" id="muteBtn" title="Mute"><span class="cc-ic">&#127908;</span><span id="muteLabel">Mute</span></button>
+    <button class="call-cell" id="moreBtn" title="More"><span class="cc-ic">&#8943;</span><span>More</span></button>
+    <button class="call-cell" id="shareBtn" title="Share screen"><span class="cc-ic">&#128421;&#65039;</span><span>Share</span></button>
+    <button class="call-cell end" id="endCallBtn" title="End call"><span class="cc-ic">&#128222;</span><span>End</span></button>
+  </div></div>
 </div>
+<button id="callPill" type="button">&#128222; Call chal rahi hai — tap karo</button>
 
-<div id="profileModal" class="modal"><div class="box">
+<div id="profileModal"<div id="profileModal" class="modal"><div class="box">
   <h3>Profile</h3>
   <div class="profile-photo-wrap"><div class="avatar" id="profileAvatar" style="background:#128c7e">M</div>
   <button class="btn2" id="changePhotoBtn" type="button">&#128247; Photo badlo</button></div>
@@ -917,7 +965,7 @@ function initApp() {
     const hidePhoto = u && u.privacy && u.privacy.photo === "nobody" && (!me || uid !== me.uid);
     return (u && u.photo && !hidePhoto) ? `<img src="${esc(u.photo)}" alt="">` : esc(initial(name || (u && (u.displayName || u.username)) || "?"));
   };
-  const snippetOf = m => !m ? "" : m.deleted ? "Ye message delete kar diya gaya" : m.type === "image" ? "\uD83D\uDCF7 Photo" : m.type === "voice" ? "\uD83C\uDFA4 Voice message" : m.type === "video" ? "\uD83C\uDFA5 Video" : (m.text || "");
+  const snippetOf = m => !m ? "" : m.deleted ? "Ye message delete kar diya gaya" : m.type === "image" ? "\uD83D\uDCF7 Photo" : m.type === "voice" ? "\uD83C\uDFA4 Voice message" : m.type === "call" ? (m.callType === "video" ? "\uD83C\uDFA5 Video call" : "\uD83D\uDCDE Voice call") + (m.callStatus === "answered" ? " \u00B7 " + fmtDur(m.duration || 0) : m.callStatus === "no_answer" || m.callStatus === "missed" ? " \u00B7 No answer" : "") : m.type === "video" ? "\uD83C\uDFA5 Video" : (m.text || "");
   async function compressImage(file, maxPx, quality) {
     if (!file) throw new Error("file nahi mili");
     let bmp = null, img = null, url = null;
@@ -1543,6 +1591,16 @@ function initApp() {
               `<div class="poll-opt" data-poll="${mid}" data-opt="${i}"><div class="bar" style="width:${Math.round(counts[i] / total * 100)}%"></div><div class="poll-bar-row"><span>${votes[me.uid] === i ? "✅ " : ""}${esc(o)}</span><span>${counts[i]} (${Math.round(counts[i] / total * 100)}%)</span></div></div>`).join("") +
               `<div style="font-size:12px;opacity:.75;margin-top:5px">${Object.keys(votes).length} votes${m.poll.hideVoters ? " · voter naam chhupe hain" : ""}</div>`;
           }
+          else if (m.type === "call") {
+            const dur = m.duration || 0, dm = Math.floor(dur / 60), ds = dur % 60;
+            const durTxt = dm ? dm + " minute " + ds + " second" : ds + " second";
+            const stTxt = m.callStatus === "answered" ? durTxt
+              : m.callStatus === "no_answer" ? (mine ? "No answer" : "Missed call")
+              : m.callStatus === "rejected" ? (mine ? "Call reject ki gayi" : "Aap ne call reject ki")
+              : m.callStatus === "busy" ? "Busy — doosri call par thay"
+              : "Call cancel ki";
+            body += `<span class="cl-ic">${m.callType === "video" ? "🎥" : "📞"}</span><span class="cl-main"><span class="cl-title">${mine ? "Aap ne call ki" : esc(m.callerName || "Call") + " ne call ki"}</span><br><span class="cl-sub">${m.callType === "video" ? "Video call" : "Voice call"} &middot; ${stTxt}</span></span>`;
+          }
           else if (m.type === "sticker") body += esc(m.text || "😀");
           else if (m.type === "image" && m.image && m.viewOnce) {
             const seen = m.viewedBy && m.viewedBy[me.uid];
@@ -1560,7 +1618,7 @@ function initApp() {
         }
         const reacts = m.reactions ? Object.values(m.reactions) : [];
         const reactHtml = reacts.length ? `<span class="reactions">${reacts.map(esc).join("")}${reacts.length > 1 ? " " + reacts.length : ""}</span>` : "";
-        html += `<div class="msg ${m.type === "sticker" && !m.deleted ? "sticker " : ""}${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}">${body}<span class="meta">${starredSet.has(mid) ? '<span class="star-mark">&#11088;</span>' : ""}${m.edited ? "edited " : ""}${m.forwarded ? "↪ " : ""}${fmtClock(m.time)}${mine && !activeChat.isGroup ? `<span class="ticks" data-tick>&#10003;</span>` : ""}</span>${reactHtml}</div>`;
+        html += `<div class="msg ${m.type === "call" && !m.deleted ? "call-log " + (["no_answer","rejected","busy"].includes(m.callStatus) ? "missed " : "") : ""}${m.type === "sticker" && !m.deleted ? "sticker " : ""}${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}">${body}<span class="meta">${starredSet.has(mid) ? '<span class="star-mark">&#11088;</span>' : ""}${m.edited ? "edited " : ""}${m.forwarded ? "↪ " : ""}${fmtClock(m.time)}${mine && !activeChat.isGroup && m.type !== "call" ? `<span class="ticks" data-tick>&#10003;</span>` : ""}</span>${reactHtml}</div>`;
       });
       box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
       // decrypt E2E messages
@@ -2141,7 +2199,7 @@ function initApp() {
   $("reactRow").innerHTML = REACTS.map(e => `<button type="button" data-react="${e}">${e}</button>`).join("");
   function hideMenu() { $("msgMenu").classList.remove("show"); menuMsg = null; }
   function showMenu(mid, x, y) {
-    const m = currentMessages[mid]; if (!m || m.deleted) return;
+    const m = currentMessages[mid]; if (!m || m.deleted || m.type === "call") return;
     menuMsg = {id: mid, data: m};
     $("menuDelete").style.display = m.sender === me.uid ? "block" : "none";
     $("menuEdit").style.display = (m.sender === me.uid && m.text) ? "block" : "none";
@@ -3542,9 +3600,11 @@ function initApp() {
           return;
         }
         pendingIncoming = {chatId, callId: child.key, data: d};
-        $("incomingAvatar").textContent = initial(d.fromName || "?");
+        const _caller = usersCache.get(d.from);
+        if (_caller && _caller.photo) $("incomingAvatar").innerHTML = `<img src="${esc(_caller.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+        else $("incomingAvatar").textContent = initial(d.fromName || "?");
         $("incomingName").textContent = d.fromName || "Unknown";
-        $("incomingType").textContent = d.type === "video" ? "Incoming video call..." : "Incoming voice call...";
+        $("incomingType").textContent = d.type === "video" ? "Video call aa rahi hai..." : "Voice call aa rahi hai...";
         $("incomingCall").classList.add("show");
         // caller timeout par khud band kar dega; yahan bhi 50s baad hata do
         setTimeout(() => {
@@ -3563,12 +3623,15 @@ function initApp() {
       ? {audio: true, video: {facingMode: "user"}}
       : {audio: true});
   }
-  function showCallScreen(name, type, status) {
-    $("callAvatar").textContent = initial(name);
+  function showCallScreen(name, type, status, peerUid) {
+    const peer = peerUid ? usersCache.get(peerUid) : null;
+    if (peer && peer.photo && !(peer.privacy && peer.privacy.photoVis === "nobody"))
+      $("callAvatar").innerHTML = `<img src="${esc(peer.photo)}" alt="">`;
+    else $("callAvatar").textContent = initial(name);
     $("callName").textContent = name;
     $("callStatus").textContent = status;
     $("callAvatar").style.display = type === "video" ? "none" : "flex";
-    $("camBtn").style.display = type === "video" ? "flex" : "none";
+    $("camBtn").classList.toggle("off", type !== "video"); $("camLabel").textContent = type === "video" ? "Video" : "Video off";
     $("callScreen").classList.add("show");
   }
   function cleanupCallUI() {
@@ -3579,12 +3642,36 @@ function initApp() {
     $("remoteVideo").srcObject = null;
     $("localVideo").srcObject = null;
     $("remoteAudio").srcObject = null;
-    $("muteBtn").classList.remove("off");
+    $("muteBtn").classList.remove("off"); $("muteLabel").textContent = "Mute";
     $("camBtn").classList.remove("off");
+    $("callMoreMenu").classList.remove("show");
+    $("callPill").classList.remove("show");
+  }
+  function writeCallLog(c) {
+    if (!c.isCaller || c.logged) return;
+    c.logged = true;
+    const status = c.logStatus || (c.startedAt ? "answered" : "cancelled");
+    const duration = c.startedAt ? Math.max(0, Math.round((Date.now() - c.startedAt) / 1000)) : 0;
+    const now = Date.now();
+    const icon = c.type === "video" ? "🎥 Video call" : "📞 Voice call";
+    const lastMessage = icon + (status === "answered" ? " · " + fmtDur(duration)
+      : status === "no_answer" ? " · No answer" : status === "rejected" ? " · Reject"
+      : status === "busy" ? " · Busy" : " · Cancel");
+    db.ref(`chats/${c.chatId}/messages/call_${c.callId}`).set({
+      type: "call", sender: me.uid, callerName: me.displayName || me.username,
+      callType: c.type, callStatus: status, duration, callId: c.callId, time: now
+    }).catch(()=>{});
+    if (c.peerUid) {
+      db.ref(`userChats/${me.uid}/${c.chatId}`).update({lastMessage, lastTime: now, unread: 0}).catch(()=>{});
+      const pr = db.ref(`userChats/${c.peerUid}/${c.chatId}`);
+      pr.update({lastMessage, lastTime: now}).catch(()=>{});
+      if (status !== "answered") pr.child("unread").transaction(v => (v || 0) + 1).catch(()=>{});
+    }
   }
   function endCallLocal(msg) {
     if (!call) { cleanupCallUI(); return; }
     const c = call; call = null;
+    writeCallLog(c);
     clearTimeout(c.timeout); clearInterval(c.timerInt);
     (c.cleanups || []).forEach(f => { try { f(); } catch(e){} });
     if (c.pc) try { c.pc.close(); } catch(e){}
@@ -3658,11 +3745,11 @@ function initApp() {
     await db.ref(`userChats/${peerUid}/${chatId}`).update({peerUid: me.uid, peerUsername: me.username, peerName: me.displayName});
     watchIncomingCalls(chatId);
     const callRef = db.ref(`chats/${chatId}/call`).push();
-    const c = call = {chatId, callId: callRef.key, type, peerName, stream, cleanups: [], isCaller: true};
+    const c = call = {chatId, callId: callRef.key, type, peerName, peerUid, peerUsername, stream, cleanups: [], isCaller: true};
     c.pc = new RTCPeerConnection(RTC_CONFIG);
     stream.getTracks().forEach(t => c.pc.addTrack(t, stream));
     attachPeerHandlers(c, "callerCandidates");
-    showCallScreen(peerName, type, type === "video" ? "Video calling..." : "Calling...");
+    showCallScreen(peerName, type, "Ringing...", peerUid);
     if (type === "video") { const lv = $("localVideo"); lv.srcObject = stream; lv.style.display = "block"; }
     const offer = await c.pc.createOffer();
     await c.pc.setLocalDescription(offer);
@@ -3673,18 +3760,18 @@ function initApp() {
     const fn = async snap => {
       const d = snap.val();
       if (!d || call !== c) return;
-      if (d.state === "rejected") { endCallLocal(d.reason === "busy" ? "User doosri call par hai (busy)." : "Call reject ho gayi."); callRef.remove(); }
+      if (d.state === "rejected") { c.logStatus = d.reason === "busy" ? "busy" : "rejected"; endCallLocal(d.reason === "busy" ? "User doosri call par hai (busy)." : "Call reject ho gayi."); callRef.remove(); }
       else if (d.state === "ended") { endCallLocal("Call khatam ho gayi."); }
       else if (d.answer && !c.pc.currentRemoteDescription) {
         await c.pc.setRemoteDescription(new RTCSessionDescription(d.answer));
         flushCandidates(c);
-        $("callStatus").textContent = "Connecting...";
+        $("callStatus").textContent = "Call ho rahi hai...";
       }
     };
     stateRef.on("value", fn);
     c.cleanups.push(() => stateRef.off("value", fn));
     c.timeout = setTimeout(() => {
-      if (call === c && !c.startedAt) { signalEnd("ended"); endCallLocal("Jawab nahi mila — call khatam."); }
+      if (call === c && !c.startedAt) { c.logStatus = "no_answer"; signalEnd("ended"); endCallLocal("Jawab nahi mila — No answer."); }
     }, 45000);
   }
 
@@ -3700,11 +3787,11 @@ function initApp() {
       db.ref(`chats/${chatId}/call/${callId}`).update({state: "rejected"});
       return;
     }
-    const c = call = {chatId, callId, type: data.type, peerName: data.fromName, stream, cleanups: [], isCaller: false};
+    const c = call = {chatId, callId, type: data.type, peerName: data.fromName, peerUid: data.from, stream, cleanups: [], isCaller: false};
     c.pc = new RTCPeerConnection(RTC_CONFIG);
     stream.getTracks().forEach(t => c.pc.addTrack(t, stream));
     attachPeerHandlers(c, "calleeCandidates");
-    showCallScreen(data.fromName || "Call", data.type, "Connecting...");
+    showCallScreen(data.fromName || "Call", data.type, "Call ho rahi hai...", data.from);
     if (data.type === "video") { const lv = $("localVideo"); lv.srcObject = stream; lv.style.display = "block"; }
     await c.pc.setRemoteDescription(new RTCSessionDescription(data.offer));
     listenRemoteCandidates(c, "callerCandidates");
@@ -3737,13 +3824,58 @@ function initApp() {
   $("muteBtn").addEventListener("click", () => {
     if (!call || !call.stream) return;
     const t = call.stream.getAudioTracks()[0];
-    if (t) { t.enabled = !t.enabled; $("muteBtn").classList.toggle("off", !t.enabled); }
+    if (t) { t.enabled = !t.enabled; $("muteBtn").classList.toggle("off", !t.enabled); $("muteLabel").textContent = t.enabled ? "Mute" : "Unmute"; }
   });
   $("camBtn").addEventListener("click", () => {
     if (!call || !call.stream) return;
     const t = call.stream.getVideoTracks()[0];
-    if (t) { t.enabled = !t.enabled; $("camBtn").classList.toggle("off", !t.enabled); }
+    if (t) { t.enabled = !t.enabled; $("camBtn").classList.toggle("off", !t.enabled); $("camLabel").textContent = t.enabled ? "Video" : "Video off"; }
+    else toast("Ye voice call hai — video ke liye video call karein.");
   });
+  /* Call screen extra buttons: speaker / more / minimize / add */
+  let speakerOn = false;
+  async function toggleSpeaker() {
+    speakerOn = !speakerOn;
+    $("speakerBtn").classList.toggle("active", speakerOn);
+    const el = $("remoteAudio");
+    try {
+      if (el.setSinkId) await el.setSinkId(speakerOn ? "" : "");
+      toast(speakerOn ? "🔊 Speaker on" : "🎧 Speaker off");
+    } catch(e) { toast(speakerOn ? "🔊 Speaker on (device setting se)" : "🎧 Speaker off"); }
+  }
+  $("speakerBtn").addEventListener("click", toggleSpeaker);
+  $("moreSpeakerBtn").addEventListener("click", () => { $("callMoreMenu").classList.remove("show"); toggleSpeaker(); });
+  $("moreBtn").addEventListener("click", () => $("callMoreMenu").classList.toggle("show"));
+  function minimizeCall() {
+    if (!call) return;
+    $("callScreen").classList.remove("show");
+    $("callPill").classList.add("show");
+  }
+  $("callMinBtn").addEventListener("click", minimizeCall);
+  $("moreChatBtn").addEventListener("click", () => { $("callMoreMenu").classList.remove("show"); minimizeCall(); });
+  $("callPill").addEventListener("click", () => {
+    if (!call) { $("callPill").classList.remove("show"); return; }
+    $("callPill").classList.remove("show");
+    $("callScreen").classList.add("show");
+  });
+  $("callAddBtn").addEventListener("click", () => toast("Group call abhi nahi hai — call link chat info se share karein 😊"));
+  $("moreFlipBtn").addEventListener("click", async () => {
+    $("callMoreMenu").classList.remove("show");
+    if (!call || call.type !== "video") { toast("Camera flip sirf video call mein hai."); return; }
+    try {
+      call.facing = call.facing === "environment" ? "user" : "environment";
+      const ns = await navigator.mediaDevices.getUserMedia({video: {facingMode: call.facing}});
+      const nt = ns.getVideoTracks()[0];
+      const sender = call.pc.getSenders().find(x => x.track && x.track.kind === "video");
+      if (sender) await sender.replaceTrack(nt);
+      const old = call.stream.getVideoTracks()[0];
+      if (old) { call.stream.removeTrack(old); old.stop(); }
+      call.stream.addTrack(nt);
+      const lv = $("localVideo"); lv.srcObject = call.stream;
+      toast("📷 Camera flip ho gaya");
+    } catch(e) { toast("Camera flip nahi hua."); }
+  });
+
 
 }
 </script>
