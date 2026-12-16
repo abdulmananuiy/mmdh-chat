@@ -82,6 +82,18 @@ jobs:
           set -eux
           flutter create --platforms=windows --org com.mmdh --project-name mmdh_chat scaffold
           mv scaffold/windows windows && rm -rf scaffold
+          # MMDH icon + exe pehchan (publisher/version) — SmartScreen par saaf naam dikhe
+          cp windows-installer-icon.ico windows/runner/resources/app_icon.ico
+          RC=windows/runner/Runner.rc
+          if [ -f "$RC" ]; then
+            sed -i 's/"CompanyName", "[^"]*"/"CompanyName", "MMDH"/' "$RC"
+            sed -i 's/"FileDescription", "[^"]*"/"FileDescription", "MMDH Chat"/' "$RC"
+            sed -i 's/"InternalName", "[^"]*"/"InternalName", "MMDH Chat"/' "$RC"
+            sed -i 's/"LegalCopyright", "[^"]*"/"LegalCopyright", "Copyright (C) 2026 MANAN \& MEDIA DIGITAL HUB (MMDH)"/' "$RC"
+            sed -i 's/"OriginalFilename", "[^"]*"/"OriginalFilename", "mmdh_chat.exe"/' "$RC"
+            sed -i 's/"ProductName", "[^"]*"/"ProductName", "MMDH Chat"/' "$RC"
+            grep -E "CompanyName|FileDescription|ProductName" "$RC" || true
+          fi
           flutter pub get
           flutter build windows --release -v 2>&1 | tee ../windows-build.log
           ls build/windows/x64/runner/Release/
