@@ -17,7 +17,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 button{font-family:inherit;cursor:pointer;border:none}
 input{font-family:inherit}
 .hidden{display:none!important}
-#offlineBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;background:#f0b429;color:#111;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;display:none;box-shadow:0 4px 18px rgba(0,0,0,.45);max-width:94vw;text-align:center}
+.offline-strip{background:#f0b429;color:#111;padding:5px 12px;font-size:12.5px;font-weight:700;display:none;text-align:center;flex-shrink:0;line-height:1.35}
+#offlineBanner{display:none}
   .file-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 /* ---------- Auth / setup ---------- */
 .screen{height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 50% -10%,#144d43 0%,var(--bg) 60%)}
@@ -257,6 +258,18 @@ body.in-app .app-dl-btn,body.in-app .app-dl-banner,body.in-app .dl-row,body.in-a
 .dl-row small{display:block;color:var(--muted);font-weight:500;font-size:12px}
 .dl-row .dl-go{margin-left:auto;background:#25d366;color:#fff;padding:7px 14px;border-radius:18px;font-size:13px;font-weight:700}
 
+
+/* ===== v2.6 WhatsApp chat screen ===== */
+#messages{background-color:var(--chat-bg,#0b141a);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1.6'%3E%3Ccircle cx='18' cy='20' r='7'/%3E%3Cpath d='M52 12l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M92 34c6-8 18 0 12 8l-12 10L80 42c-6-8 6-16 12-8z'/%3E%3Crect x='14' y='62' width='18' height='13' rx='3'/%3E%3Cpath d='M60 70h16M60 78h11'/%3E%3Ccircle cx='102' cy='88' r='9'/%3E%3Cpath d='M98 88l3 3 5-6'/%3E%3Cpath d='M28 102c4-6 12-6 16 0'/%3E%3C/g%3E%3C/svg%3E");background-size:120px 120px}
+body.light #messages{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23000000' stroke-opacity='0.05' stroke-width='1.6'%3E%3Ccircle cx='18' cy='20' r='7'/%3E%3Cpath d='M92 34c6-8 18 0 12 8l-12 10L80 42c-6-8 6-16 12-8z'/%3E%3Crect x='14' y='62' width='18' height='13' rx='3'/%3E%3Ccircle cx='102' cy='88' r='9'/%3E%3C/g%3E%3C/svg%3E")}
+.msg .meta{font-size:10.5px;gap:3px}
+.msg .ticks{font-size:10.5px;letter-spacing:-4.5px;font-weight:700;color:rgba(233,237,239,.75);margin-left:2px}
+body.light .msg .ticks{color:#667781}
+.msg .ticks.read{color:#53bdeb!important}
+.day-sep{box-shadow:0 1px 2px rgba(0,0,0,.3);text-transform:none}
+.call-btns button{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0}
+.call-btns svg,.pill-btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pill-btn{display:flex;align-items:center;justify-content:center}
 .login-features{text-align:left;color:var(--muted);font-size:13.5px;line-height:1.9;margin-top:18px;border-top:1px solid rgba(128,128,128,.18);padding-top:14px}
 .folder-chips{display:flex;gap:8px;padding:2px 14px 10px;overflow-x:auto;flex-shrink:0}
 .folder-chips button{background:var(--panel2);color:var(--muted);padding:7px 15px;border-radius:18px;font-size:13.5px;font-weight:600;white-space:nowrap}
@@ -445,7 +458,6 @@ body.light .composer-pill{background:#fff}
 
 <!-- App -->
 <div id="updateBanner"><span>✨ Naya update aa gaya hai!</span><button id="updateReloadBtn" type="button">Refresh karein</button></div>
-<div id="offlineBanner">&#128225; Offline hain — purani chats dikh rahi hain, message internet aane par jayega</div>
 <div id="app" class="hidden">
   <aside id="sidebar">
     <div class="side-head">
@@ -459,6 +471,7 @@ body.light .composer-pill{background:#fff}
       <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v2.3.0 &middot; 43 MB &middot; call notification ke saath</small></a>
       <button type="button" id="appDlClose" title="Band karein">&#10005;</button>
     </div>
+    <div class="offline-strip">&#128225; Offline hain — message internet aane par khud chala jayega</div>
     <div class="search-wrap">
       <input id="searchInput" type="text" autocapitalize="none" placeholder="Username search karo...">
     </div>
@@ -490,11 +503,13 @@ body.light .composer-pill{background:#fff}
         <div class="avatar" id="peerAvatar">?</div>
         <div class="who" id="peerWho" style="cursor:pointer" title="Chat info"><b id="peerName"></b><span id="peerStatus"></span></div>
         <div class="call-btns">
-          <button id="chatSearchBtn" title="Chat mein search">&#128269;</button>
-          <button id="audioCallBtn" title="Voice call">&#128222;</button>
-          <button id="videoCallBtn" title="Video call">&#128249;</button>
+          <button id="videoCallBtn" title="Video call"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></button>
+          <button id="audioCallBtn" title="Voice call"><svg viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.7a12.5 12.5 0 0 0 6.2 6.2l1.7-2.3 4.6 1.8v3.5a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 5.7a2 2 0 0 1 2-2.2z"/></svg></button>
+          <button id="chatSearchBtn" title="Chat mein search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+          <button id="chatMenuBtn" title="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></button>
         </div>
       </div>
+      <div class="offline-strip">&#128225; Offline hain — purani chats dikh rahi hain, message internet aane par khud chala jayega</div>
       <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Chat mein search karo..."><span id="chatSearchCount" style="color:var(--muted);font-size:13px"></span><button class="icon-btn" id="chatSearchPrev" type="button">&#8593;</button><button class="icon-btn" id="chatSearchNext" type="button">&#8595;</button><button class="icon-btn" id="chatSearchClose" type="button">&#10005;</button></div>
       <div id="messages"></div>
       <div id="recordBar"><span class="dot"></span><span>Recording <b id="recordTime">0:00</b></span><span style="flex:1"></span><button id="recordCancel" type="button">Cancel</button><button id="recordSend" type="button">Send &#10148;</button></div>
@@ -502,10 +517,10 @@ body.light .composer-pill{background:#fff}
       <div id="emojiPicker"></div>
       <form class="composer" id="composer">
         <div class="composer-pill">
-          <button class="pill-btn" id="emojiBtn" type="button" title="Emoji">&#128512;</button>
+          <button class="pill-btn" id="emojiBtn" type="button" title="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.8" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15.2" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="M8 14.5a5 5 0 0 0 8 0"/></svg></button>
           <textarea id="msgInput" rows="1" placeholder="Message likhein..."></textarea>
-          <button class="pill-btn" id="attachBtn" type="button" title="Attach — photo, video, document">&#128206;</button>
-          <button class="pill-btn" id="camRecordBtn" type="button" title="Camera — tap photo, long-press video">&#128247;</button>
+          <button class="pill-btn" id="attachBtn" type="button" title="Attach — photo, video, document"><svg viewBox="0 0 24 24"><path d="m20 12.5-8.2 8.2a5 5 0 0 1-7-7L13 5.5a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/></svg></button>
+          <button class="pill-btn" id="camRecordBtn" type="button" title="Camera — tap photo, long-press video"><svg viewBox="0 0 24 24"><path d="M4 8h2.5l1.8-2.5h7.4L17.5 8H20a1.5 1.5 0 0 1 1.5 1.5V18A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.5" r="3.6"/></svg></button>
         </div>
         <button id="micBtn" type="button" title="Voice message">&#127908;</button>
         <button id="sendBtn" type="submit" title="Send">&#10148;</button>
@@ -686,7 +701,7 @@ body.light .composer-pill{background:#fff}
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v2.3.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v2.3.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.5.1 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.6.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -823,7 +838,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "2.5.1";
+  const APP_VERSION = "2.6.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
@@ -1026,14 +1041,14 @@ function initApp() {
   function loadOutbox() { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]"); } catch(e) { return []; } }
   function saveOutbox(q) { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(q)); } catch(e) {} }
   function updateOfflineBanner() {
-    const b = $("offlineBanner"); if (!b) return;
     const offline = !isConnected || !navigator.onLine;
+    let show = false;
     if (offline && me) {
       if (!offlineSince) offlineSince = Date.now();
-      // shuru ke 2.5s banner na dikhao (connection check ho raha hota hai)
-      b.style.display = (Date.now() - offlineSince > 2500 || !navigator.onLine) ? "block" : "none";
-      if (b.style.display === "none") setTimeout(updateOfflineBanner, 2600);
-    } else { offlineSince = 0; b.style.display = "none"; }
+      show = (Date.now() - offlineSince > 2500 || !navigator.onLine);
+      if (!show) setTimeout(updateOfflineBanner, 2600);
+    } else offlineSince = 0;
+    document.querySelectorAll(".offline-strip").forEach(el => el.style.display = show ? "block" : "none");
   }
   function withTimeout(promise, ms) {
     return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
@@ -1045,31 +1060,64 @@ function initApp() {
   });
   window.addEventListener("online", () => { updateOfflineBanner(); if (me) flushOutbox(); });
   window.addEventListener("offline", () => { isConnected = false; updateOfflineBanner(); });
-  let flushingOutbox = false;
+  let flushingOutbox = false, outboxRetryMs = 0;
   async function flushOutbox() {
-    if (flushingOutbox || !me || !isConnected) return;
-    let q = loadOutbox();
+    if (flushingOutbox || !me) return;
+    if (!navigator.onLine) return;
+    let q = loadOutbox().filter(x => !x.fromUid || x.fromUid === me.uid);
     if (!q.length) return;
     flushingOutbox = true;
+    let sent = 0, failed = 0;
     try {
+      // token expire ho to pehle refresh
+      try { const u = auth.currentUser; if (u) await withTimeout(u.getIdToken(), 6000); } catch(e) {}
       for (const item of [...q]) {
-        if (item.fromUid && item.fromUid !== me.uid) continue;
-        const target = {chatId:item.chatId, peerUid:item.peerUid, peerUsername:item.peerUsername,
-          peerName:item.peerName, isGroup:!!item.isGroup, members:item.members || {}};
-        let payload = item.payload;
-        if (payload.text && !target.isGroup && target.peerUid !== me.uid) {
-          const enc = await encryptText(target.peerUid, payload.text).catch(() => null);
-          if (enc) payload = {type:"enc", enc};
+        try {
+          const target = {chatId:item.chatId, peerUid:item.peerUid, peerUsername:item.peerUsername,
+            peerName:item.peerName, isGroup:!!item.isGroup, members:item.members || {}};
+          let payload = item.payload;
+          if (payload.text && !target.isGroup && target.peerUid !== me.uid) {
+            const enc = await encryptText(target.peerUid, payload.text).catch(() => null);
+            if (enc) payload = {type:"enc", enc};
+          }
+          await withTimeout(sendPayload(payload, item.lastMessage, target,
+            {fromOutbox:true, replyTo:item.replyTo || null, queueId:item.id}), 20000);
+          saveOutbox(loadOutbox().filter(x => x.id !== item.id));
+          sent++;
+        } catch(e) {
+          failed++;
+          // auth masla ho sakta hai: token force-refresh karke ek dafa aur try
+          try {
+            const u = auth.currentUser;
+            if (u) { await withTimeout(u.getIdToken(true), 8000);
+              const target = {chatId:item.chatId, peerUid:item.peerUid, peerUsername:item.peerUsername,
+                peerName:item.peerName, isGroup:!!item.isGroup, members:item.members || {}};
+              await withTimeout(sendPayload(item.payload, item.lastMessage, target,
+                {fromOutbox:true, replyTo:item.replyTo || null, queueId:item.id}), 20000);
+              saveOutbox(loadOutbox().filter(x => x.id !== item.id));
+              sent++; failed--;
+            }
+          } catch(e2) { /* queue mehfooz, retry hoga */ }
         }
-        await sendPayload(payload, item.lastMessage, target, {fromOutbox:true, replyTo:item.replyTo || null});
-        q = loadOutbox().filter(x => x.id !== item.id);
-        saveOutbox(q);
       }
+    } finally { flushingOutbox = false; }
+    if (sent) {
+      outboxRetryMs = 0;
       if (activeChat) listenMessagesRefresh();
-      toast("Offline messages bhej diye gaye ✅");
-    } catch(e) { /* internet phir gaya, queue mehfooz hai */ }
-    flushingOutbox = false;
+      toast(sent + " offline message bhej diye gaye \u2705");
+    }
+    if (failed) {
+      outboxRetryMs = Math.min(outboxRetryMs ? outboxRetryMs * 2 : 5000, 60000);
+      setTimeout(() => { if (me) flushOutbox(); }, outboxRetryMs);
+    }
   }
+  // Queue ho to har 10 second khud try karo (internet aate hi chala jaye)
+  setInterval(() => {
+    if (me && navigator.onLine && loadOutbox().some(x => !x.fromUid || x.fromUid === me.uid)) flushOutbox();
+  }, 10000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && me && navigator.onLine) flushOutbox();
+  });
   function toast(msg) {
     const t = $("toast"); t.textContent = msg; t.style.display = "block";
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = "none", 3800);
@@ -1626,6 +1674,23 @@ function initApp() {
     aiOpen = false;
     clearChatListeners();
     const chatId = chatIdFor(me.uid, peerUid);
+    // Pehle cached chat foran dikhao (offline par bhi), server check baad mein
+    {
+      const cp = usersCache.get(peerUid) || {};
+      activeChat = {chatId, peerUid, peerUsername: cp.username || peerUsername,
+        peerName: cp.displayName || peerUsername, isGroup: false};
+      clearedAt = 0; peerReadAll = false;
+      $("welcome").classList.add("hidden");
+      const v0 = $("chatView"); v0.classList.remove("hidden"); v0.style.display = "flex";
+      $("app").classList.add("chat-open");
+      $("peerName").innerHTML = nameWithTick(activeChat.peerName, activeChat.peerUsername, cp);
+      const av0 = $("peerAvatar");
+      av0.innerHTML = avatarInner(cp, activeChat.peerName, peerUid);
+      av0.style.background = colorFor(activeChat.peerUsername);
+      document.querySelector(".call-btns").style.display = "flex";
+      listenMessagesRefresh();
+      const box0 = $("messages"); box0.scrollTop = box0.scrollHeight;
+    }
     let peer = usersCache.get(peerUid) || null;
     try {
       const peerSnap = await withTimeout(db.ref("users/" + peerUid).get(), 3500);
@@ -1651,7 +1716,7 @@ function initApp() {
     const av = $("peerAvatar");
     av.innerHTML = avatarInner(peer, activeChat.peerName, peerUid);
     av.style.background = colorFor(activeChat.peerUsername);
-    $("messages").innerHTML = "";
+    listenMessagesRefresh();
 
     // mark read
     db.ref(`userChats/${me.uid}/${chatId}`).update({unread: 0});
@@ -1712,6 +1777,7 @@ function initApp() {
       allMsgs[chatId] = toCache;   // merge: server snapshot hi sach hai (delete/tombstone samet)
       saveCache({uid: me.uid, messages: allMsgs});
       idbPut("messages", me.uid + "|" + chatId, {uid: me.uid, chatId, msgs: toCache, updatedAt: Date.now()});
+      markReceipts(chatId, obj);
       renderMessagesObj(obj);
     });
   }
@@ -1728,7 +1794,7 @@ function initApp() {
         const day = new Date(m.time || 0).toDateString();
         if (day !== lastDay) {
           lastDay = day;
-          const label = day === new Date().toDateString() ? "Today" : new Date(m.time).toLocaleDateString([], {day:"numeric", month:"long", year:"numeric"});
+          const label = day === new Date().toDateString() ? "Aaj" : day === new Date(Date.now()-864e5).toDateString() ? "Kal" : new Date(m.time).toLocaleDateString([], {day:"numeric", month:"long", year:"numeric"});
           html += `<div class="day-sep">${esc(label)}</div>`;
         }
         const mine = m.sender === me.uid;
@@ -1776,7 +1842,7 @@ function initApp() {
         }
         const reacts = m.reactions ? Object.values(m.reactions) : [];
         const reactHtml = reacts.length ? `<span class="reactions">${reacts.map(esc).join("")}${reacts.length > 1 ? " " + reacts.length : ""}</span>` : "";
-        html += `<div class="msg ${m.type === "call" && !m.deleted ? "call-log " + (["no_answer","rejected","busy"].includes(m.callStatus) ? "missed " : "") : ""}${m.type === "sticker" && !m.deleted ? "sticker " : ""}${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}">${body}<span class="meta">${starredSet.has(mid) ? '<span class="star-mark">&#11088;</span>' : ""}${m.edited ? "edited " : ""}${m.forwarded ? "↪ " : ""}${fmtClock(m.time)}${mine && !activeChat.isGroup && m.type !== "call" ? `<span class="ticks" data-tick>&#10003;</span>` : ""}</span>${reactHtml}</div>`;
+        html += `<div class="msg ${m.type === "call" && !m.deleted ? "call-log " + (["no_answer","rejected","busy"].includes(m.callStatus) ? "missed " : "") : ""}${m.type === "sticker" && !m.deleted ? "sticker " : ""}${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}">${body}<span class="meta">${starredSet.has(mid) ? '<span class="star-mark">&#11088;</span>' : ""}${m.edited ? "edited " : ""}${m.forwarded ? "↪ " : ""}${fmtClock(m.time)}${mine && m.type !== "call" ? `<span class="ticks" data-tick="${mid}">&#10003;</span>` : ""}</span>${reactHtml}</div>`;
       });
       box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
       // decrypt E2E messages
@@ -1799,6 +1865,7 @@ function initApp() {
       renderTicks();
       if (nearBottom) box.scrollTop = box.scrollHeight;
       if (isConnected) db.ref(`userChats/${me.uid}/${chatId}`).update({unread: 0});
+      markReceipts(chatId, obj);
   }
 
   async function openGroup(c) {
@@ -1809,6 +1876,9 @@ function initApp() {
     try { meta = (await withTimeout(db.ref(`chats/${c.chatId}/meta`).get(), 3500)).val() || {}; } catch(e) {}
     activeChat = {chatId: c.chatId, peerUid: null, peerUsername: "", peerName: meta.name || c.peerName || "Group",
       isGroup: true, members: meta.members || c.members || {}};
+    { const v0 = $("chatView"); $("welcome").classList.add("hidden");
+      v0.classList.remove("hidden"); v0.style.display = "flex"; $("app").classList.add("chat-open");
+      $("peerName").textContent = activeChat.peerName; listenMessagesRefresh(); }
     let myChatVal2 = {};
     try { myChatVal2 = (await withTimeout(db.ref(`userChats/${me.uid}/${c.chatId}`).get(), 3500)).val() || {}; } catch(e) {}
     clearedAt = myChatVal2.clearedAt || 0;
@@ -1823,7 +1893,7 @@ function initApp() {
     document.querySelector(".call-btns").style.display = "none";
     const names = Object.values(activeChat.members).map(m => m.displayName || m.username).join(", ");
     setPeerStatus(names || "Group chat");
-    $("messages").innerHTML = "";
+    listenMessagesRefresh();
     db.ref(`userChats/${me.uid}/${c.chatId}`).update({unread: 0});
     listenMessages();
     $("msgInput").focus();
@@ -1834,11 +1904,47 @@ function initApp() {
     el.textContent = text;
     el.classList.toggle("typing", !!typing);
   }
+  function tickState(m) {
+    // 1 = single (server par gaya, doosra offline), 2 = double grey (deliver), 3 = double blue (dekh liya)
+    if (!m || !me) return 1;
+    let others = [];
+    if (activeChat && activeChat.isGroup) others = Object.keys(activeChat.members || {}).filter(u => u !== me.uid);
+    else if (activeChat && activeChat.peerUid) others = [activeChat.peerUid];
+    if (!others.length) return 1;
+    const seen = m.seenBy || {}, del = m.deliveredBy || {};
+    if (others.every(u => seen[u])) return 3;
+    if (others.every(u => del[u] || seen[u])) return 2;
+    if (!m.seenBy && !m.deliveredBy && peerReadAll && !(activeChat && activeChat.isGroup)) return 3; // purane messages
+    return 1;
+  }
   function renderTicks() {
     document.querySelectorAll("[data-tick]").forEach(el => {
-      el.innerHTML = peerReadAll ? "&#10003;&#10003;" : "&#10003;";
-      el.classList.toggle("read", peerReadAll);
+      const m = currentMessages[el.dataset.tick];
+      const st = tickState(m);
+      el.innerHTML = st >= 2 ? "&#10003;&#10003;" : "&#10003;";
+      el.classList.toggle("read", st === 3);
+      el.title = st === 3 ? "Dekh liya" : st === 2 ? "Deliver ho gaya" : "Bhej diya, doosra offline hai";
     });
+  }
+  // Doosre ke messages par delivered/seen mark (chat khuli + screen par ho to seen)
+  const receiptMarked = new Set();
+  function markReceipts(chatId, obj) {
+    if (!me || !isConnected || !navigator.onLine) return;
+    const chatOpenHere = activeChat && activeChat.chatId === chatId && !document.hidden &&
+      $("app").classList.contains("chat-open");
+    const updates = {};
+    Object.entries(obj || {}).forEach(([mid, m]) => {
+      if (!m || m.sender === me.uid || m.deleted) return;
+      if (!(m.deliveredBy && m.deliveredBy[me.uid]))
+        updates[`chats/${chatId}/messages/${mid}/deliveredBy/${me.uid}`] = Date.now();
+      if (chatOpenHere && !(m.seenBy && m.seenBy[me.uid]))
+        updates[`chats/${chatId}/messages/${mid}/seenBy/${me.uid}`] = Date.now();
+    });
+    const keys = Object.keys(updates).filter(k => !receiptMarked.has(k));
+    if (!keys.length) return;
+    keys.forEach(k => receiptMarked.add(k));
+    const batch = {}; keys.forEach(k => batch[k] = updates[k]);
+    db.ref().update(batch).catch(() => keys.forEach(k => receiptMarked.delete(k)));
   }
 
   $("backBtn").addEventListener("click", () => $("app").classList.remove("chat-open"));
@@ -1864,7 +1970,7 @@ function initApp() {
     target = target || activeChat; opts = opts || {};
     const {chatId, peerUid, peerUsername, peerName} = target;
     if (myBanUntil > Date.now()) { toast("Account band hai — message nahi bhej sakte."); return; }
-    if (!isConnected && !opts.fromOutbox) {
+    if ((!isConnected || !navigator.onLine) && !opts.fromOutbox) {
       if (payload.text || payload.type === "sticker") {
         const q = loadOutbox();
         q.push({id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), fromUid: me.uid,
@@ -1886,7 +1992,7 @@ function initApp() {
     const msg = {sender: me.uid, time: now, ...payload};
     const rt = opts.replyTo !== undefined ? opts.replyTo : replyTo;
     if (rt) { msg.replyTo = rt; if (opts.replyTo === undefined) { replyTo = null; $("replyBar").classList.remove("show"); } }
-    await db.ref(`chats/${chatId}/messages`).push(msg);
+    await withTimeout(db.ref(`chats/${chatId}/messages`).push(msg), 20000);
     if (target.isGroup) {
       const members = target.members || {};
       await Promise.all(Object.keys(members).map(async uid => {
@@ -2246,6 +2352,7 @@ function initApp() {
   });
 
   /* Chat info / block / clear */
+  $("chatMenuBtn").addEventListener("click", () => { if (activeChat) $("peerWho").click(); });
   $("peerWho").addEventListener("click", () => {
     if (!activeChat) return;
     const av = $("infoAvatar");
