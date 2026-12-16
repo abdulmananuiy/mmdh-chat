@@ -244,6 +244,18 @@ body.light .day-sep{background:#fff;color:#54656f}
 .msg{animation:fadeIn .16s ease}
 .skel{height:64px;border-radius:14px;margin:8px;background:linear-gradient(90deg,var(--panel2) 25%,rgba(128,128,128,.18) 50%,var(--panel2) 75%);background-size:200% 100%;animation:skel 1.2s infinite}
 @keyframes skel{to{background-position:-200% 0}}
+
+/* ===== v2.5 App download (samne prominent) ===== */
+.app-dl-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#25d366;color:#fff!important;font-size:18px;font-weight:800;padding:16px 14px;border-radius:14px;text-decoration:none;box-shadow:0 4px 14px rgba(37,211,102,.45);margin-bottom:16px;text-align:center}
+.app-dl-btn small{display:block;font-size:12px;font-weight:600;opacity:.92}
+.app-dl-banner{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:12px 14px;background:#25d366;border-radius:14px;box-shadow:0 3px 10px rgba(37,211,102,.4)}
+.app-dl-banner a{flex:1;color:#fff;text-decoration:none;font-weight:800;font-size:15.5px;line-height:1.35}
+.app-dl-banner a small{display:block;font-size:12px;font-weight:600;opacity:.92}
+.app-dl-banner button{background:rgba(0,0,0,.22);color:#fff;border:0;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer;flex-shrink:0}
+.dl-row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid rgba(128,128,128,.14);color:var(--text);text-decoration:none;font-weight:600}
+.dl-row small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.dl-row .dl-go{margin-left:auto;background:#25d366;color:#fff;padding:7px 14px;border-radius:18px;font-size:13px;font-weight:700}
+
 .login-features{text-align:left;color:var(--muted);font-size:13.5px;line-height:1.9;margin-top:18px;border-top:1px solid rgba(128,128,128,.18);padding-top:14px}
 .folder-chips{display:flex;gap:8px;padding:2px 14px 10px;overflow-x:auto;flex-shrink:0}
 .folder-chips button{background:var(--panel2);color:var(--muted);padding:7px 15px;border-radius:18px;font-size:13.5px;font-weight:600;white-space:nowrap}
@@ -394,6 +406,7 @@ body.light .composer-pill{background:#fff}
 <!-- Setup notice (shown until Firebase config is pasted) -->
 <div id="setupScreen" class="screen hidden">
   <div class="card">
+    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v2.3.0 &middot; 43 MB &middot; Free</small></a>
     <div class="logo"><img src="icon-192.png" alt="MMDH Chat"><h1>MMDH Chat</h1><p>Setup baaki hai / Setup pending</p></div>
     <ol class="setup-steps">
       <li>Firebase project banao (free) — <code>SETUP.md</code> mein steps hain.</li>
@@ -440,6 +453,10 @@ body.light .composer-pill{background:#fff}
       <button class="icon-btn" id="newGroupBtn" title="New group">&#128101;</button>
       <button class="icon-btn" id="settingsBtn" title="Settings">&#9881;&#65039;</button>
       <button class="icon-btn" id="themeBtn" title="Dark / light mode">&#127769;</button>
+    </div>
+    <div class="app-dl-banner" id="appDlBanner">
+      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v2.3.0 &middot; 43 MB &middot; call notification ke saath</small></a>
+      <button type="button" id="appDlClose" title="Band karein">&#10005;</button>
     </div>
     <div class="search-wrap">
       <input id="searchInput" type="text" autocapitalize="none" placeholder="Username search karo...">
@@ -661,8 +678,14 @@ body.light .composer-pill{background:#fff}
   2&#65039;&#8419; Battery &gt; MMDH Chat &gt; <b>Unrestricted / No restrictions</b> chunein (battery optimization band)<br>
   3&#65039;&#8419; Xiaomi/Oppo/Vivo par <b>Autostart ON</b> karein aur app ko recent apps mein lock karein<br>
   4&#65039;&#8419; Full-screen notification / "Display over other apps" allow karein agar phone poochhe</p>
+  <div class="set-section">&#128241; App Download</div>
+  <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat.apk" download><span>&#129302; Android App<small>v2.3.0 &middot; 43 MB &middot; APK</small></span><span class="dl-go">Download</span></a>
+  <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-windows.zip" download><span>&#128187; Windows<small>v2.3.0 &middot; 12 MB &middot; ZIP</small></span><span class="dl-go">Download</span></a>
+  <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-macos.zip" download><span>&#127822; macOS<small>v2.3.0 &middot; 17 MB &middot; ZIP, pehli dafa right-click &gt; Open</small></span><span class="dl-go">Download</span></a>
+  <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v2.3.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
+  <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v2.3.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.4.1 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.5.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -799,7 +822,12 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "2.4.2";
+  const APP_VERSION = "2.5.0";
+  // App download banner: default samne, band kare to yaad rakho
+  try {
+    if (localStorage.getItem("mmdh-dl-banner-off") === "1") $("appDlBanner").style.display = "none";
+    $("appDlClose").onclick = () => { $("appDlBanner").style.display = "none"; localStorage.setItem("mmdh-dl-banner-off", "1"); };
+  } catch(e){}
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").then(reg => {
       reg.addEventListener("updatefound", () => {
