@@ -4,7 +4,16 @@ on:
 permissions:
   contents: write
 jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release v3.4.0 banao (agar pehle se hai to rehne do)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v3.4.0 --title "MMDH Chat v3.4.0" --notes "Status Updates tab mein, Windows direct installer (zip nahi), saari apps latest code se rebuild. Android APK, Windows setup.exe, macOS, iOS unsigned, Linux." || gh release view v3.4.0
   android:
+    needs: release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,10 +65,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: cp flutter_app/build/app/outputs/flutter-apk/app-release.apk mmdh-chat.apk && gh release upload v2.3.0 mmdh-chat.apk --clobber
+        run: cp flutter_app/build/app/outputs/flutter-apk/app-release.apk mmdh-chat.apk && gh release upload v3.4.0 mmdh-chat.apk --clobber
 
 
   windows:
+    needs: release
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -80,22 +90,27 @@ jobs:
         with:
           name: windows-build-log
           path: windows-build.log
-      - name: Zip Release folder
+      - name: Inno Setup installer banao (direct .exe, zip nahi)
         working-directory: flutter_app
         shell: pwsh
-        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath ../mmdh-chat-windows.zip
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc windows-installer.iss
+          Get-Item ../mmdh-chat-windows-setup.exe | Select-Object Name,Length
       - uses: actions/upload-artifact@v4
         with:
-          name: mmdh-chat-windows
-          path: mmdh-chat-windows.zip
+          name: mmdh-chat-windows-setup
+          path: mmdh-chat-windows-setup.exe
       - name: Release par upload (permanent download link)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: gh release upload v2.3.0 mmdh-chat-windows.zip --clobber
+        run: gh release upload v3.4.0 mmdh-chat-windows-setup.exe --clobber
 
 
   linux:
+    needs: release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -123,10 +138,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: gh release upload v2.3.0 mmdh-chat-linux.tar.gz --clobber
+        run: gh release upload v3.4.0 mmdh-chat-linux.tar.gz --clobber
 
 
   ios:
+    needs: release
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -159,10 +175,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: gh release upload v2.3.0 mmdh-chat-ios-unsigned.ipa --clobber
+        run: gh release upload v3.4.0 mmdh-chat-ios-unsigned.ipa --clobber
 
 
   macos:
+    needs: release
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -193,5 +210,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: gh release upload v2.3.0 flutter_app/mmdh-chat-macos.zip --clobber
+        run: gh release upload v3.4.0 flutter_app/mmdh-chat-macos.zip --clobber
 
