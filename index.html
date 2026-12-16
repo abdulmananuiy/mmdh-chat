@@ -568,6 +568,46 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
 #newMsgBtn .nm-count{background:#25d366;color:#fff;border-radius:10px;min-width:20px;height:20px;padding:0 5px;display:flex;align-items:center;justify-content:center;font-size:11.5px}
 #chatPane{position:relative}
 @media(max-width:760px){.msg{max-width:82%}.msg.media-bub{max-width:82%}#messages{padding:12px 14px 10px}}
+
+/* ===== v3.5.1 Layout: phone/app = app wala, computer = desktop wala ===== */
+/* Mobile/app layout: chhoti screen, touch device, ya Flutter app (width jo bhi ho) */
+@media (max-width:899px), (hover:none), (pointer:coarse){
+  #sidebar{width:100%!important;margin-left:0!important;border-right:none!important}
+  #chatPane{position:fixed!important;inset:0!important;transform:translateX(100%);transition:transform .22s ease;z-index:5}
+  #app.chat-open #chatPane{transform:none!important}
+  #backBtn{display:block!important}
+  .msg{max-width:82%!important}
+  #messages{padding:14px 12px 8px!important}
+  #waNav{left:0!important;right:0!important;width:auto!important;top:auto!important;flex-direction:row!important}
+  .wa-panel{left:0!important;right:0!important;bottom:64px!important}
+  #cleanSettings{left:0!important;right:0!important}
+  #app.chat-open #newChatFab{position:fixed!important;right:10px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;z-index:6}
+  body.kb-open #app.chat-open #newChatFab,body.emoji-open #app.chat-open #newChatFab{display:none!important}
+}
+/* Flutter app ke andar HAMESHA mobile layout, screen jitni bhi bari ho */
+body.in-app #sidebar{width:100%!important;margin-left:0!important;border-right:none!important}
+body.in-app #chatPane{position:fixed!important;inset:0!important;transform:translateX(100%);transition:transform .22s ease;z-index:5}
+body.in-app #app.chat-open #chatPane{transform:none!important}
+body.in-app #backBtn{display:block!important}
+body.in-app .msg{max-width:82%!important}
+body.in-app #messages{padding:14px 12px 8px!important}
+body.in-app #waNav{left:0!important;right:0!important;width:auto!important;top:auto!important;flex-direction:row!important}
+body.in-app .wa-panel{left:0!important;right:0!important;bottom:64px!important}
+body.in-app #cleanSettings{left:0!important;right:0!important}
+body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;z-index:6}
+/* Desktop layout: bari screen + mouse (WhatsApp Web jaisa) */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  body:not(.in-app) #sidebar{width:380px!important;margin-left:64px!important}
+  body:not(.in-app) #chatPane{position:relative!important;inset:auto!important;transform:none!important}
+  body:not(.in-app) #backBtn{display:none!important}
+  body:not(.in-app) .msg{max-width:68%!important}
+  body:not(.in-app) #waNav{left:0!important;right:auto!important;width:64px!important;top:0!important;bottom:0!important;flex-direction:column!important;justify-content:flex-start!important;padding:16px 4px!important;border-top:none!important;border-right:1px solid rgba(128,128,128,.18)!important}
+  body:not(.in-app) #waNav button{flex:none!important;padding:10px 0!important;font-size:10px!important}
+  body:not(.in-app) .wa-panel{left:444px!important;right:0!important;bottom:0!important}
+  body:not(.in-app) #cleanSettings{left:444px!important;right:0!important}
+  body:not(.in-app) #newChatFab{bottom:22px!important}
+  body:not(.in-app) #sidebar{padding-bottom:0!important}
+}
 </style>
 </head>
 <body>
@@ -590,7 +630,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
 <!-- Setup notice (shown until Firebase config is pasted) -->
 <div id="setupScreen" class="screen hidden">
   <div class="card">
-    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.5.0 &middot; 42 MB &middot; Free</small></a>
+    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.5.1 &middot; 42 MB &middot; Free</small></a>
     <div class="logo"><img src="icon-192.png" alt="MMDH Chat"><h1>MMDH Chat</h1><p>Setup baaki hai / Setup pending</p></div>
     <ol class="setup-steps">
       <li>Firebase project banao (free) — <code>SETUP.md</code> mein steps hain.</li>
@@ -638,7 +678,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
       <button class="icon-btn" id="themeBtn" title="Dark / light mode">&#127769;</button>
     </div>
     <div class="app-dl-banner" id="appDlBanner">
-      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.5.0 &middot; 42 MB &middot; call notification ke saath</small></a>
+      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.5.1 &middot; 42 MB &middot; call notification ke saath</small></a>
       <button type="button" id="appDlClose" title="Band karein">&#10005;</button>
     </div>
     <div class="offline-strip">&#128225; Offline hain — message internet aane par khud chala jayega</div>
@@ -912,7 +952,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v3.4.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v3.4.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.5.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.5.1 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -1049,12 +1089,21 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "3.5.0";
+  const APP_VERSION = "3.5.1";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
-    const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
-      /MMDHChatApp|flutter/i.test(navigator.userAgent || ""));
-    if (inApp) document.body.classList.add("in-app");
+    const detectLayout = () => {
+      const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
+        /MMDHChatApp/i.test(navigator.userAgent || ""));
+      document.body.classList.toggle("in-app", inApp);
+      const desktop = !inApp && matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matches;
+      document.body.classList.toggle("layout-desktop", desktop);
+      document.body.classList.toggle("layout-mobile", !desktop);
+    };
+    detectLayout();
+    let tries = 0;
+    const iv = setInterval(() => { detectLayout(); if (++tries > 20) clearInterval(iv); }, 300);
+    addEventListener("resize", detectLayout);
   } catch(e){}
   // App download banner: default samne, band kare to yaad rakho
   try {
@@ -5211,12 +5260,12 @@ function injectSettings(){const modal=$("settingsModal");if(!modal||$("proSettin
  (async()=>{let txt="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();txt="App data takreeban "+((e.usage||0)/1048576).toFixed(1)+" MB"}}catch(e){}
   const chats=cacheChats();const msgs=chats.reduce((a,c)=>a+((c.messages||[]).length),0);txt+=(txt?" · ":"")+chats.length+" chats, "+msgs+" messages is phone par save";const el=sec.querySelector("#proStorageInfo");if(el)el.textContent=txt})();
  /* about version professional */
- const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.5.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
+ const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.5.1 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
 setInterval(injectSettings,1200);
 })();
 </script>
 <script>
-/* ===== MMDH Chat v3.5.0 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
+/* ===== MMDH Chat v3.5.1 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
@@ -5657,7 +5706,7 @@ async function cloudBackupScreen(){
   <button id="cbDel" style="${btn2Style}">🗑️ Cloud backup delete karo</button>`);
  body.querySelector("#cbUp").onclick=async()=>{
   try{const cache=JSON.parse(localStorage.getItem("mmdh-offline-cache-v1")||"null");
-   const payload={at:Date.now(),version:"3.5.0",chats:(cache&&cache.chats||[]).length,
+   const payload={at:Date.now(),version:"3.5.1",chats:(cache&&cache.chats||[]).length,
     data:JSON.stringify({cache,quickReplies:LS.get("mmdh-quick-replies",null),favorites:LS.get("mmdh-favorites",[]),broadcasts:LS.get("mmdh-broadcasts",[]),events:LS.get("mmdh-events",[])})};
    if(payload.data.length>4500000){toast2("⚠️ Backup bohat bara hai — pehle purani media chats saaf karein");return}
    await db().ref(`users/${me().uid}/cloudBackup`).set(payload);
@@ -5844,9 +5893,9 @@ function helpScreen(){
 }
 async function updatesScreen(){
  const body=modal("🔄 App updates","<p style='color:var(--muted)'>Check ho raha hai...</p>");
- let latest="3.5.0";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
- body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.5.0</b><br>Latest version: <b>${esc(latest)}</b></p>
- ${latest!=="3.5.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
+ let latest="3.5.1";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
+ body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.5.1</b><br>Latest version: <b>${esc(latest)}</b></p>
+ ${latest!=="3.5.1"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
  <p style="color:var(--muted);font-size:13.5px;line-height:1.65">Har upgrade app mein khud automatic aa jata hai — naya APK dobara lagane ki zaroorat nahi.</p>
  <button id="updDl" class="dl-section" style="${btn2Style}">📱 Android app download</button>`;
  const go=body.querySelector("#updGo");if(go)go.onclick=()=>location.reload();
@@ -6020,7 +6069,7 @@ function youPanel(){
   ${row("🔄","App updates","Version check karo","updates")}
   ${row("🔀","Accounts Center","Account switch karo","accounts")}
   ${me()&&me().username==="mmdhadmin"?row("🛠️","Admin Panel","Users, premium, reports","admin"):""}
-  ${row("ℹ️","About","MMDH Chat v3.5.0 · MMDH","about")}
+  ${row("ℹ️","About","MMDH Chat v3.5.1 · MMDH","about")}
   <div class="wa-row" data-you="logout"><span class="ric">🚪</span><span class="grow"><b style="color:#f15c6d">${T("logout")}</b><small>Is device se logout karo</small></span></div>
   </div><div style="height:30px"></div>`);
  p.querySelector(".ph").style.display="none";
@@ -6059,7 +6108,7 @@ function youPanel(){
   language:languageScreen,help:helpScreen,invite:inviteFriend,updates:updatesScreen,
   accounts:()=>{closeModal();openSettingsSection("Accounts")},
   admin:adminPanel,
-  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.5.0</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
+  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.5.1</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
    Username chat · Calls · Status · Groups · Channels · MMDH AI<br>Support: app mein @mmdhadmin<br>
    <a href="privacy.html" target="_blank" style="color:var(--accent)">Privacy Policy</a> · <a href="terms.html" target="_blank" style="color:var(--accent)">Terms</a></p>`),
   logout:()=>{if(confirm("Logout karna hai?")){const b=$("setLogoutBtn");if(b)b.click();else location.reload()}}
@@ -6160,10 +6209,10 @@ window.__mmdhLaunch2={showTab,updatesPanel,unseenStatusCount,broadcastScreen,eve
 
 </script>
 <script>
-/* ===== MMDH Chat v3.5.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
+/* ===== MMDH Chat v3.5.1 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
 (function(){
 "use strict";
-const VER="3.5.0";
+const VER="3.5.1";
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -7237,7 +7286,7 @@ window.__mmdhCleanSettings={open:openClean,openRoute,version:VER};
 
 </script>
 <script>
-/* ===== MMDH Chat v3.5.0 — Linked Devices asal flow (QR/code + approve) =====
+/* ===== MMDH Chat v3.5.1 — Linked Devices asal flow (QR/code + approve) =====
    Design (backend/custom-token nahi hai, maujooda Firebase rules ke andar):
    - Naya device ek arzi (temporary) account "linkXXXXXXXX" banata hai, apni
      ECDH public key + device info us profile mein rakhta hai, 8-digit code
