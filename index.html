@@ -487,9 +487,90 @@ body.rec-paused #recWave i{background:#5a6b74}
 .msg.swipe-back{transition:transform .18s ease}
 .swipe-arrow{position:absolute;left:-44px;top:50%;transform:translateY(-50%) scale(.6);width:34px;height:34px;border-radius:50%;background:var(--panel2);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;opacity:0;pointer-events:none}
 .msg.me .swipe-arrow.left-side{left:auto;right:-44px}
+
+/* ===== v3.1 Chat list WhatsApp style (owner screenshot) ===== */
+#chatList{padding:0 0 14px}
+#chatList .chat-item{align-items:center;gap:14px;padding:10px 16px;border-bottom:none;border-radius:0}
+#chatList .chat-item:hover,#chatList .chat-item.active{background:var(--panel2)}
+#chatList .avatar-wrap{position:relative;flex-shrink:0;width:54px;height:54px}
+#chatList .avatar-wrap .avatar{width:54px;height:54px;font-size:21px}
+#chatList .avatar-wrap.has-status{cursor:pointer}
+#chatList .avatar-wrap.has-status .avatar{box-shadow:0 0 0 2.5px var(--panel),0 0 0 5px #25d366}
+#chatList .avatar-wrap.has-status.seen-status .avatar{box-shadow:0 0 0 2.5px var(--panel),0 0 0 5px #8696a0}
+body.light #chatList .avatar-wrap.has-status .avatar{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #25d366}
+body.light #chatList .avatar-wrap.has-status.seen-status .avatar{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #aebac1}
+#chatList .chat-meta{flex:1;min-width:0}
+#chatList .chat-meta .row{display:flex;align-items:center;gap:6px}
+#chatList .chat-meta b{font-size:16.5px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatList .chat-meta time{font-size:12px;color:var(--muted);flex-shrink:0}
+#chatList .chat-meta time.unread-time{color:#25d366;font-weight:700}
+body.light #chatList .chat-meta time.unread-time{color:#00a884}
+#chatList .chat-meta .last{flex:1;min-width:0;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;margin-top:3px}
+#chatList .chat-meta .last.unread-txt{color:var(--text);font-weight:600}
+#chatList .last .pv-ticks{font-size:11px;letter-spacing:-4px;font-weight:700;color:var(--muted);flex-shrink:0;margin-right:3px}
+#chatList .last .pv-ticks.read{color:#53bdeb}
+#chatList .last .pv-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatList .chat-side{display:flex;align-items:center;gap:7px;flex-shrink:0;margin-top:3px}
+#chatList .chat-icons{font-size:13px;color:var(--muted);display:flex;gap:5px;align-items:center}
+#chatList .badge{background:#25d366;color:#fff;font-size:12px;font-weight:700;min-width:21px;height:21px;border-radius:11px;padding:0 6px;display:flex;align-items:center;justify-content:center}
+body.light #chatList .badge{background:#00a884}
+#chatList .arch-head{display:flex;align-items:center;gap:14px;padding:13px 16px;cursor:pointer;border-radius:0;color:var(--text)}
+#chatList .arch-head:hover{background:var(--panel2)}
+#chatList .arch-head .arch-ic{width:54px;display:flex;justify-content:center;color:var(--muted);flex-shrink:0}
+#chatList .arch-head .arch-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#chatList .arch-head .arch-name{flex:1;font-size:16.5px;font-weight:600}
+#chatList .arch-head .arch-count{color:#25d366;font-size:13px;font-weight:700}
+body.light #chatList .arch-head .arch-count{color:#00a884}
+#waNav .nbadge{background:#25d366!important;color:#fff!important;min-width:19px;height:19px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-size:11px}
+body.light #waNav .nbadge{background:#00a884!important}
+.search-wrap input{border-radius:26px}
+
+/* ===== v3.1 WhatsApp chat screen light/dark + media bubble ===== */
+body.light{--bg:#f0f2f5;--panel:#ffffff;--panel2:#f0f2f5;--text:#111b21;--muted:#667781;--bubble-me:#d9fdd3;--bubble-peer:#ffffff;--chat-bg:#efeae2}
+#messages{gap:2px;padding:14px 5% 12px}
+.msg{border-radius:8px;padding:6px 8px 7px 9px;box-shadow:0 1px 1px rgba(11,20,26,.16);max-width:min(65%,520px)}
+.msg.me{border-top-right-radius:8px}
+.msg.peer{border-top-left-radius:8px}
+.msg.me:before,.msg.peer:before{content:"";position:absolute;top:0;width:8px;height:13px}
+.msg.me:before{right:-8px;background:var(--bubble-me);clip-path:polygon(0 0,100% 0,0 100%)}
+.msg.peer:before{left:-8px;background:var(--bubble-peer);clip-path:polygon(0 0,100% 0,100% 100%)}
+.msg.sticker:before,.msg.call-log:before{display:none}
+body.light .msg{color:#111b21}
+body.light .chat-head{background:#f0f2f5;color:#111b21;box-shadow:0 1px 2px rgba(11,20,26,.14)}
+body.light .call-btns button,body.light .chat-head .icon-btn{color:#54656f}
+.chat-head{padding:8px 12px;gap:10px}
+.chat-head .avatar{width:40px;height:40px}
+.chat-head .who b{font-size:16.5px;font-weight:600}
+.chat-head .who span{font-size:12.5px}
+.msg .meta{float:right;margin:12px 0 -2px 10px;font-size:11px;gap:3px;color:rgba(233,237,239,.62)}
+body.light .msg .meta{color:#667781}
+.msg .ticks{font-size:11px;letter-spacing:-4px}
+.quote{background:rgba(0,0,0,.07);border-left:4px solid #06cf9c;border-radius:6px;padding:6px 8px;margin:-2px -2px 6px;font-size:13.5px;color:inherit}
+body:not(.light) .quote{background:rgba(255,255,255,.07)}
+.quote b{display:block;font-size:12.5px;color:#027eb5;margin-bottom:1px}
+body:not(.light) .quote b{color:#53bdeb}
+.quote span{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.reactions{left:auto;right:6px;bottom:-14px;background:var(--panel);border:1px solid rgba(128,128,128,.25);border-radius:14px;padding:2px 7px;font-size:14px;box-shadow:0 2px 5px rgba(11,20,26,.25);z-index:2}
+body.light .reactions{background:#fff}
+.msg.has-reactions{margin-bottom:17px}
+.msg.media-bub{padding:4px 4px 6px;max-width:min(72%,380px)}
+.msg .media-wrap{position:relative;border-radius:7px;overflow:hidden;line-height:0;background:#111}
+.msg .media-wrap img.photo,.msg .media-wrap video{width:100%;max-width:372px;max-height:420px;object-fit:cover;border-radius:7px;display:block;margin:0}
+.msg .media-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(11,20,26,.55);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;pointer-events:none;padding-left:4px}
+.msg .media-dur{position:absolute;left:8px;bottom:8px;background:rgba(11,20,26,.65);color:#fff;font-size:12px;font-weight:600;padding:2px 7px;border-radius:10px;line-height:1.4;pointer-events:none}
+.msg .media-cap{padding:6px 5px 0;line-height:1.4;word-wrap:break-word}
+body.light .v-wave i{background:rgba(84,101,111,.45)}
+body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
+.day-sep{box-shadow:0 1px 2px rgba(11,20,26,.18);border-radius:8px;font-size:12px;font-weight:600;padding:6px 12px}
+#newMsgBtn{position:absolute;right:16px;bottom:92px;z-index:7;background:var(--panel2);color:var(--text);border-radius:20px;padding:9px 15px;font-size:13.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4);display:none;align-items:center;gap:6px}
+#newMsgBtn.show{display:flex}
+#newMsgBtn .nm-count{background:#25d366;color:#fff;border-radius:10px;min-width:20px;height:20px;padding:0 5px;display:flex;align-items:center;justify-content:center;font-size:11.5px}
+#chatPane{position:relative}
+@media(max-width:760px){.msg{max-width:82%}.msg.media-bub{max-width:82%}#messages{padding:12px 14px 10px}}
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem("mmdh-theme")!=="dark")document.body.classList.add("light")}catch(e){document.body.classList.add("light")}</script>
 
 <!-- Setup notice (shown until Firebase config is pasted) -->
 <div id="setupScreen" class="screen hidden">
@@ -547,7 +628,7 @@ body.rec-paused #recWave i{background:#5a6b74}
     </div>
     <div class="offline-strip">&#128225; Offline hain — message internet aane par khud chala jayega</div>
     <div class="search-wrap">
-      <input id="searchInput" type="text" autocapitalize="none" placeholder="Username search karo...">
+      <input id="searchInput" type="text" autocapitalize="none" placeholder="Search...">
     </div>
     <div id="statusRow"></div>
     <div class="folder-chips" id="folderChips">
@@ -600,6 +681,7 @@ body.rec-paused #recWave i{background:#5a6b74}
       <div id="pinnedBar" title="Pinned message par jao"><span class="pin-ic">&#128204;</span><span class="pin-txt"><b>Pinned message</b><span id="pinnedText"></span></span><button id="pinnedUnpin" type="button" title="Unpin karo">&#10005;</button></div>
       <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Chat mein search karo..."><span id="chatSearchCount" style="color:var(--muted);font-size:13px"></span><button class="icon-btn" id="chatSearchPrev" type="button">&#8593;</button><button class="icon-btn" id="chatSearchNext" type="button">&#8595;</button><button class="icon-btn" id="chatSearchClose" type="button">&#10005;</button></div>
       <div id="messages"></div>
+      <button id="newMsgBtn" type="button">&#8595; Naye messages <span class="nm-count" id="newMsgCount">1</span></button>
       <div id="replyBar"><span class="q" id="replyQuote"></span><button class="icon-btn" id="replyCancel" type="button">&#10005;</button></div>
       <div id="recordBar">
         <div class="rec-top"><span id="recordTime">0:00</span><div id="recWave" aria-hidden="true"></div></div>
@@ -952,7 +1034,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "3.0.0";
+  const APP_VERSION = "3.1.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
@@ -1029,7 +1111,7 @@ function initApp() {
   let forwardMsg = null;
   let showArchived = false;
   const typingListListeners = new Map();
-  const settings = () => Object.assign({sound:true, theme:localStorage.getItem("mmdh-theme")||"dark",
+  const settings = () => Object.assign({sound:true, theme:localStorage.getItem("mmdh-theme")||"light",
     wallpaper:localStorage.getItem("mmdh-wallpaper")||"#0b141a", font:localStorage.getItem("mmdh-font")||"medium"},
     (me && me.settings) || {});
   const privacy = () => Object.assign({showOnline:true, showLastSeen:true, photo:"everyone"}, (me && me.privacy) || {});
@@ -1215,7 +1297,7 @@ function initApp() {
             if (enc) payload = {type:"enc", enc};
           }
           await withTimeout(sendPayload(payload, item.lastMessage, target,
-            {fromOutbox:true, replyTo:item.replyTo || null, queueId:item.id}), 20000);
+            {fromOutbox:true, replyTo:item.replyTo || null, queueId:item.id, time:item.time}), 20000);
           markQueueSent(item.id);
           saveOutbox(loadOutbox().filter(x => x.id !== item.id));
           sent++;
@@ -1253,7 +1335,7 @@ function initApp() {
     const hidePhoto = u && u.privacy && u.privacy.photo === "nobody" && (!me || uid !== me.uid);
     return (u && u.photo && !hidePhoto) ? `<img src="${esc(u.photo)}" alt="">` : esc(initial(name || (u && (u.displayName || u.username)) || "?"));
   };
-  const snippetOf = m => !m ? "" : m.deleted ? "Ye message delete kar diya gaya" : m.type === "image" ? "\uD83D\uDCF7 Photo" : m.type === "voice" ? "\uD83C\uDFA4 Voice message" : m.type === "call" ? (m.callType === "video" ? "\uD83C\uDFA5 Video call" : "\uD83D\uDCDE Voice call") + (m.callStatus === "answered" ? " \u00B7 " + fmtDur(m.duration || 0) : m.callStatus === "no_answer" || m.callStatus === "missed" ? " \u00B7 No answer" : "") : m.type === "video" ? "\uD83C\uDFA5 Video" : (m.text || "");
+  const snippetOf = m => !m ? "" : m.deleted ? "Ye message delete kar diya gaya" : m.type === "image" ? "\uD83D\uDCF7 Photo" : m.type === "voice" ? "\uD83C\uDFA4 Voice message" + (m.duration ? " (" + fmtDur(m.duration) + ")" : "") : m.type === "call" ? (m.callType === "video" ? "\uD83C\uDFA5 Video call" : "\uD83D\uDCDE Voice call") + (m.callStatus === "answered" ? " \u00B7 " + fmtDur(m.duration || 0) : m.callStatus === "no_answer" || m.callStatus === "missed" ? " \u00B7 No answer" : "") : m.type === "video" ? "\uD83C\uDFA5 Video" : (m.text || "");
   async function compressImage(file, maxPx, quality) {
     if (!file) throw new Error("file nahi mili");
     let bmp = null, img = null, url = null;
@@ -1560,6 +1642,64 @@ function initApp() {
   }
 
   /* ---------- Chat list ---------- */
+  /* v3.1 WhatsApp chat-list row: status ring, preview ticks/icons, right time+badge */
+  function statusRingState(c) {
+    if (!c || c.isGroup || c.isChannel || c.isCommunity || !c.peerUid || (me && c.peerUid === me.uid)) return "";
+    const u = usersCache.get(c.peerUid);
+    if (!u || !u.statusPost || !u.statusPost.time || u.statusPost.time <= Date.now() - 24*3600*1000) return "";
+    const pv = u.statusPost.privacy || {mode: "everyone", users: []};
+    const myName = ((me && me.username) || "").toLowerCase();
+    if (pv.mode === "hide" && (pv.users || []).includes(myName)) return "";
+    if (pv.mode === "only" && !(pv.users || []).includes(myName)) return "";
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem("mmdh-status-seen") || "{}"); } catch(e) {}
+    return (seen[c.peerUid] >= u.statusPost.time) ? "has-status seen-status" : "has-status";
+  }
+  function previewHtml(c) {
+    let txt = String(c.lastMessage || "");
+    const type = c.lastType || "";
+    if (type === "voice" || /^🎤 Voice message/.test(txt)) {
+      txt = "🎤 Voice message" + (c.lastDuration ? " (" + fmtDur(c.lastDuration) + ")" : "");
+    } else if (type === "sticker" || / Sticker$/.test(txt)) {
+      txt = txt.replace(/\s*Sticker$/, "") + " Sticker";
+      if (!/Sticker/.test(txt)) txt = "😀 Sticker";
+    } else if (type === "image" && !/Photo/.test(txt)) txt = "📷 Photo" + (txt ? " · " + txt : "");
+    else if (type === "video" && !/Video/.test(txt)) txt = "🎥 Video";
+    else if (type === "document" && !/Document/.test(txt)) txt = "📄 Document";
+    else if (type === "location") txt = "📍 Location";
+    let ticks = "";
+    if (me && c.lastSender === me.uid) {
+      const st = (c.lastTickFor && c.lastMsgId && c.lastTickFor === c.lastMsgId) ? (c.lastTick || 1) : 1;
+      ticks = `<span class="pv-ticks${st === 3 ? " read" : ""}" title="${st === 3 ? "Dekh liya" : st === 2 ? "Deliver ho gaya" : "Bhej diya"}">${st >= 2 ? "&#10003;&#10003;" : "&#10003;"}</span>`;
+    }
+    let sender = "";
+    if (c.isGroup && txt) {
+      const nm = (me && c.lastSender === me.uid) ? "You" : (c.lastSenderName || "");
+      if (nm) sender = esc(nm) + ": ";
+    }
+    return ticks + `<span class="pv-txt">${sender}${esc(txt)}</span>`;
+  }
+  function archHeadHtml(archCount) {
+    const ic = `<span class="arch-ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v4H4z"/><path d="M5.5 8v10a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V8"/><path d="M9.5 12.5h5"/></svg></span>`;
+    if (showArchived) return `<div class="arch-head" id="archToggle"><span class="arch-ic" style="font-size:20px">&#8592;</span><span class="arch-name">Archived</span></div>`;
+    return `<div class="arch-head" id="archToggle">${ic}<span class="arch-name">Archived</span>${archCount ? `<span class="arch-count">${archCount}</span>` : ""}</div>`;
+  }
+  function chatRowHtml(c) {
+    const ring = statusRingState(c);
+    const unread = c.unread || 0;
+    return `
+        <div class="chat-item ${activeChat && activeChat.chatId===c.chatId ? "active":""}" data-chat="${esc(c.chatId)}" data-peer="${esc(c.peerUid)}" data-username="${esc(c.peerUsername)}">
+          <div class="avatar-wrap ${ring}" ${ring ? `data-status-peer="${esc(c.peerUid)}" title="Status dekho"` : ""}><div class="avatar" style="background:${colorFor(c.peerUsername||c.peerName)}">${c.isGroup ? "&#128101;" : avatarInner(usersCache.get(c.peerUid), c.peerName, c.peerUid)}</div></div>
+          <div class="chat-meta">
+            <div class="row"><b>${nameWithTick(c.peerName||c.peerUsername, c.peerUsername, usersCache.get(c.peerUid))}</b><time class="${unread && !c.muted ? "unread-time" : ""}">${fmtTime(c.lastTime)}</time></div>
+            <div class="row"><span class="last ${unread ? "unread-txt" : ""}" data-last="${esc(c.chatId)}">${previewHtml(c)}</span><span class="chat-side"><span class="chat-icons">${c.muted ? "<span title=\"Mute hai\">&#128263;</span>" : ""}${c.pinned ? "<span title=\"Pin hai\">&#128204;</span>" : ""}</span>${unread ? `<span class="badge" style="${c.muted ? "background:#5a6b74;color:#fff" : ""}">${unread > 99 ? "99+" : unread}</span>` : ""}</span></div>
+          </div>
+        </div>`;
+  }
+  function bindStatusRingClicks(list) {
+    list.querySelectorAll("[data-status-peer]").forEach(el =>
+      el.addEventListener("click", ev => { ev.stopPropagation(); openStatusViewer(el.dataset.statusPeer); }));
+  }
   function loadChatList() {
     const c0 = loadCache();
     if (c0.chats && c0.uid === me.uid && c0.chats.length) {
@@ -1590,18 +1730,11 @@ function initApp() {
       const archCount = chats.filter(c => c.archived).length;
       const list = $("chatList");
       let html = "";
-      if (!showArchived && archCount) html += `<div class="arch-head" id="archToggle"><span style="font-size:20px">&#128451;&#65039;</span><span style="flex:1">Archived</span><span class="badge">${archCount}</span></div>`;
-      if (showArchived) html += `<div class="arch-head" id="archToggle"><span>&#8592;</span><span style="flex:1">Archived chats</span></div>`;
+      html += archHeadHtml(archCount);
       if (!visible.length) html += '<div class="empty">' + (showArchived ? "Koi archived chat nahi." : "Abhi koi chat nahi.<br>Upar dost ka <b>username search</b> karo aur pehla message bhejo.") + "</div>";
-      html += visible.map(c => `
-        <div class="chat-item ${activeChat && activeChat.chatId===c.chatId ? "active":""}" data-chat="${esc(c.chatId)}" data-peer="${esc(c.peerUid)}" data-username="${esc(c.peerUsername)}">
-          <div class="avatar" style="background:${colorFor(c.peerUsername||c.peerName)}">${c.isGroup ? "&#128101;" : avatarInner(usersCache.get(c.peerUid), c.peerName, c.peerUid)}</div>
-          <div class="chat-meta">
-            <div class="row"><b>${nameWithTick(c.peerName||c.peerUsername, c.peerUsername, usersCache.get(c.peerUid))}</b><time>${fmtTime(c.lastTime)}</time></div>
-            <div class="row"><span class="last" data-last="${esc(c.chatId)}">${esc(c.lastMessage||"")}</span><span class="chat-icons">${c.pinned ? "&#128204;" : ""}${c.muted ? " &#128263;" : ""}</span>${c.unread ? `<span class="badge" style="${c.muted ? "background:#5a6b74;color:#fff" : ""}">${c.unread}</span>` : ""}</div>
-          </div>
-        </div>`).join("");
+      html += visible.map(chatRowHtml).join("");
       list.innerHTML = html;
+      bindStatusRingClicks(list);
       const at = $("archToggle");
       if (at) at.addEventListener("click", () => { showArchived = !showArchived; renderChatListFromCache(); });
       list.querySelectorAll(".chat-item").forEach(el => {
@@ -1628,18 +1761,11 @@ function initApp() {
     const archCount = chats.filter(c => c.archived).length;
     const list = $("chatList");
     let html = "";
-    if (!showArchived && archCount) html += `<div class="arch-head" id="archToggle"><span style="font-size:20px">&#128451;&#65039;</span><span style="flex:1">Archived</span><span class="badge">${archCount}</span></div>`;
-    if (showArchived) html += `<div class="arch-head" id="archToggle"><span>&#8592;</span><span style="flex:1">Archived chats</span></div>`;
+    html += archHeadHtml(archCount);
     if (!visible.length) html += '<div class="empty">' + (showArchived ? "Koi archived chat nahi." : "Abhi koi chat nahi.") + "</div>";
-    html += visible.map(c => `
-      <div class="chat-item ${activeChat && activeChat.chatId===c.chatId ? "active":""}" data-chat="${esc(c.chatId)}" data-peer="${esc(c.peerUid)}" data-username="${esc(c.peerUsername)}">
-        <div class="avatar" style="background:${colorFor(c.peerUsername||c.peerName)}">${c.isGroup ? "&#128101;" : avatarInner(usersCache.get(c.peerUid), c.peerName, c.peerUid)}</div>
-        <div class="chat-meta">
-          <div class="row"><b>${nameWithTick(c.peerName||c.peerUsername, c.peerUsername, usersCache.get(c.peerUid))}</b><time>${fmtTime(c.lastTime)}</time></div>
-          <div class="row"><span class="last" data-last="${esc(c.chatId)}">${esc(c.lastMessage||"")}</span><span class="chat-icons">${c.pinned ? "&#128204;" : ""}${c.muted ? " &#128263;" : ""}</span>${c.unread ? `<span class="badge" style="${c.muted ? "background:#5a6b74;color:#fff" : ""}">${c.unread}</span>` : ""}</div>
-        </div>
-      </div>`).join("");
+    html += visible.map(chatRowHtml).join("");
     list.innerHTML = html;
+    bindStatusRingClicks(list);
     const at = $("archToggle");
     if (at) at.addEventListener("click", () => { showArchived = !showArchived; renderChatListFromCache(); });
     list.querySelectorAll(".chat-item").forEach(el => {
@@ -1669,7 +1795,7 @@ function initApp() {
         const el = document.querySelector(`[data-last="${CSS.escape(c.chatId)}"]`);
         if (!el) return;
         if (snap.val() === true) { el.textContent = "typing..."; el.style.color = "var(--accent)"; }
-        else { const cur = myChats.find(x => x.chatId === c.chatId); el.textContent = (cur && cur.lastMessage) || ""; el.style.color = ""; }
+        else { const cur = myChats.find(x => x.chatId === c.chatId); el.innerHTML = cur ? previewHtml(cur) : ""; el.style.color = ""; }
       };
       ref.on("value", fn);
       typingListListeners.set(c.chatId, {ref, fn});
@@ -1894,6 +2020,7 @@ function initApp() {
   }
   function listenMessages() {
     const chatId = activeChat.chatId;
+    scrollBottomForChat = chatId; lastRenderedChatId = null; lastRenderedCount = 0; hideNewMsgBtn();
     listenMessagesRefresh();   // cached messages foran (offline bhi)
     con(db.ref(`chats/${chatId}/meta/pinnedMessage`), "value", snap => {
       pinnedMsg = snap.val() || null;
@@ -1916,13 +2043,47 @@ function initApp() {
       renderMessagesObj(obj);
     });
   }
+
+  /* v3.1 message order + scroll: purane upar, naye sab se neeche */
+  let scrollBottomForChat = null;   // chat khulte hi neeche jao
+  let lastRenderedChatId = null, lastRenderedCount = 0, pendingNewMsgs = 0;
+  function scrollMsgsBottom() {
+    const box = $("messages");
+    requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; hideNewMsgBtn(); });
+  }
+  function hideNewMsgBtn() { pendingNewMsgs = 0; const b = $("newMsgBtn"); if (b) b.classList.remove("show"); }
+  function showNewMsgBtn(n) {
+    pendingNewMsgs += n;
+    const b = $("newMsgBtn"), c = $("newMsgCount");
+    if (c) c.textContent = pendingNewMsgs > 99 ? "99+" : pendingNewMsgs;
+    if (b) b.classList.add("show");
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    const b = $("newMsgBtn"); if (b) b.addEventListener("click", scrollMsgsBottom);
+    const box = $("messages");
+    if (box) box.addEventListener("scroll", () => {
+      if (box.scrollHeight - box.scrollTop - box.clientHeight < 120) hideNewMsgBtn();
+    }, {passive: true});
+  });
   function renderMessagesObj(obj) {
       const chatId = activeChat.chatId;
       const box = $("messages");
-      const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
+      const firstForChat = lastRenderedChatId !== chatId || scrollBottomForChat === chatId;
+      const nearBottom = firstForChat || box.scrollHeight - box.scrollTop - box.clientHeight < 160;
+      const prevScrollTop = box.scrollTop;
       let html = "", lastDay = "";
       currentMessages = {};
-      const entries = Object.entries(obj);
+      // Tartib lazmi time se: purane upar, naye sab se neeche (key order par bharosa nahi)
+      const serverIds = new Set(Object.keys(obj || {}));
+      const entries = Object.entries(obj || {}).filter(([, m]) => m);
+      // Offline queue walay apne asal time par beech mein, send honay par jagah na badle
+      loadOutbox().filter(q => q.chatId === chatId && (!q.fromUid || q.fromUid === me.uid)).forEach(q => {
+        const cmid = newClientMsgId(q.id);
+        if (serverIds.has(cmid)) return;   // server par ja chuka hai
+        entries.push(["q-" + q.id, {sender: me.uid, time: q.time || Date.now(), text: q.payload.text || q.lastMessage || "",
+          type: q.payload.type, replyTo: q.replyTo || null, queued: true, clientMessageId: cmid}]);
+      });
+      entries.sort((a, b) => ((a[1].time || 0) - (b[1].time || 0)) || String(a[0]).localeCompare(String(b[0])));
       const seenCmid = new Set(), dupSkip = new Set();
       entries.forEach(([mid, m]) => {
         if (m && m.clientMessageId) {
@@ -1991,8 +2152,8 @@ function initApp() {
               ? `<span>👁️ View-once photo — khul chuki hai</span>`
               : `<img class="photo viewonce" data-viewonce="${mid}" src="${esc(m.image)}" alt="View once"><div style="font-size:12.5px">👁️ View-once — tap karo, ek dafa khulegi</div>`;
           }
-          else if (m.type === "image" && m.image) body += `<img class="photo" data-viewimg="${mid}" src="${esc(m.image)}" alt="Photo">${m.caption ? esc(m.caption) : ""}`;
-          else if (m.type === "video" && m.video) body += `<video controls playsinline preload="metadata" src="${esc(m.video)}"></video>${m.caption ? esc(m.caption) : ""}`;
+          else if (m.type === "image" && m.image) body += `<div class="media-wrap"><img class="photo" data-viewimg="${mid}" src="${esc(m.image)}" alt="Photo"></div>${m.caption ? `<div class="media-cap">${esc(m.caption)}</div>` : ""}`;
+          else if (m.type === "video" && m.video) body += `<div class="media-wrap"><video controls playsinline preload="metadata" src="${esc(m.video)}"></video><span class="media-play">&#9654;</span>${m.duration ? `<span class="media-dur">${fmtDur(m.duration)}</span>` : ""}</div>${m.caption ? `<div class="media-cap">${esc(m.caption)}</div>` : ""}`;
           else if (m.type === "voice" && m.audio) {
             const vu = usersCache.get(m.sender) || (mine ? me : {});
             const vName = vu.displayName || vu.username || (mine ? me.displayName || me.username : activeChat.peerName) || "?";
@@ -2008,9 +2169,8 @@ function initApp() {
         }
         const reacts = m.reactions ? Object.values(m.reactions) : [];
         const reactHtml = reacts.length ? `<span class="reactions">${reacts.map(esc).join("")}${reacts.length > 1 ? " " + reacts.length : ""}</span>` : "";
-        html += `<div class="msg ${selectedMsgs.has(mid) ? "selected " : ""}${m.type === "call" && !m.deleted ? "call-log " + (["no_answer","rejected","busy"].includes(m.callStatus) ? "missed " : "") : ""}${m.type === "sticker" && !m.deleted ? "sticker " : ""}${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}">${body}<span class="meta">${pinnedMsg && pinnedMsg.id === mid ? '<span class="pin-mark">&#128204;</span>' : ""}${starredSet.has(mid) ? '<span class="star-mark">&#11088;</span>' : ""}${m.edited ? "edited " : ""}${m.forwarded ? "↪ " : ""}${fmtClock(m.time)}${mine && m.type !== "call" ? `<span class="ticks" data-tick="${mid}">&#10003;</span>` : ""}</span>${reactHtml}</div>`;
+        html += `<div class="msg ${selectedMsgs.has(mid) ? "selected " : ""}${m.type === "call" && !m.deleted ? "call-log " + (["no_answer","rejected","busy"].includes(m.callStatus) ? "missed " : "") : ""}${m.type === "sticker" && !m.deleted ? "sticker " : ""}${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${(m.type === "image" || m.type === "video") && !m.deleted ? " media-bub" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}"${m.queued ? ' style="opacity:.75"' : ""}>${body}<span class="meta">${pinnedMsg && pinnedMsg.id === mid ? '<span class="pin-mark">&#128204;</span>' : ""}${starredSet.has(mid) ? '<span class="star-mark">&#11088;</span>' : ""}${m.edited ? "edited " : ""}${m.forwarded ? "↪ " : ""}${fmtClock(m.time)}${m.queued ? " &#128339;" : mine && m.type !== "call" ? `<span class="ticks" data-tick="${mid}">&#10003;</span>` : ""}</span>${reactHtml}</div>`;
       });
-      box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
       // decrypt E2E messages
       Object.entries(currentMessages).forEach(async ([mid, m]) => {
         if (m.type !== "enc" || !m.enc || decryptedCache.has(mid)) return;
@@ -2023,13 +2183,20 @@ function initApp() {
           if (el) el.textContent = "🔒 " + plain;
         }
       });
-      // offline queue walay messages clock ke saath
-      loadOutbox().filter(q => q.chatId === chatId && (!q.fromUid || q.fromUid === me.uid)).forEach(q => {
-        html += `<div class="msg me" style="opacity:.75">${esc(q.payload.text || q.lastMessage || "")}<span class="meta">${fmtClock(q.time)} &#128339;</span></div>`;
-      });
       box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
       renderTicks();
-      if (nearBottom) box.scrollTop = box.scrollHeight;
+      const renderedCount = Object.keys(currentMessages).length;
+      const added = lastRenderedChatId === chatId ? Math.max(0, renderedCount - lastRenderedCount) : 0;
+      lastRenderedChatId = chatId; lastRenderedCount = renderedCount;
+      if (firstForChat) { scrollBottomForChat = null; scrollMsgsBottom(); }
+      else if (nearBottom) scrollMsgsBottom();
+      else {
+        box.scrollTop = prevScrollTop;   // purane parh raha hai, zabardasti na khincho
+        if (added > 0) showNewMsgBtn(added);
+      }
+      // media load honay par height badle to neeche hi rakho (sirf jab pehle se neeche thay)
+      if (nearBottom) box.querySelectorAll("img.photo,video").forEach(el =>
+        el.addEventListener("loadedmetadata", () => { box.scrollTop = box.scrollHeight; }, {once: true}));
       if (isConnected) db.ref(`userChats/${me.uid}/${chatId}`).update({unread: 0});
       markReceipts(chatId, obj);
   }
@@ -2108,7 +2275,23 @@ function initApp() {
       if (chatOpenHere && !(me.privacy && me.privacy.readReceipts === false) && !(m.seenBy && m.seenBy[me.uid]))
         updates[`chats/${chatId}/messages/${mid}/seenBy/${me.uid}`] = Date.now();
     });
-    const keys = Object.keys(updates).filter(k => !receiptMarked.has(k));
+    // bhejne wale ki chat list tick bhi update karo (delivered=2, seen=3)
+    // sirf jab is call mein asal delivered/seen mark ho raha ho, sab se naye message par
+    const tickBest = {};
+    Object.entries(obj || {}).forEach(([mid, m]) => {
+      if (!m || m.sender === me.uid || m.deleted) return;
+      const markingDel = !(m.deliveredBy && m.deliveredBy[me.uid]);
+      const markingSeen = chatOpenHere && !(me.privacy && me.privacy.readReceipts === false) && !(m.seenBy && m.seenBy[me.uid]);
+      if (!markingDel && !markingSeen) return;
+      const st = markingSeen ? 3 : 2;
+      const cur = tickBest[m.sender];
+      if (!cur || (m.time || 0) >= cur.time) tickBest[m.sender] = {mid, st, time: m.time || 0};
+    });
+    Object.entries(tickBest).forEach(([sender, v]) => {
+      updates[`userChats/${sender}/${chatId}/lastTick`] = v.st;
+      updates[`userChats/${sender}/${chatId}/lastTickFor`] = v.mid;
+    });
+    const keys = Object.keys(updates).filter(k => k.includes("/lastTick") || !receiptMarked.has(k));
     if (!keys.length) return;
     keys.forEach(k => receiptMarked.add(k));
     const batch = {}; keys.forEach(k => batch[k] = updates[k]);
@@ -2147,6 +2330,7 @@ function initApp() {
         saveOutbox(q);
         replyTo = null; $("replyBar").classList.remove("show");
         toast("Offline hain — message queue mein hai, internet aane par khud chala jayega \u{1F550}");
+        scrollBottomForChat = chatId;
         listenMessagesRefresh();
         return;
       }
@@ -2156,6 +2340,7 @@ function initApp() {
     if (!target.isGroup && peerUid !== me.uid && await targetBanned(peerUid, peerUsername)) { toast("Is user ka account band hai."); return; }
     if (!target.isGroup && me.blocked && me.blocked[peerUid]) { toast("Ye user blocked hai. Chat info se unblock karo."); return; }
     const now = opts.time || Date.now();
+    const activityTime = Date.now();
     db.ref(`typing/${chatId}/${me.uid}`).remove();
     const cmid = newClientMsgId(opts.queueId || opts.clientMessageId);
     const msg = {sender: me.uid, time: now, clientMessageId: cmid, ...payload};
@@ -2167,21 +2352,22 @@ function initApp() {
       if (existing && existing.exists()) return;   // pehle hi ja chuka hai — dobara nahi
     }
     await withTimeout(msgRef.set(msg), 20000);
+    const lastMeta = {lastSender: me.uid, lastSenderName: me.displayName || me.username || "", lastType: payload.type || "text", lastMsgId: cmid, lastDuration: payload.duration || 0, lastTick: 1, lastTickFor: cmid};
     if (target.isGroup) {
       const members = target.members || {};
       await Promise.all(Object.keys(members).map(async uid => {
         const ref = db.ref(`userChats/${uid}/${chatId}`);
-        await ref.update({peerUid: "group", peerUsername: "", peerName, isGroup: true, members, lastMessage, lastTime: now, ...(uid === me.uid ? {unread: 0} : {})});
+        await ref.update({peerUid: "group", peerUsername: "", peerName, isGroup: true, members, lastMessage, lastTime: activityTime, ...lastMeta, ...(uid === me.uid ? {unread: 0} : {})});
         if (uid !== me.uid) await ref.child("unread").transaction(v => (v || 0) + 1);
       }));
     } else {
       await db.ref(`userChats/${me.uid}/${chatId}`).update({
-        peerUid, peerUsername, peerName, lastMessage, lastTime: now, unread: 0
+        peerUid, peerUsername, peerName, lastMessage, lastTime: now, unread: 0, ...lastMeta
       });
       const peerChatRef = db.ref(`userChats/${peerUid}/${chatId}`);
       await peerChatRef.update({
         peerUid: me.uid, peerUsername: me.username, peerName: me.displayName,
-        lastMessage, lastTime: now
+        lastMessage, lastTime: activityTime, ...lastMeta
       });
       await peerChatRef.child("unread").transaction(v => (v || 0) + 1);
     }
@@ -2310,7 +2496,7 @@ function initApp() {
     if (blob.size > 700 * 1024) { toast("Voice message bohat bara hai — chhota record karo (max 60 second)."); return; }
     if (blob.size < 800) { toast("Voice bohat chhoti hai, dobara record karo."); return; }
     const audio = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
-    try { await sendPayload({type: "voice", audio, duration}, "\uD83C\uDFA4 Voice message"); }
+    try { await sendPayload({type: "voice", audio, duration}, "\uD83C\uDFA4 Voice message (" + fmtDur(duration) + ")"); }
     catch (e) { toast("Voice message nahi gaya. Internet check karke dobara try karo."); }
   }
 
@@ -2472,6 +2658,7 @@ function initApp() {
       const seenMap = (() => { try { return JSON.parse(localStorage.getItem("mmdh-status-seen") || "{}"); } catch(e) { return {}; } })();
       seenMap[uid] = sp.time;
       localStorage.setItem("mmdh-status-seen", JSON.stringify(seenMap));
+      try { renderChatListFromCache(); } catch(e) {}
       // viewer record — owner ko "kis kis ne dekha" list milegi
       db.ref("statusViews/" + uid + "/" + me.uid).set({
         time: Date.now(), statusTime: sp.time,
@@ -3592,7 +3779,10 @@ function initApp() {
       <div class="chat-meta"><div class="row"><b>MMDH</b><span class="chat-icons">&#128204;</span></div>
       <div class="row"><span class="last">AI assistant — kuch bhi poochho</span></div></div>`;
     row.addEventListener("click", openAiChat);
-    list.prepend(row);
+    const arch = $("archToggle");
+    if (arch && arch.nextSibling) list.insertBefore(row, arch.nextSibling);
+    else if (arch) list.appendChild(row);
+    else list.prepend(row);
   }
   function aiBubble(text, mine) {
     return `<div class="msg ${mine ? "me" : "peer"}">${esc(text)}</div>`;
@@ -4994,9 +5184,9 @@ const db=()=>(M()&&M().db)||null;
 
 /* ---------- i18n (Roman Urdu / English / Urdu) ---------- */
 const I18N={
- roman:{chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",you:"You",search:"Search karein ya MMDH AI se poochhein",all:"All",unread:"Unread",favorites:"Favorites",groups:"Groups",channels:"Channels",newGroup:"New group",newCommunity:"New community",broadcast:"Broadcast lists",linked:"Linked devices",starred:"Starred",readAll:"Read all",statusPrivacy:"Status privacy",events:"Events",settings:"Settings",logout:"Logout karein"},
- en:{chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",you:"You",search:"Search or ask MMDH AI",all:"All",unread:"Unread",favorites:"Favorites",groups:"Groups",channels:"Channels",newGroup:"New group",newCommunity:"New community",broadcast:"Broadcast lists",linked:"Linked devices",starred:"Starred messages",readAll:"Mark all as read",statusPrivacy:"Status privacy",events:"Events",settings:"Settings",logout:"Log out"},
- urdu:{chats:"چیٹس",updates:"اپڈیٹس",communities:"کمیونٹیز",calls:"کالز",you:"آپ",search:"تلاش کریں یا MMDH AI سے پوچھیں",all:"سب",unread:"غیر پڑھے",favorites:"پسندیدہ",groups:"گروپس",channels:"چینلز",newGroup:"نیا گروپ",newCommunity:"نئی کمیونٹی",broadcast:"براڈکاسٹ لسٹ",linked:"منسلک ڈیوائسز",starred:"ستارہ والے پیغامات",readAll:"سب پڑھا ہوا نشان لگائیں",statusPrivacy:"اسٹیٹس پرائیویسی",events:"ایونٹس",settings:"ترتیبات",logout:"لاگ آؤٹ کریں"}};
+ roman:{chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",you:"You",search:"Search...",all:"All",unread:"Unread",favorites:"Favorites",groups:"Groups",channels:"Channels",newGroup:"New group",newCommunity:"New community",broadcast:"Broadcast lists",linked:"Linked devices",starred:"Starred",readAll:"Read all",statusPrivacy:"Status privacy",events:"Events",settings:"Settings",logout:"Logout karein"},
+ en:{chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",you:"You",search:"Search...",all:"All",unread:"Unread",favorites:"Favorites",groups:"Groups",channels:"Channels",newGroup:"New group",newCommunity:"New community",broadcast:"Broadcast lists",linked:"Linked devices",starred:"Starred messages",readAll:"Mark all as read",statusPrivacy:"Status privacy",events:"Events",settings:"Settings",logout:"Log out"},
+ urdu:{chats:"چیٹس",updates:"اپڈیٹس",communities:"کمیونٹیز",calls:"کالز",you:"آپ",search:"Search...",all:"سب",unread:"غیر پڑھے",favorites:"پسندیدہ",groups:"گروپس",channels:"چینلز",newGroup:"نیا گروپ",newCommunity:"نئی کمیونٹی",broadcast:"براڈکاسٹ لسٹ",linked:"منسلک ڈیوائسز",starred:"ستارہ والے پیغامات",readAll:"سب پڑھا ہوا نشان لگائیں",statusPrivacy:"اسٹیٹس پرائیویسی",events:"ایونٹس",settings:"ترتیبات",logout:"لاگ آؤٹ کریں"}};
 const lang=()=>LS.get("mmdh-lang","roman");
 const T=k=>(I18N[lang()]||I18N.roman)[k]||I18N.roman[k]||k;
 function applyLang(){
