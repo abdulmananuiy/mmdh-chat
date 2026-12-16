@@ -1,5 +1,5 @@
 # MMDH Chat — Professional Launch Features List
-Version 2.8.0 Pro Launch Pack · 16 December 2026
+Version 2.9.0 WhatsApp Home + Launch Features · 16 December 2026
 Research base: WhatsApp / Telegram / Signal professional messenger standards 2026 + Play Store launch requirements.
 
 ## ✅ Pehle se ho gaya (v2.7 tak)
@@ -39,20 +39,32 @@ Research base: WhatsApp / Telegram / Signal professional messenger standards 202
 - Professional About (version, company, support)
 - Crash safety banner (masla ho to chats safe + refresh button)
 
+
+## 🚀 v2.9.0 mein add kiya (16 Dec 2026)
+- WhatsApp home: hara MMDH Chat title, ⋮ menu (New group/community, Broadcast lists, Linked devices, Starred, Read all, Status privacy, Events, Sab Users, Settings)
+- Search gol "Search karein ya MMDH AI se poochhein" + ✨ AI button, filter chips All/Unread(count)/Favorites/Groups/Channels, hara + FAB
+- Bottom nav: Chats (unread badge), Updates (status+channels), Communities, Calls (call history), You
+- You tab WhatsApp jaisa: doodle cover, search/share/edit, Current mood bubble, bari gol photo, naam+username
+- You list sab asal: Subscriptions, Linked devices, Account, Privacy, Lists, Chats, Appearance, Broadcasts, Events, Notifications (tones), Agents (MMDH AI), Storage and data, Parental controls, Accessibility, App language, Help and feedback, Invite a friend, App updates, Accounts Center, About, Logout laal
+- Group admin controls: member add/remove, admin banana/hatana, group naam/description, sirf-admin-message, group chhorna (naya member purani chat history ke saath naye group mein)
+- Broadcast lists (Firebase save), Events (group ko khabar + yaad dehani), Linked devices (sessions list + doosra device logout)
+- Status reply direct, photo edit (caption/crop/rotate/filter) bhejne se pehle
+- Multi-language UI: Roman Urdu / English / اردو (home, tabs, menu)
+- Biometric unlock WebAuthn jahan device support kare, warna PIN
+- Admin panel in-app sirf @mmdhadmin: users count/list/search, premium dein/hatao, reports/ban haalat
+- Payment instructions JazzCash/Easypaisa (number invent nahi — admin se chat mein confirm)
+- Cloud backup Firebase opt-in (backup/restore/delete)
+- Store assets: feature graphic 1024x500, icon 512, store description + data safety text (store-assets/)
+- Signed release keystore tayyar (repo se bahar mehfooz) + SIGNING-GUIDE.md
+
 ## ⏳ Baad mein — server/paisa/waqt chahiye
-- Play Store signed release AAB (keystore + signing; abhi debug-signed APK hai)
+- Play Store signed release AAB (keystore tayyar hai; GitHub secrets owner add kare to signed build hoga; abhi APK debug-signed hai)
 - FCM push notifications (abhi foreground service hai; FCM zyada reliable, Firebase setup + server sender chahiye)
 - TURN server calls ke liye (strict NAT par call fail ho sakti hai; free TURN limited, paid reliable)
-- Group calls (WebRTC mesh/SFU server chahiye), group admin controls full (add/remove/admin banana)
-- Broadcast list full, status reply direct, channel analytics
-- Cloud backup (Google Drive), chat export PDF
-- Biometric unlock (Flutter native plugin + naya APK), two-step verification email/phone
 - Username change, phone number optional linking, contact sync (permission + privacy review)
 - Sticker packs store, GIF picker (API key), image editor crop/draw full
-- Admin panel web (users, reports, subscription, revenue dashboard) — sell karne ke liye bohat zaroori
-- Payment gateway (JazzCash/Easypaisa/Stripe) subscription auto-activate ke liye
+- Payment gateway auto-activate (abhi JazzCash/Easypaisa manual admin se hai; gateway ke liye merchant account chahiye)
 - Abuse/spam auto-detection, rate limiting server-side, Firebase rules audit + backups
-- Multi-language UI (English/Urdu/Arabic), accessibility pass
 
 ## 🏪 Play Store launch checklist (sach)
 1. Google Play Console developer account — **$25 one-time** (owner ko khud banana hoga, ID verification bhi)
