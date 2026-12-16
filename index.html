@@ -413,6 +413,38 @@ body.light .composer-pill{background:#fff}
 #effectsMenu .fx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #effectsMenu button{background:rgba(255,255,255,.09);color:#e9edef;border-radius:12px;padding:10px 4px;font-size:12.5px;line-height:1.5}
 #effectsMenu button.sel{background:#25d366;color:#06281c;font-weight:800}
+
+/* ===== v2.7 WhatsApp long-press selection mode ===== */
+#selectBar{display:none;align-items:center;gap:4px;background:var(--panel);padding:8px 10px;min-height:60px;box-shadow:0 2px 10px rgba(0,0,0,.3);z-index:7}
+#chatView.selecting #selectBar{display:flex}
+#chatView.selecting .chat-head{display:none}
+#selectBar .sel-back{background:transparent;color:var(--text);font-size:24px;width:42px;height:42px;border-radius:50%;flex-shrink:0}
+#selectBar .sel-count{font-size:19px;font-weight:600;min-width:30px;text-align:center}
+#selectBar .sel-spacer{flex:1}
+#selectBar .sel-act{background:transparent;color:var(--text);font-size:20px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#selectBar .sel-act:hover{background:var(--panel2)}
+#selectBar .sel-act:disabled{opacity:.28;pointer-events:none}
+@media(max-width:520px){#selectBar{gap:0;padding:8px 4px}#selectBar .sel-act{width:38px;font-size:18px}#selectBar .sel-back{width:38px}}
+.msg{position:relative;z-index:0;-webkit-touch-callout:none}
+.msg.selected::before{content:"";position:absolute;top:-5px;bottom:-5px;left:-100vw;right:-100vw;background:rgba(0,168,132,.28);z-index:-1}
+.msg.pin-flash{outline:3px solid #f0c040;outline-offset:2px;transition:outline .3s}
+#pinnedBar{display:none;align-items:center;gap:10px;background:var(--panel);border-left:4px solid var(--accent);padding:8px 12px;cursor:pointer;z-index:6;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#pinnedBar.show{display:flex}
+#pinnedBar .pin-ic{font-size:17px}
+#pinnedBar .pin-txt{flex:1;min-width:0}
+#pinnedBar .pin-txt b{display:block;font-size:12px;color:var(--accent)}
+#pinnedBar .pin-txt span{display:block;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pinnedUnpin{background:transparent;color:var(--muted);font-size:17px;width:34px;height:34px;border-radius:50%;flex-shrink:0}
+#reactBar{position:fixed;z-index:82;display:none;align-items:center;gap:1px;background:var(--panel);border-radius:32px;padding:6px 10px;box-shadow:0 8px 30px rgba(0,0,0,.55);animation:popIn .16s ease}
+#reactBar.show{display:flex}
+#reactBar button{background:transparent;font-size:26px;padding:3px 4px;border-radius:50%;line-height:1.15;transition:transform .12s}
+#reactBar button:hover{transform:scale(1.25)}
+#reactBar button.sel-react{background:var(--panel2);outline:2px solid var(--accent)}
+#reactBar .react-plus{background:var(--panel2);color:var(--muted);font-size:19px;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.msg .pin-mark{font-size:11px}
+#msgInfoBody{text-align:left;font-size:14.5px;line-height:1.75}
+#msgInfoBody .info-row{display:flex;gap:10px;padding:5px 0;border-top:1px solid rgba(128,128,128,.15)}
+#msgInfoBody .info-row b{min-width:108px;color:var(--muted);font-weight:600}
 </style>
 </head>
 <body>
@@ -498,6 +530,18 @@ body.light .composer-pill{background:#fff}
       <p>Left side se username search karo<br>aur live chat shuru karo.</p>
     </div>
     <div id="chatView" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div id="selectBar">
+        <button class="sel-back" id="selBack" type="button" title="Selection band karo">&#8592;</button>
+        <span class="sel-count" id="selCount">1</span>
+        <span class="sel-spacer"></span>
+        <button class="sel-act" id="selReply" type="button" title="Reply">&#8617;&#65039;</button>
+        <button class="sel-act" id="selStar" type="button" title="Star">&#11088;</button>
+        <button class="sel-act" id="selPin" type="button" title="Pin">&#128204;</button>
+        <button class="sel-act" id="selCopy" type="button" title="Copy">&#128203;</button>
+        <button class="sel-act" id="selForward" type="button" title="Forward">&#10145;&#65039;</button>
+        <button class="sel-act" id="selDelete" type="button" title="Delete">&#128465;&#65039;</button>
+        <button class="sel-act" id="selInfo" type="button" title="Info">&#8505;&#65039;</button>
+      </div>
       <div class="chat-head">
         <button class="icon-btn" id="backBtn">&#8592;</button>
         <div class="avatar" id="peerAvatar">?</div>
@@ -510,6 +554,7 @@ body.light .composer-pill{background:#fff}
         </div>
       </div>
       <div class="offline-strip">&#128225; Offline hain — purani chats dikh rahi hain, message internet aane par khud chala jayega</div>
+      <div id="pinnedBar" title="Pinned message par jao"><span class="pin-ic">&#128204;</span><span class="pin-txt"><b>Pinned message</b><span id="pinnedText"></span></span><button id="pinnedUnpin" type="button" title="Unpin karo">&#10005;</button></div>
       <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Chat mein search karo..."><span id="chatSearchCount" style="color:var(--muted);font-size:13px"></span><button class="icon-btn" id="chatSearchPrev" type="button">&#8593;</button><button class="icon-btn" id="chatSearchNext" type="button">&#8595;</button><button class="icon-btn" id="chatSearchClose" type="button">&#10005;</button></div>
       <div id="messages"></div>
       <div id="recordBar"><span class="dot"></span><span>Recording <b id="recordTime">0:00</b></span><span style="flex:1"></span><button id="recordCancel" type="button">Cancel</button><button id="recordSend" type="button">Send &#10148;</button></div>
@@ -632,6 +677,25 @@ body.light .composer-pill{background:#fff}
     <button class="btn2 primary" data-close="infoModal">Band karo</button>
   </div>
 </div></div>
+<div id="reactBar"></div>
+<div id="deleteModal" class="modal"><div class="box">
+  <h3 id="deleteTitle">Message delete karo?</h3>
+  <div class="row-btns" style="flex-direction:column">
+    <button class="btn2 danger" id="delForMe" type="button">Sirf mere liye delete karo</button>
+    <button class="btn2 danger" id="delForAll" type="button">Sab ke liye delete karo</button>
+    <button class="btn2 primary" id="delCancel" type="button">Cancel</button>
+  </div>
+</div></div>
+<div id="msgInfoModal" class="modal"><div class="box">
+  <h3>&#8505;&#65039; Message info</h3>
+  <div id="msgInfoBody"></div>
+  <div class="row-btns" style="flex-direction:column">
+    <button class="btn2" id="infoEdit" type="button" style="display:none">&#9999;&#65039; Edit karo</button>
+    <button class="btn2" id="infoRemind" type="button">&#9200; Remind me</button>
+    <button class="btn2 danger" id="infoReport" type="button" style="display:none">&#128680; Report user</button>
+    <button class="btn2 primary" data-close="msgInfoModal" type="button">Band karo</button>
+  </div>
+</div></div>
 <div id="msgMenu">
   <div class="react-row" id="reactRow"></div>
   <button class="item" id="menuReply">Reply</button>
@@ -701,7 +765,7 @@ body.light .composer-pill{background:#fff}
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v2.3.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v2.3.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.6.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.7.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -838,7 +902,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "2.6.0";
+  const APP_VERSION = "2.7.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
@@ -899,6 +963,11 @@ function initApp() {
   let call = null;              // active call state
   let replyTo = null;
   let menuMsg = null;
+  let selectedMsgs = new Map();   // selection mode: mid -> data
+  let pinnedMsg = null;           // chats meta pinnedMessage
+  let hiddenSet = new Set();      // delete-for-me ids (active chat)
+  let reactPickFor = null;        // emoji picker se reaction lagana hai to mid
+  let forwardMsgs = [];
   let clearedAt = 0;
   let currentMessages = {};
   let pendingIncoming = null;   // {chatId, callId, data}
@@ -1672,6 +1741,7 @@ function initApp() {
 
   async function openChat(peerUid, peerUsername) {
     aiOpen = false;
+    exitSelection();
     clearChatListeners();
     const chatId = chatIdFor(me.uid, peerUid);
     // Pehle cached chat foran dikhao (offline par bhi), server check baad mein
@@ -1705,6 +1775,7 @@ function initApp() {
     clearedAt = myChatVal.clearedAt || 0;
     peerReadAll = false;
     starredSet = new Set(Object.keys(myChatVal.starred || {}));
+    loadHiddenLocal(chatId); Object.keys(myChatVal.hidden || {}).forEach(id => hiddenSet.add(id)); saveHiddenLocal(chatId);
     disappearing = !!myChatVal.disappearing;
     disappearingHours = myChatVal.disappearingHours || 24;
 
@@ -1756,6 +1827,7 @@ function initApp() {
   function listenMessagesRefresh() {
     if (!activeChat || !me) return;
     const chatId = activeChat.chatId;
+    loadHiddenLocal(chatId); loadPinnedLocal(chatId);
     const c = loadCache();
     const msgs = (c.messages || {})[chatId];
     if (msgs) renderMessagesObj(msgs);
@@ -1766,6 +1838,12 @@ function initApp() {
   function listenMessages() {
     const chatId = activeChat.chatId;
     listenMessagesRefresh();   // cached messages foran (offline bhi)
+    con(db.ref(`chats/${chatId}/meta/pinnedMessage`), "value", snap => {
+      pinnedMsg = snap.val() || null;
+      try { if (pinnedMsg) localStorage.setItem("mmdh-pin:" + me.uid + "|" + chatId, JSON.stringify(pinnedMsg));
+        else localStorage.removeItem("mmdh-pin:" + me.uid + "|" + chatId); } catch(e) {}
+      renderPinnedBar(); refreshPinMarks();
+    });
     con(db.ref(`chats/${chatId}/messages`).limitToLast(100), "value", snap => {
       const obj = {};
       snap.forEach(child => { obj[child.key] = child.val(); });
@@ -1790,6 +1868,7 @@ function initApp() {
       Object.entries(obj).forEach(([mid, m]) => {
         currentMessages[mid] = m;
         if ((m.time || 0) <= clearedAt) return;
+        if (hiddenSet.has(mid)) return;
         if (disappearing && (m.time || 0) < Date.now() - (disappearingHours || 24) * 3600 * 1000) return;
         const day = new Date(m.time || 0).toDateString();
         if (day !== lastDay) {
@@ -1842,7 +1921,7 @@ function initApp() {
         }
         const reacts = m.reactions ? Object.values(m.reactions) : [];
         const reactHtml = reacts.length ? `<span class="reactions">${reacts.map(esc).join("")}${reacts.length > 1 ? " " + reacts.length : ""}</span>` : "";
-        html += `<div class="msg ${m.type === "call" && !m.deleted ? "call-log " + (["no_answer","rejected","busy"].includes(m.callStatus) ? "missed " : "") : ""}${m.type === "sticker" && !m.deleted ? "sticker " : ""}${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}">${body}<span class="meta">${starredSet.has(mid) ? '<span class="star-mark">&#11088;</span>' : ""}${m.edited ? "edited " : ""}${m.forwarded ? "↪ " : ""}${fmtClock(m.time)}${mine && m.type !== "call" ? `<span class="ticks" data-tick="${mid}">&#10003;</span>` : ""}</span>${reactHtml}</div>`;
+        html += `<div class="msg ${selectedMsgs.has(mid) ? "selected " : ""}${m.type === "call" && !m.deleted ? "call-log " + (["no_answer","rejected","busy"].includes(m.callStatus) ? "missed " : "") : ""}${m.type === "sticker" && !m.deleted ? "sticker " : ""}${mine ? "me" : "peer"}${m.deleted ? " deleted" : ""}${reacts.length ? " has-reactions" : ""}" data-mid="${mid}">${body}<span class="meta">${pinnedMsg && pinnedMsg.id === mid ? '<span class="pin-mark">&#128204;</span>' : ""}${starredSet.has(mid) ? '<span class="star-mark">&#11088;</span>' : ""}${m.edited ? "edited " : ""}${m.forwarded ? "↪ " : ""}${fmtClock(m.time)}${mine && m.type !== "call" ? `<span class="ticks" data-tick="${mid}">&#10003;</span>` : ""}</span>${reactHtml}</div>`;
       });
       box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
       // decrypt E2E messages
@@ -1870,6 +1949,7 @@ function initApp() {
 
   async function openGroup(c) {
     aiOpen = false;
+    exitSelection();
     clearChatListeners();
     replyTo = null; $("replyBar").classList.remove("show");
     let meta = {};
@@ -1883,6 +1963,7 @@ function initApp() {
     try { myChatVal2 = (await withTimeout(db.ref(`userChats/${me.uid}/${c.chatId}`).get(), 3500)).val() || {}; } catch(e) {}
     clearedAt = myChatVal2.clearedAt || 0;
     starredSet = new Set(Object.keys(myChatVal2.starred || {}));
+    loadHiddenLocal(c.chatId); Object.keys(myChatVal2.hidden || {}).forEach(id => hiddenSet.add(id)); saveHiddenLocal(c.chatId);
     $("welcome").classList.add("hidden");
     const view = $("chatView");
     view.classList.remove("hidden"); view.style.display = "flex";
@@ -2421,6 +2502,9 @@ function initApp() {
       picker.querySelectorAll(".emoji-tabs button").forEach((b,j)=>b.classList.toggle("sel", j===i));
       grid.innerHTML = EMOJI_CATS[i][1].split(" ").map(e=>`<button type="button">${e}</button>`).join("");
       grid.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        if (reactPickFor) { const mid = reactPickFor; reactPickFor = null;
+          $("emojiPicker").classList.remove("show"); document.body.classList.remove("emoji-open");
+          applyReaction(mid, b.textContent); return; }
         const pos = input.selectionStart || input.value.length;
         input.value = input.value.slice(0, pos) + b.textContent + input.value.slice(pos);
         input.focus();
@@ -2462,41 +2546,154 @@ function initApp() {
   });
   $("imgViewer").addEventListener("click", () => $("imgViewer").classList.remove("show"));
 
-  /* Message menu: reply / copy / delete / reactions */
-  const REACTS = ["❤️","😂","😮","😢","👍","🙏"];
-  $("reactRow").innerHTML = REACTS.map(e => `<button type="button" data-react="${e}">${e}</button>`).join("");
-  function hideMenu() { $("msgMenu").classList.remove("show"); menuMsg = null; }
-  function showMenu(mid, x, y) {
-    const m = currentMessages[mid]; if (!m || m.deleted || m.type === "call") return;
-    menuMsg = {id: mid, data: m};
-    $("menuDelete").style.display = m.sender === me.uid ? "block" : "none";
-    $("menuEdit").style.display = (m.sender === me.uid && m.text) ? "block" : "none";
-    $("menuReport").style.display = m.sender !== me.uid ? "block" : "none";
-    $("menuCopy").style.display = m.text ? "block" : "none";
-    const menu = $("msgMenu");
-    menu.classList.add("show");
-    menu.style.left = Math.min(x, innerWidth - 230) + "px";
-    menu.style.top = Math.min(y, innerHeight - 260) + "px";
+  /* ===== v2.7 WhatsApp long-press selection mode ===== */
+  const REACTS = ["👍","❤️","😂","😮","😢","🙏","🤡"];
+  let suppressClickUntil = 0;
+  $("reactBar").innerHTML = REACTS.map(e => `<button type="button" data-react="${e}">${e}</button>`).join("") +
+    '<button type="button" class="react-plus" id="reactPlus" title="Aur emoji">➕</button>';
+  function hideMenu() { exitSelection(); }
+  function loadHiddenLocal(chatId) {
+    try { hiddenSet = new Set(JSON.parse(localStorage.getItem("mmdh-hidden:" + me.uid + "|" + chatId) || "[]")); }
+    catch(e) { hiddenSet = new Set(); }
   }
-  let pressTimer = null;
+  function saveHiddenLocal(chatId) {
+    try { localStorage.setItem("mmdh-hidden:" + me.uid + "|" + chatId, JSON.stringify([...hiddenSet].slice(-500))); } catch(e) {}
+  }
+  function loadPinnedLocal(chatId) {
+    try { pinnedMsg = JSON.parse(localStorage.getItem("mmdh-pin:" + me.uid + "|" + chatId) || "null"); }
+    catch(e) { pinnedMsg = null; }
+    renderPinnedBar();
+  }
+  function renderPinnedBar() {
+    const bar = $("pinnedBar"); if (!bar) return;
+    if (pinnedMsg && pinnedMsg.id) { $("pinnedText").textContent = pinnedMsg.text || "Message"; bar.classList.add("show"); }
+    else bar.classList.remove("show");
+  }
+  function refreshPinMarks() {
+    document.querySelectorAll(".msg .pin-mark").forEach(el => el.remove());
+    if (!pinnedMsg) return;
+    const el = document.querySelector(`.msg[data-mid="${CSS.escape(pinnedMsg.id)}"] .meta`);
+    if (el) el.insertAdjacentHTML("afterbegin", '<span class="pin-mark">&#128204;</span>');
+  }
+  function exitSelection() {
+    selectedMsgs.clear(); menuMsg = null;
+    const v = $("chatView"); if (v) v.classList.remove("selecting");
+    $("reactBar").classList.remove("show");
+    document.querySelectorAll(".msg.selected").forEach(el => el.classList.remove("selected"));
+  }
+  function singleSelected() {
+    if (selectedMsgs.size !== 1) return null;
+    const [id, data] = [...selectedMsgs.entries()][0];
+    return {id, data};
+  }
+  function updateSelectionUI() {
+    const n = selectedMsgs.size;
+    if (!n) { exitSelection(); return; }
+    $("chatView").classList.add("selecting");
+    $("selCount").textContent = n;
+    const one = singleSelected();
+    menuMsg = one;
+    const m = one ? one.data : null;
+    $("selReply").disabled = !one || !!(m && m.deleted);
+    $("selPin").disabled = !one || !!(m && m.deleted);
+    $("selPin").innerHTML = (one && pinnedMsg && pinnedMsg.id === one.id) ? "📌" : "📌";
+    $("selPin").title = (one && pinnedMsg && pinnedMsg.id === one.id) ? "Unpin" : "Pin";
+    $("selCopy").disabled = !one || !(m && (m.text || m.caption || (m.type === "enc" && decryptedCache.get(one.id))));
+    $("selInfo").disabled = !one;
+    document.querySelectorAll(".msg[data-mid]").forEach(el =>
+      el.classList.toggle("selected", selectedMsgs.has(el.dataset.mid)));
+    positionReactBar();
+  }
+  function positionReactBar() {
+    const bar = $("reactBar"), one = singleSelected();
+    if (!one || one.data.deleted || one.data.type === "call") { bar.classList.remove("show"); return; }
+    const el = document.querySelector(`.msg[data-mid="${CSS.escape(one.id)}"]`);
+    if (!el) { bar.classList.remove("show"); return; }
+    bar.classList.add("show");
+    const r = el.getBoundingClientRect(), bw = bar.offsetWidth || 330;
+    const mine = one.data.sender === me.uid;
+    let left = mine ? r.right - bw : r.left;
+    left = Math.max(8, Math.min(left, innerWidth - bw - 8));
+    let top = r.top - (bar.offsetHeight || 52) - 10;
+    if (top < 70) top = r.bottom + 10;
+    bar.style.left = left + "px"; bar.style.top = top + "px";
+    const cur = one.data.reactions && one.data.reactions[me.uid];
+    bar.querySelectorAll("[data-react]").forEach(b => b.classList.toggle("sel-react", b.dataset.react === cur));
+  }
+  function toggleSelect(mid) {
+    const m = currentMessages[mid]; if (!m) return;
+    if (selectedMsgs.has(mid)) selectedMsgs.delete(mid);
+    else selectedMsgs.set(mid, m);
+    updateSelectionUI();
+  }
+  function enterSelection(mid) {
+    const m = currentMessages[mid]; if (!m || !activeChat) return;
+    if (!selectedMsgs.has(mid)) selectedMsgs.set(mid, m);
+    if (navigator.vibrate) navigator.vibrate(30);
+    updateSelectionUI();
+  }
+  async function applyReaction(mid, emoji) {
+    if (!activeChat) return;
+    const m = currentMessages[mid] || {};
+    const cur = m.reactions && m.reactions[me.uid];
+    exitSelection();
+    try { await db.ref(`chats/${activeChat.chatId}/messages/${mid}/reactions/${me.uid}`).set(cur === emoji ? null : emoji); }
+    catch(e) { toast("Reaction nahi lagi. Internet check karo."); }
+  }
+  $("reactBar").querySelectorAll("[data-react]").forEach(b =>
+    b.addEventListener("click", () => { const one = singleSelected(); if (one) applyReaction(one.id, b.dataset.react); }));
+  $("reactPlus").addEventListener("click", () => {
+    const one = singleSelected(); if (!one) return;
+    reactPickFor = one.id;
+    $("reactBar").classList.remove("show");
+    $("emojiPicker").classList.add("show"); document.body.classList.add("emoji-open");
+    toast("Emoji chuno — reaction lag jayega 😊");
+  });
+  $("selBack").addEventListener("click", exitSelection);
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && selectedMsgs.size) exitSelection(); });
+  $("messages").addEventListener("scroll", () => { if (selectedMsgs.size) positionReactBar(); }, {passive: true});
+  addEventListener("resize", () => { if (selectedMsgs.size) positionReactBar(); });
+
+  /* Long-press (touch + mouse) aur desktop right-click = selection mode */
+  let pressTimer = null, pressXY = null;
+  function pressStart(mid, x, y) {
+    pressXY = {x, y};
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => { suppressClickUntil = Date.now() + 600; enterSelection(mid); }, 450);
+  }
+  function pressMove(x, y) {
+    if (pressXY && (Math.abs(x - pressXY.x) > 12 || Math.abs(y - pressXY.y) > 12)) clearTimeout(pressTimer);
+  }
   $("messages").addEventListener("contextmenu", ev => {
-    const el = ev.target.closest(".msg"); if (!el) return;
-    ev.preventDefault(); showMenu(el.dataset.mid, ev.clientX, ev.clientY);
+    const el = ev.target.closest(".msg[data-mid]"); if (!el) return;
+    ev.preventDefault(); enterSelection(el.dataset.mid);
   });
   $("messages").addEventListener("touchstart", ev => {
-    const el = ev.target.closest(".msg"); if (!el) return;
-    pressTimer = setTimeout(() => showMenu(el.dataset.mid, ev.touches[0].clientX, ev.touches[0].clientY), 550);
+    const el = ev.target.closest(".msg[data-mid]"); if (!el || selectedMsgs.size) return;
+    pressStart(el.dataset.mid, ev.touches[0].clientX, ev.touches[0].clientY);
   }, {passive: true});
+  $("messages").addEventListener("touchmove", ev => pressMove(ev.touches[0].clientX, ev.touches[0].clientY), {passive: true});
   $("messages").addEventListener("touchend", () => clearTimeout(pressTimer));
-  $("messages").addEventListener("touchmove", () => clearTimeout(pressTimer));
+  $("messages").addEventListener("mousedown", ev => {
+    if (ev.button !== 0 || selectedMsgs.size) return;
+    if (ev.target.closest("button,a,video,audio,input,textarea")) return;
+    const el = ev.target.closest(".msg[data-mid]"); if (!el) return;
+    pressStart(el.dataset.mid, ev.clientX, ev.clientY);
+  });
+  $("messages").addEventListener("mousemove", ev => pressMove(ev.clientX, ev.clientY));
+  $("messages").addEventListener("mouseup", () => clearTimeout(pressTimer));
   $("messages").addEventListener("dblclick", async ev => {
-    const el = ev.target.closest(".msg"); if (!el || !activeChat) return;
+    if (selectedMsgs.size) return;
+    const el = ev.target.closest(".msg[data-mid]"); if (!el || !activeChat) return;
     const mid = el.dataset.mid, m = currentMessages[mid];
     if (!m || m.deleted) return;
     const cur = m.reactions && m.reactions[me.uid];
     await db.ref(`chats/${activeChat.chatId}/messages/${mid}/reactions/${me.uid}`).set(cur === "❤️" ? null : "❤️");
   });
   $("messages").addEventListener("click", async ev => {
+    if (Date.now() < suppressClickUntil) return;
+    if (selectedMsgs.size) { const el = ev.target.closest(".msg[data-mid]");
+      if (el) toggleSelect(el.dataset.mid); return; }
     const pollEl = ev.target.closest("[data-poll]");
     if (pollEl) { await votePoll(pollEl.dataset.poll, parseInt(pollEl.dataset.opt, 10)); return; }
     const vo = ev.target.closest("[data-viewonce]");
@@ -2516,41 +2713,159 @@ function initApp() {
       $("imgViewer").classList.add("show");
     }
   });
-  document.addEventListener("click", ev => {
-    if (!$("msgMenu").contains(ev.target)) hideMenu();
-  });
-  $("reactRow").querySelectorAll("[data-react]").forEach(b =>
-    b.addEventListener("click", async () => {
-      if (!menuMsg || !activeChat) return;
-      const {id, data} = menuMsg; hideMenu();
-      const cur = data.reactions && data.reactions[me.uid];
-      await db.ref(`chats/${activeChat.chatId}/messages/${id}/reactions/${me.uid}`).set(cur === b.dataset.react ? null : b.dataset.react);
-    }));
-  $("menuReply").addEventListener("click", () => {
-    if (!menuMsg) return;
-    const m = menuMsg.data;
-    const su = usersCache.get(m.sender) || {};
-    replyTo = {id: menuMsg.id, senderName: m.sender === me.uid ? "You" : (su.displayName || su.username || activeChat.peerName), text: snippetOf(m).slice(0, 120)};
+
+  /* Top bar actions */
+  $("selReply").addEventListener("click", () => {
+    const one = singleSelected(); if (!one) return;
+    const m = one.data, su = usersCache.get(m.sender) || {};
+    replyTo = {id: one.id, senderName: m.sender === me.uid ? "You" : (su.displayName || su.username || activeChat.peerName),
+      text: (m.type === "enc" ? (decryptedCache.get(one.id) || "🔒 Encrypted message") : snippetOf(m)).slice(0, 120)};
     $("replyQuote").textContent = "Reply: " + replyTo.text;
     $("replyBar").classList.add("show");
-    hideMenu(); input.focus();
+    exitSelection(); input.focus();
   });
   $("replyCancel").addEventListener("click", () => { replyTo = null; $("replyBar").classList.remove("show"); });
-  $("menuCopy").addEventListener("click", async () => {
-    if (menuMsg && menuMsg.data.text) {
-      try { await navigator.clipboard.writeText(menuMsg.data.text); toast("Copy ho gaya."); }
-      catch(e) { toast("Copy nahi hua."); }
+  $("selCopy").addEventListener("click", async () => {
+    const one = singleSelected(); if (!one) return;
+    const text = one.data.text || one.data.caption || decryptedCache.get(one.id) || "";
+    exitSelection();
+    if (!text) return;
+    try { await navigator.clipboard.writeText(text); toast("Copy ho gaya 📋"); }
+    catch(e) {
+      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand("copy"); toast("Copy ho gaya 📋"); }
+      catch(e2) { toast("Copy nahi hua."); }
+      ta.remove();
     }
-    hideMenu();
   });
-  $("menuDelete").addEventListener("click", async () => {
-    if (!menuMsg || !activeChat) return;
-    const id = menuMsg.id; hideMenu();
-    await db.ref(`chats/${activeChat.chatId}/messages/${id}`).update({deleted: true, text: null, image: null, audio: null, video: null, caption: null, replyTo: null});
-    toast("Message delete ho gaya sab ke liye.");
+  $("selStar").addEventListener("click", async () => {
+    if (!selectedMsgs.size || !activeChat) return;
+    const ids = [...selectedMsgs.keys()];
+    const allStarred = ids.every(id => starredSet.has(id));
+    exitSelection();
+    for (const id of ids) {
+      await db.ref(`userChats/${me.uid}/${activeChat.chatId}/starred/${id}`).set(allStarred ? null : true);
+      if (allStarred) starredSet.delete(id); else starredSet.add(id);
+    }
+    toast(allStarred ? "Star hata diya." : "Message star ho gaya ⭐");
+    renderMessagesObj(currentMessages);
   });
-
-
+  $("selPin").addEventListener("click", async () => {
+    const one = singleSelected(); if (!one || !activeChat) return;
+    const chatId = activeChat.chatId, m = one.data;
+    const su = usersCache.get(m.sender) || {};
+    exitSelection();
+    if (pinnedMsg && pinnedMsg.id === one.id) {
+      pinnedMsg = null; renderPinnedBar(); refreshPinMarks();
+      await db.ref(`chats/${chatId}/meta/pinnedMessage`).set(null);
+      toast("Message unpin ho gaya.");
+    } else {
+      pinnedMsg = {id: one.id,
+        text: (m.type === "enc" ? "🔒 Encrypted message" : snippetOf(m)).slice(0, 160),
+        senderName: m.sender === me.uid ? "You" : (su.displayName || su.username || activeChat.peerName),
+        time: m.time || 0, pinnedBy: me.uid, pinnedAt: Date.now()};
+      renderPinnedBar(); refreshPinMarks();
+      await db.ref(`chats/${chatId}/meta/pinnedMessage`).set(pinnedMsg);
+      toast("Message pin ho gaya 📌");
+    }
+  });
+  $("pinnedBar").addEventListener("click", () => {
+    if (!pinnedMsg) return;
+    const el = document.querySelector(`.msg[data-mid="${CSS.escape(pinnedMsg.id)}"]`);
+    if (!el) return toast("Pinned message purana hai, abhi load nahi hua.");
+    el.scrollIntoView({behavior: "smooth", block: "center"});
+    el.classList.add("pin-flash");
+    setTimeout(() => el.classList.remove("pin-flash"), 1700);
+  });
+  $("pinnedUnpin").addEventListener("click", async ev => {
+    ev.stopPropagation();
+    if (!activeChat) return;
+    pinnedMsg = null; renderPinnedBar(); refreshPinMarks();
+    await db.ref(`chats/${activeChat.chatId}/meta/pinnedMessage`).set(null);
+    toast("Message unpin ho gaya.");
+  });
+  $("selForward").addEventListener("click", () => {
+    if (!selectedMsgs.size) return;
+    forwardMsgs = [...selectedMsgs.values()].filter(m => !m.deleted);
+    forwardMsg = forwardMsgs[0] || null;
+    exitSelection();
+    const box = $("forwardList");
+    const targets = myChats.filter(c => !c.archived);
+    box.innerHTML = targets.length ? targets.map(c => `
+      <div class="fwd-item" data-fwd="${esc(c.chatId)}">
+        <div class="avatar" style="background:${colorFor(c.peerUsername||c.peerName)}">${c.isGroup ? "&#128101;" : avatarInner(usersCache.get(c.peerUid), c.peerName, c.peerUid)}</div>
+        <b>${esc(c.peerName || c.peerUsername)}</b>
+      </div>`).join("") : '<div class="empty">Koi chat nahi hai forward karne ke liye.</div>';
+    box.querySelectorAll("[data-fwd]").forEach(el => el.addEventListener("click", async () => {
+      const c = myChats.find(x => x.chatId === el.dataset.fwd);
+      $("forwardModal").classList.remove("show");
+      if (c && forwardMsgs.length) for (const m of forwardMsgs) await forwardTo(c, m);
+      forwardMsgs = []; forwardMsg = null;
+    }));
+    $("forwardModal").classList.add("show");
+  });
+  $("selDelete").addEventListener("click", () => {
+    if (!selectedMsgs.size) return;
+    const allMine = [...selectedMsgs.values()].every(m => m.sender === me.uid && !m.deleted);
+    $("deleteTitle").textContent = selectedMsgs.size > 1
+      ? selectedMsgs.size + " messages delete karo?" : "Message delete karo?";
+    $("delForAll").style.display = allMine ? "block" : "none";
+    $("deleteModal").classList.add("show");
+  });
+  $("delCancel").addEventListener("click", () => $("deleteModal").classList.remove("show"));
+  $("delForMe").addEventListener("click", async () => {
+    if (!activeChat) return;
+    const chatId = activeChat.chatId, ids = [...selectedMsgs.keys()];
+    $("deleteModal").classList.remove("show"); exitSelection();
+    ids.forEach(id => hiddenSet.add(id)); saveHiddenLocal(chatId);
+    renderMessagesObj(currentMessages);
+    const updates = {}; ids.forEach(id => updates[`userChats/${me.uid}/${chatId}/hidden/${id}`] = true);
+    try { await db.ref().update(updates); } catch(e) {}
+    toast("Sirf aap ke liye delete ho gaya.");
+  });
+  $("delForAll").addEventListener("click", async () => {
+    if (!activeChat) return;
+    const chatId = activeChat.chatId, ids = [...selectedMsgs.keys()];
+    $("deleteModal").classList.remove("show"); exitSelection();
+    for (const id of ids)
+      await db.ref(`chats/${chatId}/messages/${id}`).update({deleted: true, text: null, image: null,
+        audio: null, video: null, caption: null, replyTo: null, doc: null, reactions: null});
+    if (pinnedMsg && ids.includes(pinnedMsg.id)) {
+      pinnedMsg = null; renderPinnedBar();
+      await db.ref(`chats/${chatId}/meta/pinnedMessage`).set(null);
+    }
+    toast("Sab ke liye delete ho gaya.");
+  });
+  $("selInfo").addEventListener("click", () => {
+    const one = singleSelected(); if (!one) return;
+    const m = one.data, su = usersCache.get(m.sender) || {};
+    menuMsg = one;
+    const fmtFull = t => t ? new Date(t).toLocaleString([], {day:"numeric", month:"long", year:"numeric", hour:"numeric", minute:"2-digit"}) : "—";
+    const nameOf = uid => uid === me.uid ? "Aap" : ((usersCache.get(uid) || {}).displayName || (usersCache.get(uid) || {}).username || "User");
+    const listOf = obj => obj && Object.keys(obj).length
+      ? Object.entries(obj).map(([uid, t]) => esc(nameOf(uid)) + (typeof t === "number" ? " · " + fmtClock(t) : "")).join("<br>") : "Abhi nahi";
+    const st = tickState(m);
+    const tickTxt = m.sender !== me.uid ? "—" : st === 3 ? "✓✓ Blue — dekh liya" : st === 2 ? "✓✓ Deliver ho gaya" : "✓ Bhej diya, doosra offline hai";
+    const typeTxt = m.deleted ? "Delete kiya gaya" : m.type === "image" ? "📷 Photo" : m.type === "video" ? "🎥 Video"
+      : m.type === "voice" ? "🎤 Voice message" : m.type === "call" ? "📞 Call" : m.type === "poll" ? "📊 Poll"
+      : m.type === "document" ? "📄 Document" : m.type === "location" ? "📍 Location" : m.type === "sticker" ? "😀 Sticker" : "💬 Text";
+    $("msgInfoBody").innerHTML =
+      `<div class="info-row"><b>Message</b><span>${esc((m.type === "enc" ? (decryptedCache.get(one.id) || "🔒 Encrypted message") : snippetOf(m)).slice(0, 200))}</span></div>` +
+      `<div class="info-row"><b>Bhejne wala</b><span>${esc(m.sender === me.uid ? "Aap" : (su.displayName || su.username || activeChat.peerName))}</span></div>` +
+      `<div class="info-row"><b>Waqt</b><span>${fmtFull(m.time)}</span></div>` +
+      `<div class="info-row"><b>Type</b><span>${typeTxt}${m.edited ? " · edited" : ""}${m.forwarded ? " · forwarded" : ""}</span></div>` +
+      `<div class="info-row"><b>Ticks</b><span>${tickTxt}</span></div>` +
+      `<div class="info-row"><b>Deliver</b><span>${listOf(m.deliveredBy)}</span></div>` +
+      `<div class="info-row"><b>Dekha</b><span>${listOf(m.seenBy)}</span></div>` +
+      (m.reactions ? `<div class="info-row"><b>Reactions</b><span>${Object.entries(m.reactions).map(([uid, e]) => esc(e) + " " + esc(nameOf(uid))).join("<br>")}</span></div>` : "");
+    $("infoEdit").style.display = (m.sender === me.uid && m.text) ? "block" : "none";
+    $("infoReport").style.display = m.sender !== me.uid ? "block" : "none";
+    exitSelection(); menuMsg = one;
+    $("msgInfoModal").classList.add("show");
+  });
+  $("infoEdit").addEventListener("click", () => { $("msgInfoModal").classList.remove("show"); $("menuEdit").click(); });
+  $("infoRemind").addEventListener("click", () => { $("msgInfoModal").classList.remove("show"); $("menuRemind").click(); });
+  $("infoReport").addEventListener("click", () => { $("msgInfoModal").classList.remove("show"); $("menuReport").click(); });
 
   async function refreshStorageInfo() {
     const el = $("storageInfo"); if (!el || !me) return;
