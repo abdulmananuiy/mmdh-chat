@@ -1,5 +1,5 @@
 /* MMDH Chat Service Worker — auto-update + offline shell */
-const CACHE = "mmdh-chat-v2.7.0";
+const CACHE = "mmdh-chat-v2.7.1";
 const SHELL = ["./", "./index.html", "./manifest.json", "./favicon.png",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "./firebase/firebase-app-compat.js", "./firebase/firebase-auth-compat.js",
