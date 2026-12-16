@@ -246,6 +246,7 @@ body.light .day-sep{background:#fff;color:#54656f}
 @keyframes skel{to{background-position:-200% 0}}
 
 /* ===== v2.5 App download (samne prominent) ===== */
+body.in-app .app-dl-btn,body.in-app .app-dl-banner,body.in-app .dl-row,body.in-app .dl-section{display:none!important}
 .app-dl-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#25d366;color:#fff!important;font-size:18px;font-weight:800;padding:16px 14px;border-radius:14px;text-decoration:none;box-shadow:0 4px 14px rgba(37,211,102,.45);margin-bottom:16px;text-align:center}
 .app-dl-btn small{display:block;font-size:12px;font-weight:600;opacity:.92}
 .app-dl-banner{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:12px 14px;background:#25d366;border-radius:14px;box-shadow:0 3px 10px rgba(37,211,102,.4)}
@@ -678,14 +679,14 @@ body.light .composer-pill{background:#fff}
   2&#65039;&#8419; Battery &gt; MMDH Chat &gt; <b>Unrestricted / No restrictions</b> chunein (battery optimization band)<br>
   3&#65039;&#8419; Xiaomi/Oppo/Vivo par <b>Autostart ON</b> karein aur app ko recent apps mein lock karein<br>
   4&#65039;&#8419; Full-screen notification / "Display over other apps" allow karein agar phone poochhe</p>
-  <div class="set-section">&#128241; App Download</div>
+  <div class="set-section dl-section">&#128241; App Download</div>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat.apk" download><span>&#129302; Android App<small>v2.3.0 &middot; 43 MB &middot; APK</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-windows.zip" download><span>&#128187; Windows<small>v2.3.0 &middot; 12 MB &middot; ZIP</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-macos.zip" download><span>&#127822; macOS<small>v2.3.0 &middot; 17 MB &middot; ZIP, pehli dafa right-click &gt; Open</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v2.3.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v2.3.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.5.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 2.5.1 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -822,7 +823,13 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "2.5.0";
+  const APP_VERSION = "2.5.1";
+  // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
+  try {
+    const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
+      /MMDHChatApp|flutter/i.test(navigator.userAgent || ""));
+    if (inApp) document.body.classList.add("in-app");
+  } catch(e){}
   // App download banner: default samne, band kare to yaad rakho
   try {
     if (localStorage.getItem("mmdh-dl-banner-off") === "1") $("appDlBanner").style.display = "none";
