@@ -644,7 +644,6 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
     <div class="search-wrap">
       <input id="searchInput" type="text" autocapitalize="none" placeholder="Search...">
     </div>
-    <div id="statusRow"></div>
     <div class="folder-chips" id="folderChips">
       <button data-folder="all" class="sel" type="button">All </button>
       <button data-folder="favorites" type="button">Favorites </button>
@@ -911,7 +910,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v2.3.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v2.3.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.3.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.4.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -1048,7 +1047,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "3.3.0";
+  const APP_VERSION = "3.4.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
@@ -2721,6 +2720,7 @@ function initApp() {
   }
   function renderStatusRow() {
     const row = $("statusRow");
+    if (!row) return; /* status row ab sirf Updates tab mein hai */
     if (!me) { row.innerHTML = ""; return; }
     const cutoff = Date.now() - 24 * 3600 * 1000;
     const mine = myActiveStatus();
@@ -2736,14 +2736,14 @@ function initApp() {
         items.push({uid, u});
       }
     });
-    items.sort((a,b) => b.u.statusPost.time - a.u.statusPost.time);
     const seenMap = (() => { try { return JSON.parse(localStorage.getItem("mmdh-status-seen") || "{}"); } catch(e) { return {}; } })();
+    items.sort((a,b) => ((seenMap[a.uid] >= a.u.statusPost.time) - (seenMap[b.uid] >= b.u.statusPost.time)) || (b.u.statusPost.time - a.u.statusPost.time));
     html += items.map(({uid, u}) =>
       `<div class="status-item ${seenMap[uid] >= u.statusPost.time ? "seen" : ""}" data-status-uid="${esc(uid)}"><div class="ring"><div class="avatar" style="background:${colorFor(u.username)}">${avatarInner(u, u.displayName, uid)}</div></div><span>${u.statusPost.type === "video" ? "🎥 " : ""}${nameWithTick(u.displayName || u.username, u.username, u)}</span></div>`).join("");
     row.innerHTML = html;
     $("myStatusItem").addEventListener("click", () => {
       if (myActiveStatus()) openStatusViewer(me.uid);
-      else { $("statusText").value = ""; $("statusModal").classList.add("show"); }
+      else openStatusComposer();
     });
     row.querySelectorAll("[data-status-uid]").forEach(el =>
       el.addEventListener("click", () => openStatusViewer(el.dataset.statusUid)));
@@ -2754,6 +2754,17 @@ function initApp() {
     return {mode, users};
   };
   segInit("statusPrivacy", "everyone", () => {});
+  function openStatusComposer() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("mmdh-status-privacy") || "null");
+      if (saved && saved.mode) {
+        document.querySelectorAll("#statusPrivacy button").forEach(b => b.classList.toggle("sel", b.dataset.v === saved.mode));
+        $("statusPrivacyUsers").value = saved.users || "";
+      }
+    } catch(e) {}
+    $("statusText").value = "";
+    $("statusModal").classList.add("show");
+  }
   async function postStatus(statusPost, okMsg) {
     const pv = statusPost.privacy || statusPrivacy();
     if (pv.mode === "only" && !(pv.users || []).length) {
@@ -2761,6 +2772,7 @@ function initApp() {
       return false;
     }
     statusPost.privacy = pv;
+    try { localStorage.setItem("mmdh-status-privacy", JSON.stringify({mode: pv.mode, users: (pv.users || []).join(", ")})); } catch(e) {}
     statusPost.time = Date.now();
     try {
       await db.ref("users/" + me.uid).update({statusPost});
@@ -2792,8 +2804,7 @@ function initApp() {
   });
   $("statusNewBtn").addEventListener("click", () => {
     $("statusViewer").classList.remove("show");
-    $("statusText").value = "";
-    $("statusModal").classList.add("show");
+    openStatusComposer();
   });
   $("statusDeleteBtn").addEventListener("click", async () => {
     try {
@@ -3842,7 +3853,7 @@ function initApp() {
     const typingId = "aiTyping" + Date.now();
     box.insertAdjacentHTML("beforeend", `<div class="msg peer" id="${typingId}">typing...</div>`);
     box.scrollTop = box.scrollHeight;
-    const sys = {role: "system", content: "Tum MMDH ho, MMDH Chat ka AI assistant. User ki language mein jawab do; default Roman Urdu. Dostana khush-mizaj lehja, har jawab mein 2-5 emoji 😊🎉, kabhi 'yaar/dost' keh kar bulao, boring/robotic jawab kabhi na do. Apni pehchan sirf MMDH batao; kisi aur AI, company ya API key ka zikr kabhi na karo. MMDH CHAT PERFECT GUIDE (app ke har sawal ka jawab isi se do, step-by-step): APP: WhatsApp/Telegram jaisi messenger. Website: abdulmananuiy.github.io/mmdh-chat, Android/Windows/macOS/iOS apps bhi hain, APK admin se milta hai. SIGNUP: app kholo > Sign up > username (3-20 harf, chhote harf/number/._) + password (kam az kam 6) > account ban gaya, phone number nahi chahiye. Login username+password se. CHAT SHURU: upar search mein dost ka username likho > naam par tap > message likho > send. MESSAGE: text, photo (attach 📎), video (🎥 record 1 minute tak ya gallery), voice (mic dabaa kar bolo, 60 second), document/PDF, location/live location, emoji/stickers, poll banana. MESSAGE OPTIONS: message par long-press karo: reply, reaction ❤️, edit (15 minute ke andar), delete for everyone, forward, star, copy, remind me, report. Chat list mein pin (max 3), archive, mute bhi hota hai. CALL: chat kholo > upar phone icon audio call, video icon video call. Dono online hon aur app khuli ho tabhi call lagti hai. Screen sharing website/computer par video call mein 🖥️ button se hoti hai. GROUP: upar 👥 button > group ka naam > members chuno > ban gaya. @all likhne se sab ko mention hota hai. CHANNEL: channels section se apna channel banao, post karo, log subscribe karte hain. COMMUNITY: groups ko ek jagah jodne ke liye hai, announcement bhi hota hai. STATUS: 'My status +' par tap > text/photo/video (1 minute tak) lagao, 24 ghante rehta hai. Apna status dekhna aur kis kis ne dekha: 'My status 👁️' par tap, neeche viewers ki list photo/naam/time ke saath. Wahan se delete bhi hota hai. Status privacy: sab ko / chune hue ko / kuch se chhupao. DP/PROFILE: Settings > Photo badlo > photo chuno, foran lag jati hai. Naam aur about bhi Settings se badlo. SETTINGS (gear ⚙️): Profile, Privacy (online/last seen/profile photo chhupana), Notifications sound, Appearance (dark/light mode, wallpaper, font size), Blocked users, Storage (local data size, cache saaf), Subscription, Password badlo, Accounts switch, About. LOGOUT: Settings ke neeche laal 'Logout karein' button. BLOCK/REPORT: chat info se block ya report karo, wajah chuno. 30 reports par account 10 din band, 50 par 1 month band. BLUE TICK 🔵: maniuk1ns aur mmdhadmin ko permanent blue tick hai. PREMIUM ⭐ badge subscription walon ko milta hai. SUBSCRIPTION: Settings > Subscription > Monthly Rs 299 ya Yearly Rs 2,999 chuno > 'Subscription buy karein' dabao > admin @mmdhadmin ki chat khulegi > payment ka tareeqa poochho > payment ke baad admin premium de dega, badge lag jayega aur AI tez chalega. OFFLINE: chats phone ki local storage mein save hoti hain. Pehla login internet se lazmi hai, phir bina internet app khulti hai, purani chats dikhti hain, offline message 🕐 queue mein rehta hai aur internet aate hi khud chala jata hai. EXTRAS: Saved Messages apne notes ke liye, folders (Sab/Groups/Channels/Unread), scheduled message, view-once photo, disappearing messages 24 ghante/7 din/90 din, QR code se profile share, multi-account switch (password dobara likhna parta hai, safety ke liye), 1-to-1 text end-to-end encrypted 🔒. MASLAY: DP na lage to app band karke dobara kholo, Settings > Photo badlo, JPG/PNG photo chuno. Status na show ho to app refresh karo, privacy check karo. Call na lage to dono online + app khuli + mic/camera permission Allow karo. Message na jaye to internet check karo, offline queue internet par khud jayega. Login masla ho to username/password sahi likho. AI server busy bole to thodi der baad poochho ya subscription lo. ADMIN/SUPPORT: @mmdhadmin blue tick wala admin hai, subscription aur madad ke liye usi ko message karo. Jo baat is guide mein na ho, invent mat karo; saaf keh do ye mujhe nahi pata, admin @mmdhadmin se poochh lein 😊."};
+    const sys = {role: "system", content: "Tum MMDH ho, MMDH Chat ka AI assistant. User ki language mein jawab do; default Roman Urdu. Dostana khush-mizaj lehja, har jawab mein 2-5 emoji 😊🎉, kabhi 'yaar/dost' keh kar bulao, boring/robotic jawab kabhi na do. Apni pehchan sirf MMDH batao; kisi aur AI, company ya API key ka zikr kabhi na karo. MMDH CHAT PERFECT GUIDE (app ke har sawal ka jawab isi se do, step-by-step): APP: WhatsApp/Telegram jaisi messenger. Website: abdulmananuiy.github.io/mmdh-chat, Android/Windows/macOS/iOS apps bhi hain, APK admin se milta hai. SIGNUP: app kholo > Sign up > username (3-20 harf, chhote harf/number/._) + password (kam az kam 6) > account ban gaya, phone number nahi chahiye. Login username+password se. CHAT SHURU: upar search mein dost ka username likho > naam par tap > message likho > send. MESSAGE: text, photo (attach 📎), video (🎥 record 1 minute tak ya gallery), voice (mic dabaa kar bolo, 60 second), document/PDF, location/live location, emoji/stickers, poll banana. MESSAGE OPTIONS: message par long-press karo: reply, reaction ❤️, edit (15 minute ke andar), delete for everyone, forward, star, copy, remind me, report. Chat list mein pin (max 3), archive, mute bhi hota hai. CALL: chat kholo > upar phone icon audio call, video icon video call. Dono online hon aur app khuli ho tabhi call lagti hai. Screen sharing website/computer par video call mein 🖥️ button se hoti hai. GROUP: upar 👥 button > group ka naam > members chuno > ban gaya. @all likhne se sab ko mention hota hai. CHANNEL: channels section se apna channel banao, post karo, log subscribe karte hain. COMMUNITY: groups ko ek jagah jodne ke liye hai, announcement bhi hota hai. STATUS: neeche Updates tab > Status section mein 'My status +' ya 'Naya status lagao' par tap > text/photo/video (1 minute tak) lagao, 24 ghante rehta hai. Sab ke status bhi Updates tab mein hain, chat list mein photo par hara ring tap karne se bhi status khulta hai. Apna status dekhna aur kis kis ne dekha: Updates tab mein 'My status 👁️' par tap, neeche viewers ki list photo/naam/time ke saath. Wahan se delete bhi hota hai. Status privacy: sab ko / chune hue ko / kuch se chhupao. DP/PROFILE: Settings > Photo badlo > photo chuno, foran lag jati hai. Naam aur about bhi Settings se badlo. SETTINGS (gear ⚙️): Profile, Privacy (online/last seen/profile photo chhupana), Notifications sound, Appearance (dark/light mode, wallpaper, font size), Blocked users, Storage (local data size, cache saaf), Subscription, Password badlo, Accounts switch, About. LOGOUT: Settings ke neeche laal 'Logout karein' button. BLOCK/REPORT: chat info se block ya report karo, wajah chuno. 30 reports par account 10 din band, 50 par 1 month band. BLUE TICK 🔵: maniuk1ns aur mmdhadmin ko permanent blue tick hai. PREMIUM ⭐ badge subscription walon ko milta hai. SUBSCRIPTION: Settings > Subscription > Monthly Rs 299 ya Yearly Rs 2,999 chuno > 'Subscription buy karein' dabao > admin @mmdhadmin ki chat khulegi > payment ka tareeqa poochho > payment ke baad admin premium de dega, badge lag jayega aur AI tez chalega. OFFLINE: chats phone ki local storage mein save hoti hain. Pehla login internet se lazmi hai, phir bina internet app khulti hai, purani chats dikhti hain, offline message 🕐 queue mein rehta hai aur internet aate hi khud chala jata hai. EXTRAS: Saved Messages apne notes ke liye, folders (Sab/Groups/Channels/Unread), scheduled message, view-once photo, disappearing messages 24 ghante/7 din/90 din, QR code se profile share, multi-account switch (password dobara likhna parta hai, safety ke liye), 1-to-1 text end-to-end encrypted 🔒. MASLAY: DP na lage to app band karke dobara kholo, Settings > Photo badlo, JPG/PNG photo chuno. Status na show ho to Updates tab kholo, app refresh karo, privacy check karo. Call na lage to dono online + app khuli + mic/camera permission Allow karo. Message na jaye to internet check karo, offline queue internet par khud jayega. Login masla ho to username/password sahi likho. AI server busy bole to thodi der baad poochho ya subscription lo. ADMIN/SUPPORT: @mmdhadmin blue tick wala admin hai, subscription aur madad ke liye usi ko message karo. Jo baat is guide mein na ho, invent mat karo; saaf keh do ye mujhe nahi pata, admin @mmdhadmin se poochh lein 😊."};
     const msgs = [sys, ...hist.slice(-12)];
     const promptText = msgs.map(m => (m.role === "system" ? m.content : m.role + ": " + m.content)).join("\n").slice(-3500);
     // Sequential fallback: ek API jawab na de to doosri, phir teesri... ek ek karke.
@@ -5040,7 +5051,7 @@ function initApp() {
 
   /* Bridge for additive launch pack (v2.9) */
   window.MMDH = {db, auth, usersCache, toast, openChat, openGroup, sendPayload, chatIdFor,
-    openSettings, renderChatListFromCache,
+    openSettings, renderChatListFromCache, renderStatusRow, openStatusViewer, openStatusComposer, openChannel, myActiveStatus,
     get me(){ return me; }, get activeChat(){ return activeChat; },
     get myChats(){ return myChats; }, get statusViewingUid(){ return statusViewingUid; }};
 }
@@ -5188,12 +5199,12 @@ function injectSettings(){const modal=$("settingsModal");if(!modal||$("proSettin
  (async()=>{let txt="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();txt="App data takreeban "+((e.usage||0)/1048576).toFixed(1)+" MB"}}catch(e){}
   const chats=cacheChats();const msgs=chats.reduce((a,c)=>a+((c.messages||[]).length),0);txt+=(txt?" · ":"")+chats.length+" chats, "+msgs+" messages is phone par save";const el=sec.querySelector("#proStorageInfo");if(el)el.textContent=txt})();
  /* about version professional */
- const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.3.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
+ const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.4.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
 setInterval(injectSettings,1200);
 })();
 </script>
 <script>
-/* ===== MMDH Chat v3.3.0 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
+/* ===== MMDH Chat v3.4.0 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
@@ -5254,6 +5265,10 @@ body.chat-open-nav #waNav{display:none!important}
 .wa-row b{display:block;font-size:16px;font-weight:600}
 .wa-row small{color:var(--muted);font-size:13px}
 .wa-sec{padding:18px 18px 6px;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+#waNav .ndot{position:absolute;top:2px;right:calc(50% - 24px);width:10px;height:10px;border-radius:50%;background:#25d366;border:2px solid var(--panel);box-sizing:border-box}
+.up-sec-head{display:flex;align-items:center;justify-content:space-between}
+.up-sec-head button{background:none;border:none;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;padding:2px 0;text-transform:none;letter-spacing:0}
+#panelUpdates #statusRow{display:flex;gap:14px;padding:8px 16px 12px;overflow-x:auto;border-bottom:1px solid rgba(128,128,128,.14)}
 #youCover{height:150px;background:radial-gradient(600px 220px at 20% 0%,#1d7a5f 0%,#0e4d3a 55%,#0a3527 100%);position:relative;overflow:hidden}
 #youCover:before{content:"💬 📞 ✨ 🎥 ⭐ 💚 📷 🎧";position:absolute;inset:14px;font-size:26px;opacity:.35;letter-spacing:26px;line-height:2.1;transform:rotate(-4deg)}
 #youCover .cov-btns{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:2}
@@ -5630,7 +5645,7 @@ async function cloudBackupScreen(){
   <button id="cbDel" style="${btn2Style}">🗑️ Cloud backup delete karo</button>`);
  body.querySelector("#cbUp").onclick=async()=>{
   try{const cache=JSON.parse(localStorage.getItem("mmdh-offline-cache-v1")||"null");
-   const payload={at:Date.now(),version:"3.3.0",chats:(cache&&cache.chats||[]).length,
+   const payload={at:Date.now(),version:"3.4.0",chats:(cache&&cache.chats||[]).length,
     data:JSON.stringify({cache,quickReplies:LS.get("mmdh-quick-replies",null),favorites:LS.get("mmdh-favorites",[]),broadcasts:LS.get("mmdh-broadcasts",[]),events:LS.get("mmdh-events",[])})};
    if(payload.data.length>4500000){toast2("⚠️ Backup bohat bara hai — pehle purani media chats saaf karein");return}
    await db().ref(`users/${me().uid}/cloudBackup`).set(payload);
@@ -5817,9 +5832,9 @@ function helpScreen(){
 }
 async function updatesScreen(){
  const body=modal("🔄 App updates","<p style='color:var(--muted)'>Check ho raha hai...</p>");
- let latest="3.3.0";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
- body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.3.0</b><br>Latest version: <b>${esc(latest)}</b></p>
- ${latest!=="3.3.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
+ let latest="3.4.0";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
+ body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.4.0</b><br>Latest version: <b>${esc(latest)}</b></p>
+ ${latest!=="3.4.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
  <p style="color:var(--muted);font-size:13.5px;line-height:1.65">Har upgrade app mein khud automatic aa jata hai — naya APK dobara lagane ki zaroorat nahi.</p>
  <button id="updDl" style="${btn2Style}">📱 Android app download</button>`;
  const go=body.querySelector("#updGo");if(go)go.onclick=()=>location.reload();
@@ -5865,7 +5880,7 @@ function statusPrivacyScreen(){
  const body=modal("👁️ Status privacy",`
  <p style="color:var(--muted);line-height:1.65;font-size:14px">Status lagate waqt chunein ke kon dekhe: sab ko, kuch se chhupao, ya sirf chune hue log.</p>
  <button id="spOpen" style="${btnStyle}">Status lagao / privacy chuno</button>`);
- body.querySelector("#spOpen").onclick=()=>{closeModal();const b=$("myStatusItem");if(b)b.click();else toast2("Chat list ke upar My status par tap karein")};
+ body.querySelector("#spOpen").onclick=()=>{closeModal();if(M()&&M().openStatusComposer)M().openStatusComposer();else{showTab("updates");const b=$("myStatusItem");if(b)b.click()}};
 }
 
 /* ---------- panels: Updates / Communities / Calls / You ---------- */
@@ -5875,26 +5890,52 @@ function panel(id,title,html){
  p.innerHTML=`<div class="ph"><h2>${title}</h2></div><div class="pbody">${html}</div>`;
  return p;
 }
+function unseenStatusCount(){
+ if(!M()||!me()||LS.get("mmdh-waParStatus",false))return 0;
+ let seen={};try{seen=JSON.parse(localStorage.getItem("mmdh-status-seen")||"{}")}catch(e){}
+ const myName=(me().username||"").toLowerCase();let n=0;
+ M().usersCache.forEach((u,uid)=>{
+  if(uid===me().uid||!u.statusPost||!u.statusPost.time||u.statusPost.time<=Date.now()-864e5)return;
+  const pv=u.statusPost.privacy||{mode:"everyone",users:[]};
+  if(pv.mode==="hide"&&(pv.users||[]).includes(myName))return;
+  if(pv.mode==="only"&&!(pv.users||[]).includes(myName))return;
+  if(!(seen[uid]>=u.statusPost.time))n++;
+ });
+ return n;
+}
 function updatesPanel(){
- const users=[];if(M())M().usersCache.forEach((u,uid)=>{if(u.statusPost&&u.statusPost.time>Date.now()-864e5)users.push({uid,u})});
  const channels=[];if(M())M().usersCache.forEach((u,uid)=>{if(u.channel&&u.channel.name)channels.push({uid,u})});
+ channels.sort((a,b)=>{
+  const lt=x=>Math.max(0,...Object.values(x.u.channel.posts||{}).map(p=>(p&&p.time)||0));
+  return lt(b)-lt(a);
+ });
+ const mine=me()&&me().statusPost&&me().statusPost.time>Date.now()-864e5;
  const p=panel("panelUpdates","Updates",`
-  <div class="wa-sec">Status</div>
-  <div class="wa-row" id="upMyStatus"><span class="ric">➕</span><span class="grow"><b>My status</b><small>Status lagao ya dekho ke kis kis ne dekha</small></span></div>
-  ${users.filter(x=>!me()||x.uid!==me().uid).map(({uid,u})=>`
-   <div class="wa-row" data-up-status="${esc(uid)}"><span class="ric">🟢</span><span class="grow"><b>${esc(u.displayName||u.username)}</b>
-   <small>@${esc(u.username)} · ${new Date(u.statusPost.time).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</small></span></div>`).join("")||'<p style="color:var(--muted);padding:6px 18px">Abhi kisi ka status nahi hai.</p>'}
+  <div class="wa-sec up-sec-head"><span>Status</span><button type="button" id="upStatusPrivacyBtn">Privacy</button></div>
+  <div id="statusRow" class="up-status-row"></div>
+  <div class="wa-row" id="upAddStatus"><span class="ric">➕</span><span class="grow"><b>Naya status lagao</b><small>Text, photo ya video · 24 ghante rahega</small></span></div>
+  ${mine?`<div class="wa-row" id="upMyStatusView"><span class="ric">👁️</span><span class="grow"><b>Mera status</b><small>Dekho ke kis kis ne dekha</small></span></div>`:""}
+  <div class="wa-row" id="upStatusPrivacy"><span class="ric">👁️</span><span class="grow"><b>Status privacy</b><small>Sab ko, kuch se chhupao, ya sirf chune hue ko</small></span></div>
   <div class="wa-sec">Channels</div>
-  ${channels.map(({uid,u})=>`<div class="wa-row" data-up-chan="${esc(uid)}"><span class="ric">📢</span><span class="grow"><b>${esc(u.channel.name)}</b><small>@${esc(u.username)} ka channel</small></span></div>`).join("")||'<p style="color:var(--muted);padding:6px 18px">Abhi koi channel nahi hai.</p>'}
-  <div class="wa-row" id="upNewChan"><span class="ric">➕</span><span class="grow"><b>Channel banao</b><small>Apna channel shuru karo</small></span></div>`);
- p.querySelector("#upMyStatus").onclick=()=>{showTab("chats");const b=$("myStatusItem");if(b)b.click()};
- p.querySelectorAll("[data-up-status]").forEach(r=>r.onclick=()=>{showTab("chats");
-   const items=document.querySelectorAll("#statusRow .status-item");let done=false;
-   items.forEach(it=>{if(!done&&it.textContent.includes((M().usersCache.get(r.dataset.upStatus)||{}).displayName||"@@")){it.click();done=true}});
-   if(!done)toast2("Status chat list ke upar wali row se khulega")});
- p.querySelectorAll("[data-up-chan]").forEach(r=>r.onclick=()=>{const c=(M().myChats||[]).find(x=>x.isChannel&&x.peerUid===r.dataset.upChan);
-   showTab("chats");if(c){const el=document.querySelector(`#chatList [data-chat="${c.chatId}"]`);if(el)el.click()}else toast2("Channel chat list mein milega")});
- p.querySelector("#upNewChan").onclick=()=>{showTab("chats");const b=$("newChannelBtn");if(b)b.click()};
+  ${channels.map(({uid,u})=>{
+    const posts=Object.values(u.channel.posts||{}).sort((a,b)=>((b&&b.time)||0)-((a&&a.time)||0));
+    const last=posts[0]||null;
+    const subs=Object.keys(u.channel.subscribers||{}).length;
+    return `<div class="wa-row" data-up-chan="${esc(uid)}"><span class="ric">📢</span><span class="grow"><b>${esc(u.channel.name)}</b><small>${last?esc(String(last.text||"").slice(0,70)):"@"+esc(u.username||"")+" ka channel"}${subs?" · "+subs+" subscribers":""}</small></span>${last&&last.time?`<small style="color:var(--muted)">${new Date(last.time).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</small>`:""}</div>`;
+  }).join("")||'<p style="color:var(--muted);padding:6px 18px">Abhi koi channel nahi hai.</p>'}
+  <div class="wa-row" id="upNewChan"><span class="ric">➕</span><span class="grow"><b>Channel banao</b><small>Apna channel shuru karo</small></span></div>
+  <div style="height:26px"></div>`);
+ if(M()&&M().renderStatusRow)M().renderStatusRow();
+ if(LS.get("mmdh-waParStatus",false))p.querySelectorAll("[data-status-uid]").forEach(el=>el.style.display="none");
+ p.querySelector("#upAddStatus").onclick=()=>{if(M()&&M().openStatusComposer)M().openStatusComposer()};
+ const mv=p.querySelector("#upMyStatusView");
+ if(mv)mv.onclick=()=>{if(M()&&M().openStatusViewer&&me())M().openStatusViewer(me().uid)};
+ p.querySelector("#upStatusPrivacy").onclick=statusPrivacyScreen;
+ p.querySelector("#upStatusPrivacyBtn").onclick=statusPrivacyScreen;
+ p.querySelectorAll("[data-up-chan]").forEach(r=>r.onclick=()=>{
+   if(M()&&M().openChannel)M().openChannel(r.dataset.upChan);
+   else toast2("Channel abhi load nahi hua, thodi der baad try karein")});
+ p.querySelector("#upNewChan").onclick=()=>{const b=$("newChannelBtn");if(b)b.click()};
 }
 function communitiesPanel(){
  const comms=(M()&&M().myChats||[]).filter(c=>c.isCommunity);
@@ -5967,7 +6008,7 @@ function youPanel(){
   ${row("🔄","App updates","Version check karo","updates")}
   ${row("🔀","Accounts Center","Account switch karo","accounts")}
   ${me()&&me().username==="mmdhadmin"?row("🛠️","Admin Panel","Users, premium, reports","admin"):""}
-  ${row("ℹ️","About","MMDH Chat v3.3.0 · MMDH","about")}
+  ${row("ℹ️","About","MMDH Chat v3.4.0 · MMDH","about")}
   <div class="wa-row" data-you="logout"><span class="ric">🚪</span><span class="grow"><b style="color:#f15c6d">${T("logout")}</b><small>Is device se logout karo</small></span></div>
   </div><div style="height:30px"></div>`);
  p.querySelector(".ph").style.display="none";
@@ -6006,7 +6047,7 @@ function youPanel(){
   language:languageScreen,help:helpScreen,invite:inviteFriend,updates:updatesScreen,
   accounts:()=>{closeModal();openSettingsSection("Accounts")},
   admin:adminPanel,
-  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.3.0</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
+  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.4.0</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
    Username chat · Calls · Status · Groups · Channels · MMDH AI<br>Support: app mein @mmdhadmin<br>
    <a href="privacy.html" target="_blank" style="color:var(--accent)">Privacy Policy</a> · <a href="terms.html" target="_blank" style="color:var(--accent)">Terms</a></p>`),
   logout:()=>{if(confirm("Logout karna hai?")){const b=$("setLogoutBtn");if(b)b.click();else location.reload()}}
@@ -6048,7 +6089,7 @@ function buildHome(){
   document.body.appendChild(menu);
   top.querySelector("#waMenuBtn").onclick=e=>{e.stopPropagation();menu.classList.toggle("open")};
   document.addEventListener("click",e=>{if(!menu.contains(e.target))menu.classList.remove("open")});
-  top.querySelector("#waCamBtn").onclick=()=>{const b=$("myStatusItem");if(b)b.click();else toast2("Status lagane ke liye My status par tap karein")};
+  top.querySelector("#waCamBtn").onclick=()=>{showTab("updates");const b=$("myStatusItem");if(b)b.click();else if(M()&&M().openStatusComposer)M().openStatusComposer()};
   menu.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{
    menu.classList.remove("open");const k=b.dataset.menu;
    if(k==="group")$("newGroupBtn")&&$("newGroupBtn").click();
@@ -6079,7 +6120,7 @@ function buildHome(){
  if(!$("waNav")){
   const nav=document.createElement("nav");nav.id="waNav";
   nav.innerHTML=[["chats","💬"],["updates","⭕"],["communities","👥"],["calls","📞"],["you","👤"]]
-   .map(([t,ic])=>`<button type="button" data-tab="${t}" class="${t==="chats"?"sel":""}"><span class="ic">${ic}</span><span data-i18n="${t}">${T(t)}</span>${t==="chats"?'<span class="nbadge" id="waUnreadBadge" style="display:none"></span>':""}</button>`).join("");
+   .map(([t,ic])=>`<button type="button" data-tab="${t}" class="${t==="chats"?"sel":""}"><span class="ic">${ic}</span><span data-i18n="${t}">${T(t)}</span>${t==="chats"?'<span class="nbadge" id="waUnreadBadge" style="display:none"></span>':t==="updates"?'<span class="ndot" id="waStatusDot" title="Naya status" style="display:none"></span>':""}</button>`).join("");
   document.body.appendChild(nav);
   nav.querySelectorAll("button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
  }
@@ -6095,20 +6136,22 @@ setInterval(()=>{
  const unread=chats.reduce((a,c)=>a+(c.unread||0),0);
  const badge=$("waUnreadBadge");
  if(badge){badge.style.display=unread?"":"none";badge.textContent=unread>99?"99+":unread}
+ const sdot=$("waStatusDot");
+ if(sdot)sdot.style.display=(loggedIn&&unseenStatusCount()>0)?"":"none";
  const chip=document.querySelector('#folderChips [data-folder="unread"]');
  if(chip)chip.childNodes[0].textContent=T("unread")+(unread?" ("+unread+")":"")+" ";
  if(loggedIn&&!$("waTop"))buildHome();
 },900);
 buildHome();applyAccessibility();
-window.__mmdhLaunch2={showTab,broadcastScreen,eventsScreen,linkedDevices,adminPanel,groupAdminScreen,paymentScreen,cloudBackupScreen};
+window.__mmdhLaunch2={showTab,updatesPanel,unseenStatusCount,broadcastScreen,eventsScreen,linkedDevices,adminPanel,groupAdminScreen,paymentScreen,cloudBackupScreen};
 })();
 
 </script>
 <script>
-/* ===== MMDH Chat v3.3.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
+/* ===== MMDH Chat v3.4.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
 (function(){
 "use strict";
-const VER="3.3.0";
+const VER="3.4.0";
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -6570,8 +6613,8 @@ function statusPrivacyPage(){
    const seg=document.querySelector("#statusPrivacy");if(seg)seg.querySelectorAll("button").forEach(b=>b.classList.toggle("sel",b.dataset.v===mode));
    const inp=$("statusPrivacyUsers");if(inp)inp.value=users;
    toast("✅ Status privacy save ho gayi")};
- $("csSpOpen").onclick=()=>{close();const nav=document.querySelector('#waNav [data-tab="chats"]');if(nav)nav.click();
-   const b=$("myStatusItem");if(b)b.click();else toast("Chat list ke upar My status par tap karein")};
+ $("csSpOpen").onclick=()=>{close();const nav=document.querySelector('#waNav [data-tab="updates"]');if(nav)nav.click();
+   const b=$("myStatusItem");if(b)b.click();else if(M()&&M().openStatusComposer)M().openStatusComposer()};
 }
 function blockedPage(){
  const m=me()||{};const ids=Object.keys(m.blocked||{});
@@ -7179,7 +7222,7 @@ window.__mmdhCleanSettings={open:openClean,openRoute,version:VER};
 
 </script>
 <script>
-/* ===== MMDH Chat v3.3.0 — Linked Devices asal flow (QR/code + approve) =====
+/* ===== MMDH Chat v3.4.0 — Linked Devices asal flow (QR/code + approve) =====
    Design (backend/custom-token nahi hai, maujooda Firebase rules ke andar):
    - Naya device ek arzi (temporary) account "linkXXXXXXXX" banata hai, apni
      ECDH public key + device info us profile mein rakhta hai, 8-digit code
