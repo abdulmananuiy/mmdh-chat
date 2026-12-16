@@ -911,7 +911,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v2.3.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v2.3.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v2.3.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.2.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.3.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -1048,7 +1048,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "3.2.0";
+  const APP_VERSION = "3.3.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
@@ -1478,6 +1478,14 @@ function initApp() {
 
   /* ---------- Session ---------- */
   auth.onAuthStateChanged(async user => {
+    /* Linked-device arzi account: app mein na ghuso, link panel hi rahe */
+    if (user && /^link\d{8}@mmdhchat\.app$/.test(user.email || "") &&
+        sessionStorage.getItem("mmdh-link-pending")) {
+      me = null;
+      $("app").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
+      return;
+    }
     clearListeners();
     if (user) await loadIdbCache(user.uid);
     activeChat = null;
@@ -1828,7 +1836,7 @@ function initApp() {
 
 
   /* ---------- Sab Users (contacts list) ---------- */
-  const isTestUsername = un => /^(test|v13test|statustest|offtest|off2test|dptest)/i.test(String(un||""));
+  const isTestUsername = un => /^(test|v13test|statustest|offtest|off2test|dptest|link\d{8}$)/i.test(String(un||""));
   let showAllUsers = false;
   function renderAllUsers() {
     const box = $("allUsersList"); if (!box) return;
@@ -5180,12 +5188,12 @@ function injectSettings(){const modal=$("settingsModal");if(!modal||$("proSettin
  (async()=>{let txt="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();txt="App data takreeban "+((e.usage||0)/1048576).toFixed(1)+" MB"}}catch(e){}
   const chats=cacheChats();const msgs=chats.reduce((a,c)=>a+((c.messages||[]).length),0);txt+=(txt?" · ":"")+chats.length+" chats, "+msgs+" messages is phone par save";const el=sec.querySelector("#proStorageInfo");if(el)el.textContent=txt})();
  /* about version professional */
- const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.2.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
+ const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.3.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
 setInterval(injectSettings,1200);
 })();
 </script>
 <script>
-/* ===== MMDH Chat v3.2.0 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
+/* ===== MMDH Chat v3.3.0 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
@@ -5311,7 +5319,24 @@ function deviceInfo(){const ua=navigator.userAgent;
 async function registerSession(){
  if(!me()||!db())return;
  let sid=LS.get("mmdh-session-id","");if(!sid){sid="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);LS.set("mmdh-session-id",sid)}
- try{await db().ref(`users/${me().uid}/sessions/${sid}`).set({...deviceInfo(),lastSeen:Date.now()})}catch(e){}
+ const seenKey=me().uid+":"+sid;
+ try{
+  const ref=db().ref(`users/${me().uid}/sessions/${sid}`);
+  const cur=await ref.get();
+  if(!cur.exists()&&LS.get("mmdh-session-seen","")===seenKey){
+   /* ye device doosri jagah se logout (revoke) ho gaya — session dobara na banao */
+   LS.del("mmdh-session-id");LS.del("mmdh-session-seen");LS.del("mmdh-linked-device");
+   toast2("🔗 Ye device logout kar diya gaya hai");
+   setTimeout(()=>{const b=$("setLogoutBtn");if(b)b.click()},900);
+   return;
+  }
+  const prev=cur.val()||{};
+  await ref.set({...deviceInfo(),lastSeen:Date.now(),
+    linked:!!(prev.linked||LS.get("mmdh-linked-device",0)),
+    linkedAt:prev.linkedAt||LS.get("mmdh-linked-at",0)||undefined,
+    firstSeen:prev.firstSeen||Date.now()});
+  LS.set("mmdh-session-seen",seenKey);
+ }catch(e){}
 }
 setInterval(registerSession,20000);setTimeout(registerSession,3000);
 async function linkedDevices(){
@@ -5320,7 +5345,7 @@ async function linkedDevices(){
  const mySid=LS.get("mmdh-session-id","");
  const rows=Object.entries(sessions).sort((a,b)=>(b[1].lastSeen||0)-(a[1].lastSeen||0)).map(([id,s])=>`
   <div class="wa-row" style="padding:12px 4px"><span class="ric">${s.inApp?"📱":"💻"}</span><span class="grow"><b>${esc(s.kind||"Device")} ${id===mySid?'<small style="color:var(--accent)">· ye device</small>':""}</b>
-  <small>${s.inApp?"MMDH Chat app":"Website/browser"} · aakhri dafa ${s.lastSeen?new Date(s.lastSeen).toLocaleString():""}</small></span>
+  <small>${s.inApp?"MMDH Chat app":"Website/browser"}${s.linked?" · 🔗 linked device se login":""} · aakhri dafa ${s.lastSeen?new Date(s.lastSeen).toLocaleString():""}</small></span>
   ${id!==mySid?`<button data-revoke="${esc(id)}" style="${btn2Style}">Logout</button>`:""}</div>`).join("");
  const body=modal("🔗 Linked devices",`<p style="color:var(--muted);line-height:1.65;font-size:14px">Jin devices par aap ka account khula hai, wo yahan dikhte hain. Kisi device ko logout karne se wahan dobara login karna parega.</p>${rows||'<p style="color:var(--muted)">Abhi sirf ye device hai.</p>'}
  <button id="waRevokeAll" style="${btn2Style}">Sab doosre devices logout karo</button>`);
@@ -5328,14 +5353,11 @@ async function linkedDevices(){
  const all=body.querySelector("#waRevokeAll");if(all)all.onclick=async()=>{for(const id of Object.keys(sessions))if(id!==mySid)await db().ref(`users/${me().uid}/sessions/${id}`).remove();toast2("✅ Sab doosre devices logout ho gaye");linkedDevices()};
 }
 /* session revoked check: apni session delete ho jaye to logout */
-setInterval(async()=>{if(!me()||!db())return;const sid=LS.get("mmdh-session-id","");if(!sid)return;
- try{const s=await db().ref(`users/${me().uid}/sessions/${sid}`).get();
-  if(!s.exists()&&LS.get("mmdh-session-seen",0)){LS.del("mmdh-session-id");LS.del("mmdh-session-seen");toast2("🔗 Ye device logout kar diya gaya hai");setTimeout(()=>{const b=$("setLogoutBtn");if(b)b.click()},900)}
-  else if(s.exists())LS.set("mmdh-session-seen",1);}catch(e){}},30000);
+setInterval(registerSession,30000); /* revoke check registerSession ke andar hai */
 
 /* ---------- broadcast lists ---------- */
 function userPickerHtml(selected){
- const list=[];if(M())M().usersCache.forEach((u,uid)=>{if(me()&&uid!==me().uid&&u.username&&!/^(test|v13test|statustest|offtest|dptest)/i.test(u.username))list.push({uid,u})});
+ const list=[];if(M())M().usersCache.forEach((u,uid)=>{if(me()&&uid!==me().uid&&u.username&&!/^(test|v13test|statustest|offtest|dptest|link\d{8}$)/i.test(u.username))list.push({uid,u})});
  list.sort((a,b)=>(a.u.displayName||"").localeCompare(b.u.displayName||""));
  return list.map(({uid,u})=>`<label style="display:flex;gap:11px;align-items:center;padding:9px 4px;border-bottom:1px solid rgba(128,128,128,.08);cursor:pointer">
   <input type="checkbox" value="${esc(uid)}" data-un="${esc(u.username)}" data-name="${esc(u.displayName||u.username)}" ${selected&&selected.includes(uid)?"checked":""} style="width:19px;height:19px">
@@ -5608,7 +5630,7 @@ async function cloudBackupScreen(){
   <button id="cbDel" style="${btn2Style}">🗑️ Cloud backup delete karo</button>`);
  body.querySelector("#cbUp").onclick=async()=>{
   try{const cache=JSON.parse(localStorage.getItem("mmdh-offline-cache-v1")||"null");
-   const payload={at:Date.now(),version:"3.2.0",chats:(cache&&cache.chats||[]).length,
+   const payload={at:Date.now(),version:"3.3.0",chats:(cache&&cache.chats||[]).length,
     data:JSON.stringify({cache,quickReplies:LS.get("mmdh-quick-replies",null),favorites:LS.get("mmdh-favorites",[]),broadcasts:LS.get("mmdh-broadcasts",[]),events:LS.get("mmdh-events",[])})};
    if(payload.data.length>4500000){toast2("⚠️ Backup bohat bara hai — pehle purani media chats saaf karein");return}
    await db().ref(`users/${me().uid}/cloudBackup`).set(payload);
@@ -5651,7 +5673,7 @@ async function adminPanel(){
   const [us,rs,ss]=await Promise.all([db().ref("users").get(),db().ref("reports").get(),db().ref("subscriptions").get()]);
   const users=us.val()||{},reports=rs.val()||{},subs=ss.val()||{};
   const list=Object.entries(users).filter(([,u])=>u.username).sort((a,b)=>(b[1].online?1:0)-(a[1].online?1:0));
-  const real=list.filter(([,u])=>!/^(test|v13test|statustest|offtest|dptest)/i.test(u.username));
+  const real=list.filter(([,u])=>!/^(test|v13test|statustest|offtest|dptest|link\d{8}$)/i.test(u.username));
   const premium=Object.values(subs).filter(s=>s.until>Date.now()).length;
   body.innerHTML=`
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
@@ -5795,9 +5817,9 @@ function helpScreen(){
 }
 async function updatesScreen(){
  const body=modal("🔄 App updates","<p style='color:var(--muted)'>Check ho raha hai...</p>");
- let latest="3.2.0";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
- body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.2.0</b><br>Latest version: <b>${esc(latest)}</b></p>
- ${latest!=="3.2.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
+ let latest="3.3.0";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
+ body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.3.0</b><br>Latest version: <b>${esc(latest)}</b></p>
+ ${latest!=="3.3.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
  <p style="color:var(--muted);font-size:13.5px;line-height:1.65">Har upgrade app mein khud automatic aa jata hai — naya APK dobara lagane ki zaroorat nahi.</p>
  <button id="updDl" style="${btn2Style}">📱 Android app download</button>`;
  const go=body.querySelector("#updGo");if(go)go.onclick=()=>location.reload();
@@ -5945,7 +5967,7 @@ function youPanel(){
   ${row("🔄","App updates","Version check karo","updates")}
   ${row("🔀","Accounts Center","Account switch karo","accounts")}
   ${me()&&me().username==="mmdhadmin"?row("🛠️","Admin Panel","Users, premium, reports","admin"):""}
-  ${row("ℹ️","About","MMDH Chat v3.2.0 · MMDH","about")}
+  ${row("ℹ️","About","MMDH Chat v3.3.0 · MMDH","about")}
   <div class="wa-row" data-you="logout"><span class="ric">🚪</span><span class="grow"><b style="color:#f15c6d">${T("logout")}</b><small>Is device se logout karo</small></span></div>
   </div><div style="height:30px"></div>`);
  p.querySelector(".ph").style.display="none";
@@ -5984,7 +6006,7 @@ function youPanel(){
   language:languageScreen,help:helpScreen,invite:inviteFriend,updates:updatesScreen,
   accounts:()=>{closeModal();openSettingsSection("Accounts")},
   admin:adminPanel,
-  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.2.0</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
+  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.3.0</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
    Username chat · Calls · Status · Groups · Channels · MMDH AI<br>Support: app mein @mmdhadmin<br>
    <a href="privacy.html" target="_blank" style="color:var(--accent)">Privacy Policy</a> · <a href="terms.html" target="_blank" style="color:var(--accent)">Terms</a></p>`),
   logout:()=>{if(confirm("Logout karna hai?")){const b=$("setLogoutBtn");if(b)b.click();else location.reload()}}
@@ -6083,10 +6105,10 @@ window.__mmdhLaunch2={showTab,broadcastScreen,eventsScreen,linkedDevices,adminPa
 
 </script>
 <script>
-/* ===== MMDH Chat v3.2.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
+/* ===== MMDH Chat v3.3.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
 (function(){
 "use strict";
-const VER="3.2.0";
+const VER="3.3.0";
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -6226,7 +6248,7 @@ async function openAdminChat(text){
  if(text){const inp=$("msgInput");if(inp){inp.value=text;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.focus()}}
 }
 function userList(){const list=[];const uc=M()&&M().usersCache;
- if(uc)uc.forEach((u,uid)=>{if(me()&&uid!==me().uid&&u.username&&!/^(test|v13test|statustest|offtest|dptest)/i.test(u.username))list.push({uid,u})});
+ if(uc)uc.forEach((u,uid)=>{if(me()&&uid!==me().uid&&u.username&&!/^(test|v13test|statustest|offtest|dptest|link\d{8}$)/i.test(u.username))list.push({uid,u})});
  list.sort((a,b)=>(a.u.displayName||a.u.username).localeCompare(b.u.displayName||b.u.username));return list}
 function pickerHtml(selected){const list=userList();
  return list.map(({uid,u})=>`<label class="cs-pick"><input type="checkbox" value="${esc(uid)}" data-un="${esc(u.username)}" data-name="${esc(u.displayName||u.username)}" ${selected&&selected.includes(uid)?"checked":""}>
@@ -6305,7 +6327,7 @@ async function linkedPage(){
    <div style="font-size:74px;line-height:1">💻📱</div>
    <h3 style="margin:14px 0 4px">Doosre device par bhi MMDH Chat</h3>
    <div style="color:var(--muted)">${others.length} of 4 devices linked</div>
-   <div class="cs-note">Website ya app mein wahi username/password se login karein — chats khud sync ho jayengi. Har device yahan dikhega, kabhi bhi logout kar sakte hain.</div>
+   <div class="cs-note">Doosre device par login screen se 🔗 Linked device wala QR/code yahan approve karein — wahan password likhna nahi parega. Har device yahan dikhega, kabhi bhi logout kar sakte hain.</div>
   </div>
   <button class="cs-btn" id="csLinkDevice" style="background:#111b21;color:#fff;width:calc(100% - 40px)">Link a device</button>
   <div class="cs-sec">Ye device</div>
@@ -6313,7 +6335,7 @@ async function linkedPage(){
    <small>${mine&&mine.inApp?"MMDH Chat app":"Website/browser"}${mine&&mine.lastSeen?" · aakhri dafa "+new Date(mine.lastSeen).toLocaleString():""}</small></span></div>
   <div class="cs-sec">Linked devices</div>
   ${others.length?others.map(([id,s])=>`<div class="cs-row" style="cursor:default"><span class="ic">${s.inApp?"📱":"💻"}</span>
-   <span class="grow"><b>${esc(s.kind||"Device")}</b><small>${s.inApp?"MMDH Chat app":"Website/browser"} · aakhri dafa ${s.lastSeen?new Date(s.lastSeen).toLocaleString():""}</small></span>
+   <span class="grow"><b>${esc(s.kind||"Device")}</b><small>${s.inApp?"MMDH Chat app":"Website/browser"}${s.linked?" · 🔗 linked device se login":""} · aakhri dafa ${s.lastSeen?new Date(s.lastSeen).toLocaleString():""}</small></span>
    <button class="cs-btn2" data-revoke="${esc(id)}" style="margin:0;padding:8px 14px">Logout</button></div>`).join("")
    :'<div class="cs-note">Abhi koi doosra device linked nahi hai.</div>'}
   ${others.length?'<button class="cs-btn2" id="csRevokeAll">Sab doosre devices logout karo</button>':""}`);
@@ -6324,38 +6346,75 @@ async function linkedPage(){
 function linkDevicePage(){
  const m=me()||{};
  render(head("Link a device")+`
-  <div class="cs-note">Doosre phone/computer par <b>abdulmananuiy.github.io/mmdh-chat</b> kholein ya MMDH Chat app lagayein, phir wahi username <b>@${esc(m.username||"")}</b> aur apna password likh kar login karein. Chats, groups aur status khud sync ho jayenge.</div>
-  <div class="cs-sec">QR scan karke kholo</div>
-  <div class="cs-note">Doosre device ke camera se neeche wala QR scan karein, website khul jayegi.</div>
-  <div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=340x340&data=${encodeURIComponent(location.origin+location.pathname)}" alt="QR" style="width:210px;height:210px;border-radius:16px;background:#fff;padding:8px"></div>
-  <div class="cs-sec">Code se link karo</div>
-  <div class="cs-note">Agar doosra device 8 number wala code dikhaye to yahan likhein. Note: abhi login username/password se hota hai — code sirf device pehchanne ke liye note ho jata hai, password phir bhi wahi lagega.</div>
+  <div class="cs-note">Doosre phone/computer par MMDH Chat kholein, login screen par <b>🔗 Linked device se login</b> dabayein. Wahan QR aur 8 number wala code aayega — yahan scan karein ya code likhein, phir Approve karein. Wahan password likhna nahi parega.</div>
+  <button class="cs-btn" id="csScanQr" style="background:#111b21;color:#fff;width:calc(100% - 40px)">📷 QR scan karo</button>
+  <div id="csScanBox" style="padding:0 20px"></div>
+  <div class="cs-sec">Ya code likho</div>
   <div style="display:flex;gap:6px;justify-content:center;padding:8px 20px">${Array.from({length:8},(_,i)=>`<input class="cs-code" data-i="${i}" maxlength="1" inputmode="numeric" style="width:36px;height:48px;text-align:center;font-size:21px;font-weight:800;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:var(--panel2);color:var(--text);outline:none">`).join("")}</div>
-  <button class="cs-btn" id="csCodeGo">Code confirm karo</button>
-  <button class="cs-btn2" id="csScanQr">📷 Is phone se QR scan karo</button>
-  <div id="csScanBox" style="padding:0 20px"></div>`);
+  <button class="cs-btn" id="csCodeGo">Device dekho</button>
+  <div id="csApproveBox"></div>`);
  const boxes=[...panel.querySelectorAll(".cs-code")];
- boxes.forEach((b,i)=>b.oninput=()=>{b.value=b.value.replace(/\D/g,"");if(b.value&&i<7)boxes[i+1].focus()});
+ boxes.forEach((b,i)=>{b.oninput=()=>{b.value=b.value.replace(/\D/g,"");if(b.value&&i<7)boxes[i+1].focus()};
+  b.onkeydown=e=>{if(e.key==="Backspace"&&!b.value&&i>0)boxes[i-1].focus()}});
+ async function showRequest(code){
+   const box=$("csApproveBox");
+   if(!window.__mmdhLinked){box.innerHTML='<div class="cs-note">Update load ho raha hai, app band karke dobara kholein.</div>';return}
+   box.innerHTML='<div class="cs-note">Device dhoondh raha hai...</div>';
+   try{
+     const found=await window.__mmdhLinked.fetchRequest(code);
+     if(!found){box.innerHTML='<div class="cs-note">❌ Ye code nahi mila. Naye device par code dekhein — code har 2 minute mein badal jata hai.</div>';return}
+     const req=found.req;
+     if(req.expiresAt<Date.now()){box.innerHTML='<div class="cs-note">⌛ Code expire ho gaya hai. Naye device par naya code aa gaya hoga, wo likhein.</div>';return}
+     const check=await window.__mmdhLinked.checkDigits(req.pubKey);
+     const d=req.device||{};
+     box.innerHTML=`
+      <div class="cs-card">
+       <div style="font-size:34px">${d.inApp?"📱":"💻"}</div>
+       <b style="font-size:17px">${esc(d.kind||"Naya device")}</b>
+       <div style="color:var(--muted)">${d.inApp?"MMDH Chat app":"Website/browser"} · code ${code.slice(0,4)}-${code.slice(4)}</div>
+       <div style="margin-top:8px">Check digits: <b>${check}</b> — naye device par bhi yehi digits hone chahiyein.</div>
+       <div style="color:var(--muted);margin-top:8px">Approve karne se is device par <b>@${esc(m.username||"")}</b> login ho jayega. Agar ye aap ka device nahi hai to approve na karein.</div>
+      </div>
+      <div class="cs-sec">Apna password likh kar approve karein</div>
+      <input class="cs-input" id="csLinkPass" type="password" autocomplete="current-password" placeholder="Account password">
+      <div class="cs-note">Password sirf is phone par check hota hai aur band (encrypted) ho kar naye device ko jata hai — plain kahin save nahi hota.</div>
+      <button class="cs-btn" id="csApproveGo">✅ Approve karo</button>`;
+     $("csApproveGo").onclick=async()=>{
+       const pw=$("csLinkPass").value;
+       if(!pw)return toast("Apna password likhein");
+       const btn=$("csApproveGo");btn.disabled=true;btn.textContent="Approve ho raha hai...";
+       try{
+         await window.__mmdhLinked.approve(code,pw);
+         toast("🎉 Device link ho gaya — wahan login ho jayega");
+         stack.pop();linkedPage();
+       }catch(e){
+         btn.disabled=false;btn.textContent="✅ Approve karo";
+         toast(e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"❌ Password ghalat hai":(e.message||"Approve nahi hua, dobara try karein"));
+       }
+     };
+   }catch(e){box.innerHTML='<div class="cs-note">❌ Device nahi mila, internet check karke dobara try karein.</div>'}
+ }
  $("csCodeGo").onclick=()=>{const code=boxes.map(b=>b.value).join("");
    if(code.length<8)return toast("Poora 8 number wala code likhein");
-   LS.set("mmdh-link-code",code);toast("✅ Code note ho gaya — doosre device par username/password se login karein")};
+   showRequest(code)};
  $("csScanQr").onclick=async()=>{
    const box=$("csScanBox");
-   if(!("BarcodeDetector" in window)||!navigator.mediaDevices){box.innerHTML='<div class="cs-note">Is phone/browser mein QR scan nahi hai — doosre device par website khol kar login karein.</div>';return}
+   if(!("BarcodeDetector" in window)||!navigator.mediaDevices){
+     box.innerHTML='<div class="cs-note">Is phone/browser mein QR scan nahi hai — neeche 8 number wala code likh dein, kaam waisa hi hoga.</div>';return}
    try{
      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
-     box.innerHTML='<video id="csScanVid" autoplay playsinline style="width:100%;border-radius:16px"></video><div class="cs-note">QR ko camera ke samne rakhein...</div>';
+     box.innerHTML='<video id="csScanVid" autoplay playsinline style="width:100%;border-radius:16px"></video><div class="cs-note">Naye device ka QR camera ke samne rakhein...</div>';
      const vid=$("csScanVid");vid.srcObject=stream;
      const det=new BarcodeDetector({formats:["qr_code"]});
      const stop=()=>stream.getTracks().forEach(t=>t.stop());
      const tick=async()=>{if(!document.body.contains(vid)){stop();return}
        try{const codes=await det.detect(vid);
-         if(codes.length){stop();const v=codes[0].rawValue||"";
-           box.innerHTML=`<div class="cs-card">QR mil gaya:<br><b>${esc(v)}</b></div>`;
-           if(/^https?:\/\//.test(v))window.open(v,"_blank");return}}catch(e){}
+         if(codes.length){const code=window.__mmdhLinked&&window.__mmdhLinked.parseCode(codes[0].rawValue);
+           if(code){stop();box.innerHTML="";boxes.forEach((b,i)=>b.value=code[i]);showRequest(code);return}
+           box.innerHTML='<div class="cs-note">Ye MMDH Chat ka link QR nahi hai. Naye device wala QR scan karein ya code likhein.</div>';stop();return}}catch(e){}
        setTimeout(tick,400)};
      tick();
-   }catch(e){box.innerHTML='<div class="cs-note">Camera ki ijazat nahi mili — phone settings se camera Allow karein.</div>'}};
+   }catch(e){box.innerHTML='<div class="cs-note">Camera ki ijazat nahi mili — phone settings se camera Allow karein, ya neeche code likh dein.</div>'}};
 }
 
 /* ---------- account ---------- */
@@ -7025,7 +7084,7 @@ async function adminPage(){
   const[us,rs,ss]=await Promise.all([db().ref("users").get(),db().ref("reports").get(),db().ref("subscriptions").get()]);
   const users=us.val()||{},reports=rs.val()||{},subs=ss.val()||{};
   const list=Object.entries(users).filter(([,u])=>u.username).sort((a,b)=>(b[1].online?1:0)-(a[1].online?1:0));
-  const real=list.filter(([,u])=>!/^(test|v13test|statustest|offtest|dptest)/i.test(u.username));
+  const real=list.filter(([,u])=>!/^(test|v13test|statustest|offtest|dptest|link\d{8}$)/i.test(u.username));
   const premium=Object.values(subs).filter(s=>s.until>Date.now()).length;
   render(head("Admin Panel")+`
    <div style="display:flex;gap:10px;flex-wrap:wrap;padding:12px 20px">
@@ -7116,6 +7175,310 @@ if(sm){sm.classList.remove("show","open");
  new MutationObserver(()=>{if(sm.classList.contains("show")||sm.classList.contains("open"))sm.classList.remove("show","open")})
   .observe(sm,{attributes:true,attributeFilter:["class"]});}
 window.__mmdhCleanSettings={open:openClean,openRoute,version:VER};
+})();
+
+</script>
+<script>
+/* ===== MMDH Chat v3.3.0 — Linked Devices asal flow (QR/code + approve) =====
+   Design (backend/custom-token nahi hai, maujooda Firebase rules ke andar):
+   - Naya device ek arzi (temporary) account "linkXXXXXXXX" banata hai, apni
+     ECDH public key + device info us profile mein rakhta hai, 8-digit code
+     aur QR (local generate, kisi bahir ki site ko code nahi jata) dikhata hai.
+   - Login wala phone code/QR se request dhoondhta hai, device + check digits
+     dikha kar Approve karta hai. Approve par account password is phone par
+     re-auth se check hota hai, phir naye device ki public key se AES-GCM
+     encrypt ho kar jata hai — password plain kabhi store/transfer nahi hota.
+   - Naya device decrypt karke account confirm dikhata hai, phir khud login
+     ho jata hai (password wahan likhna nahi parta) aur arzi account delete.
+   - Code 2 minute mein expire, phir khud naya code banta hai. */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const M=()=>window.MMDH||null, me=()=>(M()&&M().me)||null, db=()=>(M()&&M().db)||null, auth=()=>(M()&&M().auth)||null;
+function toast(m){if(M()&&M().toast)M().toast(m);else{const t=$("toast");if(t){t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3400)}}}
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const LINK_RE=/^link(\d{8})$/;
+
+/* ---------- QR encoder (Version 3, EC level M, byte mode, mask 0) ----------
+   Payload "MMDH-LINK:12345678" (18 bytes). Local banta hai taake link code
+   kisi teesri website ko na jaye. */
+const QR=(function(){
+ const EXP=new Uint8Array(512),LOG=new Uint8Array(256);
+ let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}
+ for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+ const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+ function rsGen(n){let p=[1];for(let i=0;i<n;i++){const q=new Array(p.length+1).fill(0);
+   for(let j=0;j<p.length;j++){q[j]^=mul(p[j],EXP[i]);q[j+1]^=p[j]}p=q}return p}
+ function rsEc(data,n){const g=rsGen(n),res=new Array(n).fill(0);
+   for(const d of data){const f=d^res.shift();res.push(0);
+     for(let i=0;i<n;i++)res[i]^=mul(g[i],f)}return res}
+ function codewords(text){
+   const bytes=[...new TextEncoder().encode(text)],bits=[];
+   const push=(v,l)=>{for(let i=l-1;i>=0;i--)bits.push((v>>i)&1)};
+   push(4,4);push(bytes.length,8);bytes.forEach(b=>push(b,8));
+   const cap=44*8;push(0,Math.min(4,cap-bits.length));
+   while(bits.length%8)bits.push(0);
+   const pads=[0xec,0x11];let pi=0;
+   while(bits.length<cap){push(pads[pi++%2],8)}
+   const data=[];for(let i=0;i<cap;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];data.push(v)}
+   return data.concat(rsEc(data,26));
+ }
+ function matrix(text){
+   const N=29,m=Array.from({length:N},()=>new Array(N).fill(-1));
+   const set=(r,c,v)=>{if(r>=0&&r<N&&c>=0&&c<N)m[r][c]=v};
+   function finder(r0,c0){for(let r=-1;r<8;r++)for(let c=-1;c<8;c++){
+     const v=(r>=0&&r<7&&(c===0||c===6))||(c>=0&&c<7&&(r===0||r===6))||(r>=2&&r<5&&c>=2&&c<5)?1:0;
+     set(r0+r,c0+c,v)}}
+   finder(0,0);finder(0,N-7);finder(N-7,0);
+   for(let i=8;i<N-8;i++){set(6,i,i%2?0:1);set(i,6,i%2?0:1)}
+   /* alignment pattern center (22,22) */
+   for(let r=-2;r<=2;r++)for(let c=-2;c<=2;c++)
+     set(22+r,22+c,Math.max(Math.abs(r),Math.abs(c))!==1?1:0);
+   set(N-8,8,1); /* dark module */
+   /* format info reserve */
+   for(let i=0;i<9;i++){if(m[8][i]<0)m[8][i]=0;if(m[i][8]<0)m[i][8]=0}
+   for(let i=0;i<8;i++){if(m[8][N-1-i]<0)m[8][N-1-i]=0;if(m[N-1-i][8]<0)m[N-1-i][8]=0}
+   /* data placement, mask 0: (row+col) even par flip */
+   const cw=codewords(text);let bit=0;const total=cw.length*8;
+   for(let col=N-1;col>0;col-=2){
+     if(col===6)col=5;
+     for(let i=0;i<N;i++){
+       const row=((col+1)&2)?i:N-1-i;
+       for(let k=0;k<2;k++){
+         const c=col-k;
+         if(m[row][c]<0){
+           let v=bit<total?(cw[bit>>3]>>(7-(bit&7)))&1:0;bit++;
+           if((row+c)%2===0)v^=1;
+           m[row][c]=v;
+         }
+       }
+     }
+   }
+   /* format bits: EC M (00) + mask 000, BCH, mask 0x5412 */
+   let d=0;let rem=d;
+   for(let i=0;i<10;i++)rem=(rem<<1)^(((rem>>9)&1)?0x537:0);
+   const fmt=((d<<10)|rem)^0x5412;
+   const fb=i=>(fmt>>i)&1;
+   const pos1=[[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+   pos1.forEach(([r,c],i)=>{m[r][c]=fb(14-i)});
+   for(let i=0;i<7;i++)m[N-1-i][8]=fb(14-i);
+   for(let i=0;i<8;i++)m[8][N-8+i]=fb(7-i);
+   return m;
+ }
+ function draw(canvas,text){
+   const m=matrix(text),N=m.length,quiet=4,scale=Math.max(4,Math.floor(canvas.width/(N+quiet*2)));
+   canvas.width=canvas.height=(N+quiet*2)*scale;
+   const ctx=canvas.getContext("2d");
+   ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.fillStyle="#111";
+   for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(m[r][c])ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
+ }
+ return {draw,matrix,codewords};
+})();
+
+/* ---------- crypto helpers ---------- */
+async function genKeys(){return crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"])}
+async function exportPub(k){return crypto.subtle.exportKey("jwk",k)}
+async function importPub(jwk){return crypto.subtle.importKey("jwk",jwk,{name:"ECDH",namedCurve:"P-256"},true,[])}
+async function sharedAes(priv,pubJwk){
+ const pub=await importPub(pubJwk);
+ return crypto.subtle.deriveKey({name:"ECDH",public:pub},priv,
+   {name:"AES-GCM",length:256},false,["encrypt","decrypt"]);}
+async function checkDigits(pubJwk){
+ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pubJwk.x+"."+pubJwk.y));
+ const n=new DataView(h).getUint32(0)%10000;
+ return String(n).padStart(4,"0");}
+function deviceInfo(){const ua=navigator.userAgent;
+ const kind=/Android/i.test(ua)?"Android phone":/iPhone|iPad/i.test(ua)?"iPhone/iPad":
+   /Windows/i.test(ua)?"Windows computer":/Mac/i.test(ua)?"Mac computer":"Web browser";
+ const inApp=!!(window.flutter_inappwebview||/MMDHChatApp/i.test(ua));
+ return {kind,inApp,ua:ua.slice(0,120)};}
+const randCode=()=>String(Math.floor(10000000+Math.random()*90000000));
+const randPass=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return b64(a.buffer).replace(/[+/=]/g,"x")};
+
+/* ---------- naya device: QR/code dikhao, approval ka intezaar ---------- */
+let linkState=null; /* {code,tempUid,tempPass,priv,pubJwk,timer,poll,expiresAt} */
+function panel(){
+ let p=$("linkPanel");
+ if(!p){p=document.createElement("div");p.id="linkPanel";
+  p.style.cssText="position:fixed;inset:0;z-index:200;background:var(--bg,#0b141a);color:var(--text,#e9edef);overflow-y:auto;display:none";
+  document.body.appendChild(p);}
+ return p;
+}
+function showPanel(html){const p=panel();p.innerHTML=`<div style="max-width:480px;margin:0 auto;padding:22px 22px 48px">${html}</div>`;p.style.display="block";return p}
+function hidePanel(){panel().style.display="none"}
+async function cleanupTemp(){
+ const s=linkState;if(!s)return;
+ clearInterval(s.timer);clearInterval(s.poll);
+ try{
+   if(auth()&&auth().currentUser&&auth().currentUser.uid===s.tempUid){
+     await db().ref("users/"+s.tempUid).remove().catch(()=>{});
+     await db().ref("usernames/link"+s.code).remove().catch(()=>{});
+     await auth().currentUser.delete().catch(()=>{});
+   }
+ }catch(e){}
+ sessionStorage.removeItem("mmdh-link-pending");
+ linkState=null;
+}
+async function startLinkLogin(){
+ if(!db()||!auth())return toast("Internet check karein, phir try karein");
+ if(me())return toast("Aap pehle se login hain");
+ showPanel(`<h2 style="margin:8px 0">🔗 Linked device se login</h2>
+  <p style="color:var(--muted);line-height:1.65">Code ban raha hai...</p>`);
+ for(let attempt=0;attempt<5;attempt++){
+  const code=randCode(),tempPass=randPass();
+  try{
+   const cred=await auth().createUserWithEmailAndPassword("link"+code+"@mmdhchat.app",tempPass);
+   const tempUid=cred.user.uid;
+   const keys=await genKeys(),pubJwk=await exportPub(keys.publicKey);
+   const expiresAt=Date.now()+120000;
+   sessionStorage.setItem("mmdh-link-pending",code);
+   await db().ref("users/"+tempUid).set({username:"link"+code,displayName:"Linked device",
+     online:false,lastSeen:Date.now(),
+     linkRequest:{code,pubKey:{kty:pubJwk.kty,crv:pubJwk.crv,x:pubJwk.x,y:pubJwk.y},
+       device:deviceInfo(),createdAt:Date.now(),expiresAt}});
+   await db().ref("usernames/link"+code).set(tempUid);
+   linkState={code,tempUid,tempPass,priv:keys.privateKey,pubJwk,expiresAt};
+   renderWaiting(await checkDigits(pubJwk));
+   linkState.poll=setInterval(pollApproval,2500);
+   linkState.timer=setInterval(tickCountdown,500);
+   return;
+  }catch(e){
+   if(e.code==="auth/email-already-in-use")continue;
+   showPanel(`<h2>🔗 Linked device se login</h2>
+    <p style="line-height:1.65">Code nahi ban saka — internet check karke dobara try karein.</p>
+    <button id="lkRetry" style="background:var(--accent,#25d366);border:none;border-radius:24px;padding:13px 24px;font-weight:800;cursor:pointer">Dobara try karo</button>
+    <button id="lkBack" style="background:none;border:1px solid rgba(128,128,128,.5);color:inherit;border-radius:24px;padding:12px 22px;font-weight:700;cursor:pointer;margin-left:8px">Wapas</button>`);
+   $("lkRetry").onclick=startLinkLogin;$("lkBack").onclick=hidePanel;
+   return;
+  }
+ }
+ toast("Code nahi ban saka, dobara try karein");hidePanel();
+}
+function renderWaiting(check){
+ const s=linkState;if(!s)return;
+ const p=showPanel(`
+  <button id="lkCancel" style="background:none;border:none;color:inherit;font-size:22px;cursor:pointer;padding:4px">←</button>
+  <h2 style="margin:6px 0 4px">🔗 Linked device se login</h2>
+  <p style="color:var(--muted);line-height:1.65">Apne login wale phone par <b>Settings &gt; Linked devices &gt; Link a device</b> kholein, phir ye QR scan karein ya code likhein. Password yahan likhna nahi parega.</p>
+  <div style="text-align:center;margin:18px 0"><canvas id="lkQr" width="280" height="280" style="border-radius:16px;max-width:80vw"></canvas></div>
+  <div style="text-align:center;font-size:34px;font-weight:800;letter-spacing:6px">${s.code.slice(0,4)}-${s.code.slice(4)}</div>
+  <p style="text-align:center;color:var(--muted)">Check digits: <b style="color:inherit">${check}</b> · phone par bhi yehi digits dikhne chahiyein</p>
+  <p style="text-align:center;color:var(--muted)" id="lkCount">Code 2:00 mein expire hoga, phir khud naya ban jayega</p>
+  <p style="text-align:center" id="lkStatus">⏳ Phone se approve honay ka intezaar hai...</p>`);
+ QR.draw($("lkQr"),"MMDH-LINK:"+s.code);
+ $("lkCancel").onclick=async()=>{await cleanupTemp();hidePanel();toast("Link login band kar diya")};
+}
+function tickCountdown(){
+ const s=linkState;if(!s)return;
+ const left=Math.max(0,Math.round((s.expiresAt-Date.now())/1000));
+ const el=$("lkCount");
+ if(el)el.textContent="Code "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+" mein expire hoga, phir khud naya ban jayega";
+ if(left<=0){const st=$("lkStatus");if(st)st.textContent="⌛ Code expire ho gaya, naya code ban raha hai...";
+   cleanupTemp().then(()=>startLinkLogin());}
+}
+async function pollApproval(){
+ const s=linkState;if(!s||!db())return;
+ try{
+  const okUid=(await db().ref("usernames/linkok"+s.code).get()).val();
+  if(!okUid)return;
+  const pair=[s.tempUid,okUid].sort().join("_");
+  const ap=(await db().ref("chats/"+pair+"/linkApproval").get()).val();
+  if(!ap||!ap.cipher)return;
+  clearInterval(s.poll);clearInterval(s.timer);
+  const aes=await sharedAes(s.priv,ap.pubKey);
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(ap.iv)},aes,unb64(ap.cipher));
+  const data=JSON.parse(new TextDecoder().decode(plain));
+  if(!data.username||!data.password)throw new Error("bad approval");
+  const p=showPanel(`
+   <h2 style="margin:8px 0">✅ Approve ho gaya</h2>
+   <p style="line-height:1.7">Is device par ye account login hoga:</p>
+   <div style="background:var(--panel2,#202c33);border-radius:16px;padding:18px;font-size:19px;font-weight:800">@${esc(data.username)}</div>
+   <p style="color:var(--muted);line-height:1.65">Agar ye aap ka account nahi hai to <b>Cancel</b> dabayein — kisi aur ne approve kiya hoga.</p>
+   <button id="lkGo" style="background:var(--accent,#25d366);color:#06281c;border:none;border-radius:24px;padding:14px 28px;font-weight:800;font-size:16px;cursor:pointer">Login karein</button>
+   <button id="lkNo" style="background:none;border:1px solid rgba(128,128,128,.5);color:inherit;border-radius:24px;padding:13px 24px;font-weight:700;cursor:pointer;margin-left:8px">Cancel</button>`);
+  $("lkNo").onclick=async()=>{await cleanupTemp();hidePanel();toast("Login cancel kar diya")};
+  $("lkGo").onclick=async()=>{
+   $("lkGo").disabled=true;$("lkGo").textContent="Login ho raha hai...";
+   const code=s.code,tempUid=s.tempUid;
+   try{
+     await cleanupTemp(); /* arzi account delete, phir asal login */
+     await auth().signInWithEmailAndPassword(data.username+"@mmdhchat.app",data.password);
+     LS.set("mmdh-linked-device",1);LS.set("mmdh-linked-at",Date.now());
+     /* approval ke nishan saaf karo (ab asal account se ijazat hai) */
+     try{await db().ref("usernames/linkok"+code).remove()}catch(e){}
+     try{const pair2=[tempUid,auth().currentUser.uid].sort().join("_");
+         await db().ref("chats/"+pair2+"/linkApproval").remove()}catch(e){}
+     hidePanel();toast("🎉 Linked device se login ho gaya");
+   }catch(e){
+     showPanel(`<h2>🔗 Login nahi hua</h2>
+      <p style="line-height:1.65">Password shayad badal gaya hai. Phone se dobara approve karein ya username/password se login karein.</p>
+      <button id="lkRetry2" style="background:var(--accent,#25d366);border:none;border-radius:24px;padding:13px 24px;font-weight:800;cursor:pointer">Dobara try karo</button>
+      <button id="lkBack2" style="background:none;border:1px solid rgba(128,128,128,.5);color:inherit;border-radius:24px;padding:12px 22px;font-weight:700;cursor:pointer;margin-left:8px">Wapas</button>`);
+     $("lkRetry2").onclick=startLinkLogin;$("lkBack2").onclick=hidePanel;
+   }
+  };
+ }catch(e){/* decrypt fail = ghalat approval, intezaar jaari rakho */
+   if(linkState&&!linkState.poll)linkState.poll=setInterval(pollApproval,2500);}
+}
+
+/* ---------- login wala phone: approve flow (clean settings se call) ---------- */
+async function fetchRequest(code){
+ const tempUid=(await db().ref("usernames/link"+code).get()).val();
+ if(!tempUid)return null;
+ const prof=(await db().ref("users/"+tempUid).get()).val();
+ if(!prof||!prof.linkRequest||prof.linkRequest.code!==code)return null;
+ return {tempUid,req:prof.linkRequest};
+}
+async function approve(code,password){
+ const m=me();if(!m)throw new Error("Pehle login karein");
+ const found=await fetchRequest(code);
+ if(!found)throw new Error("Ye code nahi mila — naye device par code dobara dekhein");
+ const {tempUid,req}=found;
+ if(req.expiresAt<Date.now())throw new Error("Code expire ho gaya hai — naye device par naya code aayega");
+ /* 4 se zyada linked devices nahi */
+ try{const sessions=(await db().ref("users/"+m.uid+"/sessions").get()).val()||{};
+   const mySid=LS.get("mmdh-session-id","");
+   const others=Object.keys(sessions).filter(id=>id!==mySid).length;
+   if(others>=4)throw new Error("Pehle se 4 devices linked hain — ek ko logout karke phir link karein");
+ }catch(e){if(/4 devices/.test(e.message))throw e}
+ /* password is phone par check (re-auth), plain kahin save nahi hota */
+ const cred=firebase.auth.EmailAuthProvider.credential(m.username+"@mmdhchat.app",password);
+ await auth().currentUser.reauthenticateWithCredential(cred);
+ const keys=await genKeys(),pubJwk=await exportPub(keys.publicKey);
+ const aes=await sharedAes(keys.privateKey,req.pubKey);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},aes,
+   new TextEncoder().encode(JSON.stringify({username:m.username,password,uid:m.uid,at:Date.now()})));
+ const pair=[tempUid,m.uid].sort().join("_");
+ await db().ref("chats/"+pair+"/linkApproval").set({
+   cipher:b64(cipher),iv:b64(iv),
+   pubKey:{kty:pubJwk.kty,crv:pubJwk.crv,x:pubJwk.x,y:pubJwk.y},
+   approvedBy:m.uid,at:Date.now()});
+ await db().ref("usernames/linkok"+code).set(m.uid);
+ return req;
+}
+
+/* ---------- login screen par button ---------- */
+function injectButton(){
+ const form=$("authForm");
+ if(!form||$("linkLoginBtn"))return;
+ const b=document.createElement("button");
+ b.id="linkLoginBtn";b.type="button";
+ b.textContent="🔗 Linked device se login (QR / code)";
+ b.style.cssText="width:100%;margin-top:12px;background:none;border:1.5px solid var(--accent,#25d366);color:var(--accent,#25d366);border-radius:24px;padding:13px 20px;font-weight:800;font-size:15.5px;cursor:pointer";
+ b.onclick=startLinkLogin;
+ form.appendChild(b);
+}
+const iv=setInterval(()=>{injectButton();if($("linkLoginBtn"))clearInterval(iv)},600);
+setTimeout(()=>clearInterval(iv),30000);
+
+window.__mmdhLinked={startLinkLogin,fetchRequest,approve,checkDigits,QR,
+  parseCode:v=>{const m=String(v||"").match(/MMDH-LINK:(\d{8})/)||String(v||"").match(/\b(\d{4})-?(\d{4})\b/);
+    return m?(m[2]?m[1]+m[2]:m[1]):null}};
 })();
 
 </script>
