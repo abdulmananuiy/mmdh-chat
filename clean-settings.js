@@ -1,7 +1,7 @@
-/* ===== MMDH Chat v3.2.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
+/* ===== MMDH Chat v3.3.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
 (function(){
 "use strict";
-const VER="3.2.0";
+const VER="3.3.0";
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -141,7 +141,7 @@ async function openAdminChat(text){
  if(text){const inp=$("msgInput");if(inp){inp.value=text;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.focus()}}
 }
 function userList(){const list=[];const uc=M()&&M().usersCache;
- if(uc)uc.forEach((u,uid)=>{if(me()&&uid!==me().uid&&u.username&&!/^(test|v13test|statustest|offtest|dptest)/i.test(u.username))list.push({uid,u})});
+ if(uc)uc.forEach((u,uid)=>{if(me()&&uid!==me().uid&&u.username&&!/^(test|v13test|statustest|offtest|dptest|link\d{8}$)/i.test(u.username))list.push({uid,u})});
  list.sort((a,b)=>(a.u.displayName||a.u.username).localeCompare(b.u.displayName||b.u.username));return list}
 function pickerHtml(selected){const list=userList();
  return list.map(({uid,u})=>`<label class="cs-pick"><input type="checkbox" value="${esc(uid)}" data-un="${esc(u.username)}" data-name="${esc(u.displayName||u.username)}" ${selected&&selected.includes(uid)?"checked":""}>
@@ -220,7 +220,7 @@ async function linkedPage(){
    <div style="font-size:74px;line-height:1">💻📱</div>
    <h3 style="margin:14px 0 4px">Doosre device par bhi MMDH Chat</h3>
    <div style="color:var(--muted)">${others.length} of 4 devices linked</div>
-   <div class="cs-note">Website ya app mein wahi username/password se login karein — chats khud sync ho jayengi. Har device yahan dikhega, kabhi bhi logout kar sakte hain.</div>
+   <div class="cs-note">Doosre device par login screen se 🔗 Linked device wala QR/code yahan approve karein — wahan password likhna nahi parega. Har device yahan dikhega, kabhi bhi logout kar sakte hain.</div>
   </div>
   <button class="cs-btn" id="csLinkDevice" style="background:#111b21;color:#fff;width:calc(100% - 40px)">Link a device</button>
   <div class="cs-sec">Ye device</div>
@@ -228,7 +228,7 @@ async function linkedPage(){
    <small>${mine&&mine.inApp?"MMDH Chat app":"Website/browser"}${mine&&mine.lastSeen?" · aakhri dafa "+new Date(mine.lastSeen).toLocaleString():""}</small></span></div>
   <div class="cs-sec">Linked devices</div>
   ${others.length?others.map(([id,s])=>`<div class="cs-row" style="cursor:default"><span class="ic">${s.inApp?"📱":"💻"}</span>
-   <span class="grow"><b>${esc(s.kind||"Device")}</b><small>${s.inApp?"MMDH Chat app":"Website/browser"} · aakhri dafa ${s.lastSeen?new Date(s.lastSeen).toLocaleString():""}</small></span>
+   <span class="grow"><b>${esc(s.kind||"Device")}</b><small>${s.inApp?"MMDH Chat app":"Website/browser"}${s.linked?" · 🔗 linked device se login":""} · aakhri dafa ${s.lastSeen?new Date(s.lastSeen).toLocaleString():""}</small></span>
    <button class="cs-btn2" data-revoke="${esc(id)}" style="margin:0;padding:8px 14px">Logout</button></div>`).join("")
    :'<div class="cs-note">Abhi koi doosra device linked nahi hai.</div>'}
   ${others.length?'<button class="cs-btn2" id="csRevokeAll">Sab doosre devices logout karo</button>':""}`);
@@ -239,38 +239,75 @@ async function linkedPage(){
 function linkDevicePage(){
  const m=me()||{};
  render(head("Link a device")+`
-  <div class="cs-note">Doosre phone/computer par <b>abdulmananuiy.github.io/mmdh-chat</b> kholein ya MMDH Chat app lagayein, phir wahi username <b>@${esc(m.username||"")}</b> aur apna password likh kar login karein. Chats, groups aur status khud sync ho jayenge.</div>
-  <div class="cs-sec">QR scan karke kholo</div>
-  <div class="cs-note">Doosre device ke camera se neeche wala QR scan karein, website khul jayegi.</div>
-  <div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=340x340&data=${encodeURIComponent(location.origin+location.pathname)}" alt="QR" style="width:210px;height:210px;border-radius:16px;background:#fff;padding:8px"></div>
-  <div class="cs-sec">Code se link karo</div>
-  <div class="cs-note">Agar doosra device 8 number wala code dikhaye to yahan likhein. Note: abhi login username/password se hota hai — code sirf device pehchanne ke liye note ho jata hai, password phir bhi wahi lagega.</div>
+  <div class="cs-note">Doosre phone/computer par MMDH Chat kholein, login screen par <b>🔗 Linked device se login</b> dabayein. Wahan QR aur 8 number wala code aayega — yahan scan karein ya code likhein, phir Approve karein. Wahan password likhna nahi parega.</div>
+  <button class="cs-btn" id="csScanQr" style="background:#111b21;color:#fff;width:calc(100% - 40px)">📷 QR scan karo</button>
+  <div id="csScanBox" style="padding:0 20px"></div>
+  <div class="cs-sec">Ya code likho</div>
   <div style="display:flex;gap:6px;justify-content:center;padding:8px 20px">${Array.from({length:8},(_,i)=>`<input class="cs-code" data-i="${i}" maxlength="1" inputmode="numeric" style="width:36px;height:48px;text-align:center;font-size:21px;font-weight:800;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:var(--panel2);color:var(--text);outline:none">`).join("")}</div>
-  <button class="cs-btn" id="csCodeGo">Code confirm karo</button>
-  <button class="cs-btn2" id="csScanQr">📷 Is phone se QR scan karo</button>
-  <div id="csScanBox" style="padding:0 20px"></div>`);
+  <button class="cs-btn" id="csCodeGo">Device dekho</button>
+  <div id="csApproveBox"></div>`);
  const boxes=[...panel.querySelectorAll(".cs-code")];
- boxes.forEach((b,i)=>b.oninput=()=>{b.value=b.value.replace(/\D/g,"");if(b.value&&i<7)boxes[i+1].focus()});
+ boxes.forEach((b,i)=>{b.oninput=()=>{b.value=b.value.replace(/\D/g,"");if(b.value&&i<7)boxes[i+1].focus()};
+  b.onkeydown=e=>{if(e.key==="Backspace"&&!b.value&&i>0)boxes[i-1].focus()}});
+ async function showRequest(code){
+   const box=$("csApproveBox");
+   if(!window.__mmdhLinked){box.innerHTML='<div class="cs-note">Update load ho raha hai, app band karke dobara kholein.</div>';return}
+   box.innerHTML='<div class="cs-note">Device dhoondh raha hai...</div>';
+   try{
+     const found=await window.__mmdhLinked.fetchRequest(code);
+     if(!found){box.innerHTML='<div class="cs-note">❌ Ye code nahi mila. Naye device par code dekhein — code har 2 minute mein badal jata hai.</div>';return}
+     const req=found.req;
+     if(req.expiresAt<Date.now()){box.innerHTML='<div class="cs-note">⌛ Code expire ho gaya hai. Naye device par naya code aa gaya hoga, wo likhein.</div>';return}
+     const check=await window.__mmdhLinked.checkDigits(req.pubKey);
+     const d=req.device||{};
+     box.innerHTML=`
+      <div class="cs-card">
+       <div style="font-size:34px">${d.inApp?"📱":"💻"}</div>
+       <b style="font-size:17px">${esc(d.kind||"Naya device")}</b>
+       <div style="color:var(--muted)">${d.inApp?"MMDH Chat app":"Website/browser"} · code ${code.slice(0,4)}-${code.slice(4)}</div>
+       <div style="margin-top:8px">Check digits: <b>${check}</b> — naye device par bhi yehi digits hone chahiyein.</div>
+       <div style="color:var(--muted);margin-top:8px">Approve karne se is device par <b>@${esc(m.username||"")}</b> login ho jayega. Agar ye aap ka device nahi hai to approve na karein.</div>
+      </div>
+      <div class="cs-sec">Apna password likh kar approve karein</div>
+      <input class="cs-input" id="csLinkPass" type="password" autocomplete="current-password" placeholder="Account password">
+      <div class="cs-note">Password sirf is phone par check hota hai aur band (encrypted) ho kar naye device ko jata hai — plain kahin save nahi hota.</div>
+      <button class="cs-btn" id="csApproveGo">✅ Approve karo</button>`;
+     $("csApproveGo").onclick=async()=>{
+       const pw=$("csLinkPass").value;
+       if(!pw)return toast("Apna password likhein");
+       const btn=$("csApproveGo");btn.disabled=true;btn.textContent="Approve ho raha hai...";
+       try{
+         await window.__mmdhLinked.approve(code,pw);
+         toast("🎉 Device link ho gaya — wahan login ho jayega");
+         stack.pop();linkedPage();
+       }catch(e){
+         btn.disabled=false;btn.textContent="✅ Approve karo";
+         toast(e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"❌ Password ghalat hai":(e.message||"Approve nahi hua, dobara try karein"));
+       }
+     };
+   }catch(e){box.innerHTML='<div class="cs-note">❌ Device nahi mila, internet check karke dobara try karein.</div>'}
+ }
  $("csCodeGo").onclick=()=>{const code=boxes.map(b=>b.value).join("");
    if(code.length<8)return toast("Poora 8 number wala code likhein");
-   LS.set("mmdh-link-code",code);toast("✅ Code note ho gaya — doosre device par username/password se login karein")};
+   showRequest(code)};
  $("csScanQr").onclick=async()=>{
    const box=$("csScanBox");
-   if(!("BarcodeDetector" in window)||!navigator.mediaDevices){box.innerHTML='<div class="cs-note">Is phone/browser mein QR scan nahi hai — doosre device par website khol kar login karein.</div>';return}
+   if(!("BarcodeDetector" in window)||!navigator.mediaDevices){
+     box.innerHTML='<div class="cs-note">Is phone/browser mein QR scan nahi hai — neeche 8 number wala code likh dein, kaam waisa hi hoga.</div>';return}
    try{
      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
-     box.innerHTML='<video id="csScanVid" autoplay playsinline style="width:100%;border-radius:16px"></video><div class="cs-note">QR ko camera ke samne rakhein...</div>';
+     box.innerHTML='<video id="csScanVid" autoplay playsinline style="width:100%;border-radius:16px"></video><div class="cs-note">Naye device ka QR camera ke samne rakhein...</div>';
      const vid=$("csScanVid");vid.srcObject=stream;
      const det=new BarcodeDetector({formats:["qr_code"]});
      const stop=()=>stream.getTracks().forEach(t=>t.stop());
      const tick=async()=>{if(!document.body.contains(vid)){stop();return}
        try{const codes=await det.detect(vid);
-         if(codes.length){stop();const v=codes[0].rawValue||"";
-           box.innerHTML=`<div class="cs-card">QR mil gaya:<br><b>${esc(v)}</b></div>`;
-           if(/^https?:\/\//.test(v))window.open(v,"_blank");return}}catch(e){}
+         if(codes.length){const code=window.__mmdhLinked&&window.__mmdhLinked.parseCode(codes[0].rawValue);
+           if(code){stop();box.innerHTML="";boxes.forEach((b,i)=>b.value=code[i]);showRequest(code);return}
+           box.innerHTML='<div class="cs-note">Ye MMDH Chat ka link QR nahi hai. Naye device wala QR scan karein ya code likhein.</div>';stop();return}}catch(e){}
        setTimeout(tick,400)};
      tick();
-   }catch(e){box.innerHTML='<div class="cs-note">Camera ki ijazat nahi mili — phone settings se camera Allow karein.</div>'}};
+   }catch(e){box.innerHTML='<div class="cs-note">Camera ki ijazat nahi mili — phone settings se camera Allow karein, ya neeche code likh dein.</div>'}};
 }
 
 /* ---------- account ---------- */
@@ -940,7 +977,7 @@ async function adminPage(){
   const[us,rs,ss]=await Promise.all([db().ref("users").get(),db().ref("reports").get(),db().ref("subscriptions").get()]);
   const users=us.val()||{},reports=rs.val()||{},subs=ss.val()||{};
   const list=Object.entries(users).filter(([,u])=>u.username).sort((a,b)=>(b[1].online?1:0)-(a[1].online?1:0));
-  const real=list.filter(([,u])=>!/^(test|v13test|statustest|offtest|dptest)/i.test(u.username));
+  const real=list.filter(([,u])=>!/^(test|v13test|statustest|offtest|dptest|link\d{8}$)/i.test(u.username));
   const premium=Object.values(subs).filter(s=>s.until>Date.now()).length;
   render(head("Admin Panel")+`
    <div style="display:flex;gap:10px;flex-wrap:wrap;padding:12px 20px">
