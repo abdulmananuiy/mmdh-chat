@@ -257,6 +257,7 @@ body.in-app .app-dl-btn,body.in-app .app-dl-banner,body.in-app .dl-row,body.in-a
 .dl-row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid rgba(128,128,128,.14);color:var(--text);text-decoration:none;font-weight:600}
 .dl-row small{display:block;color:var(--muted);font-weight:500;font-size:12px}
 .dl-row .dl-go{margin-left:auto;background:#25d366;color:#fff;padding:7px 14px;border-radius:18px;font-size:13px;font-weight:700}
+.win-guide{margin:2px 0 10px;padding:10px 12px;border:1px solid rgba(37,211,102,.45);border-radius:12px;background:rgba(37,211,102,.10);color:var(--text);font-size:13px;line-height:1.6;font-weight:500}
 
 
 /* ===== v2.6 WhatsApp chat screen ===== */
@@ -906,6 +907,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
   <div class="set-section dl-section">&#128241; App Download</div>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download><span>&#129302; Android App<small>v3.4.0 &middot; 42 MB &middot; APK</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-windows-setup.exe" download><span>&#128187; Windows<small>v3.4.0 &middot; 9.9 MB &middot; Setup .exe, direct install</small></span><span class="dl-go">Download</span></a>
+  <div class="win-guide dl-section">&#128187; <b>Windows par note:</b> agar "Windows protected your PC" aaye to pehle <b>More info</b> dabayein, phir <b>Run anyway</b> dabayein. App nayi hai, is liye Windows abhi isay pehchanta nahi.</div>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-macos.zip" download><span>&#127822; macOS<small>v3.4.0 &middot; 16.2 MB &middot; ZIP, pehli dafa right-click &gt; Open</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v3.4.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v3.4.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
@@ -5836,7 +5838,7 @@ async function updatesScreen(){
  body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.4.0</b><br>Latest version: <b>${esc(latest)}</b></p>
  ${latest!=="3.4.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
  <p style="color:var(--muted);font-size:13.5px;line-height:1.65">Har upgrade app mein khud automatic aa jata hai — naya APK dobara lagane ki zaroorat nahi.</p>
- <button id="updDl" style="${btn2Style}">📱 Android app download</button>`;
+ <button id="updDl" class="dl-section" style="${btn2Style}">📱 Android app download</button>`;
  const go=body.querySelector("#updGo");if(go)go.onclick=()=>location.reload();
  body.querySelector("#updDl").onclick=()=>window.open("https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk","_blank");
 }
@@ -7101,12 +7103,13 @@ function updatesPage(){
   ${row("🔄","Version","MMDH Chat v"+VER,"v")}
   <button class="cs-btn" id="csCheckUpdate">Update check karo</button>
   <div class="cs-note" id="csUpdateNote">Har upgrade app mein khud automatic aa jata hai — naya APK dobara lagane ki zaroorat nahi.</div>
-  <div class="cs-sec">App download</div>
+  <div class="dl-section"><div class="cs-sec">App download</div>
   ${row("🤖","Android App","v3.4.0 · 42 MB · APK","dlAndroid")}
   ${row("💻","Windows","v3.4.0 · 9.9 MB · Setup .exe, direct install","dlWin")}
+  <div class="cs-note win-guide">💻 <b>Windows par note:</b> agar "Windows protected your PC" aaye to pehle <b>More info</b> dabayein, phir <b>Run anyway</b> dabayein. App nayi hai, is liye Windows abhi isay pehchanta nahi.</div>
   ${row("🍎","macOS","v3.4.0 · 16.2 MB · ZIP, pehli dafa right-click > Open","dlMac")}
   ${row("📱","iOS","v3.4.0 · 6.7 MB · unsigned IPA, sideload chahiye","dlIos")}
-  ${row("🐧","Linux","v3.4.0 · 17 MB · tar.gz","dlLinux")}`);
+  ${row("🐧","Linux","v3.4.0 · 17 MB · tar.gz","dlLinux")}</div>`);
  const base="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/";
  bindRows({v:()=>toast("MMDH Chat v"+VER),
   dlAndroid:()=>window.open(base+"mmdh-chat.apk","_blank"),
