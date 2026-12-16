@@ -1,1 +1,1 @@
-{"version":"2.7.0","note":"WhatsApp long-press selection mode: top bar reply star pin copy forward delete info, floating emoji reactions, multi-select, pinned message bar, delete for me/everyone"}
+{"version":"2.7.1","note":"Duplicate message fix: clientMessageId idempotency, queue in-flight lock, sent registry, composer lock, purane duplicates ek dikhenge + WhatsApp selection mode"}
