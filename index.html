@@ -445,6 +445,48 @@ body.light .composer-pill{background:#fff}
 #msgInfoBody{text-align:left;font-size:14.5px;line-height:1.75}
 #msgInfoBody .info-row{display:flex;gap:10px;padding:5px 0;border-top:1px solid rgba(128,128,128,.15)}
 #msgInfoBody .info-row b{min-width:108px;color:var(--muted);font-weight:600}
+
+/* v2.9.2 recording bar overlap fix: FAB/quick-replies recording mein hide, bar poori width saaf */
+#recordBar{position:relative;z-index:30;width:100%;box-sizing:border-box;flex-wrap:nowrap;white-space:nowrap}
+#recordBar .dot{flex-shrink:0}
+#recordBar button{flex-shrink:0;min-height:44px;border-radius:22px}
+#recordSend{background:var(--accent)!important;color:#06281c!important;padding:8px 16px!important}
+#recordCancel{padding:8px 12px!important}
+#proQuickBar{position:relative;z-index:1;max-width:100%;box-sizing:border-box;padding-right:74px!important}
+body.recording #newChatFab,body.recording #proQuickBar{display:none!important}
+body.kb-open #proQuickBar,body.emoji-open #proQuickBar{display:none!important}
+.composer{position:relative;z-index:20}
+#micBtn.recording{position:relative;z-index:21}
+
+/* v2.9.2 WhatsApp voice recording panel + voice bubble + swipe-to-reply */
+body.recording #composer,body.recording #emojiPicker{display:none!important}
+#recordBar{display:none;flex-direction:column;gap:10px;padding:14px 16px calc(12px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid rgba(128,128,128,.18)}
+#recordBar.show{display:flex}
+.rec-top{display:flex;align-items:center;gap:14px;min-height:38px}
+#recordTime{font-size:17px;font-weight:600;color:var(--text);min-width:44px;font-variant-numeric:tabular-nums}
+#recWave{flex:1;display:flex;align-items:center;gap:2.5px;height:38px;overflow:hidden}
+#recWave i{flex:1;min-width:2px;background:var(--muted);border-radius:2px;height:5px;transition:height .07s linear}
+body.rec-paused #recWave i{background:#5a6b74}
+.rec-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#recordCancel{width:50px;height:50px;border-radius:50%;background:var(--panel2);color:var(--text);font-size:21px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#recordPause{flex:1;max-width:230px;height:50px;border-radius:26px;background:var(--panel2);color:var(--text);font-size:16.5px;font-weight:600}
+#recordSend{width:54px;height:54px;border-radius:50%;background:#25d366;color:#fff;font-size:23px;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#recordCancel:active,#recordPause:active,#recordSend:active{transform:scale(.94)}
+.voice-bub{display:flex;align-items:center;gap:9px;min-width:235px;max-width:72vw}
+.v-avatar{width:42px;height:42px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;overflow:hidden;background:#128c7e}
+.v-avatar img{width:100%;height:100%;object-fit:cover}
+.v-play{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);color:inherit;font-size:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.v-wave{flex:1;display:flex;align-items:center;gap:2px;height:34px;cursor:pointer;min-width:90px}
+.v-wave i{flex:1;min-width:2px;background:rgba(233,237,239,.45);border-radius:2px;pointer-events:none}
+.v-wave i.played{background:#53bdeb}
+.msg.peer .v-wave i.played{background:#25d366}
+.v-speed{background:rgba(255,255,255,.16);color:inherit;border-radius:12px;padding:3px 8px;font-size:11.5px;font-weight:700;flex-shrink:0}
+.voice-dur{font-size:12px;opacity:.75;margin:2px 0 0 51px}
+.v-audio{display:none}
+.msg.swipe-reply{transition:none;will-change:transform}
+.msg.swipe-back{transition:transform .18s ease}
+.swipe-arrow{position:absolute;left:-44px;top:50%;transform:translateY(-50%) scale(.6);width:34px;height:34px;border-radius:50%;background:var(--panel2);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;opacity:0;pointer-events:none}
+.msg.me .swipe-arrow.left-side{left:auto;right:-44px}
 </style>
 </head>
 <body>
@@ -558,8 +600,15 @@ body.light .composer-pill{background:#fff}
       <div id="pinnedBar" title="Pinned message par jao"><span class="pin-ic">&#128204;</span><span class="pin-txt"><b>Pinned message</b><span id="pinnedText"></span></span><button id="pinnedUnpin" type="button" title="Unpin karo">&#10005;</button></div>
       <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Chat mein search karo..."><span id="chatSearchCount" style="color:var(--muted);font-size:13px"></span><button class="icon-btn" id="chatSearchPrev" type="button">&#8593;</button><button class="icon-btn" id="chatSearchNext" type="button">&#8595;</button><button class="icon-btn" id="chatSearchClose" type="button">&#10005;</button></div>
       <div id="messages"></div>
-      <div id="recordBar"><span class="dot"></span><span>Recording <b id="recordTime">0:00</b></span><span style="flex:1"></span><button id="recordCancel" type="button">Cancel</button><button id="recordSend" type="button">Send &#10148;</button></div>
       <div id="replyBar"><span class="q" id="replyQuote"></span><button class="icon-btn" id="replyCancel" type="button">&#10005;</button></div>
+      <div id="recordBar">
+        <div class="rec-top"><span id="recordTime">0:00</span><div id="recWave" aria-hidden="true"></div></div>
+        <div class="rec-row">
+          <button id="recordCancel" type="button" title="Recording delete karo">&#128465;&#65039;</button>
+          <button id="recordPause" type="button">&#10074;&#10074; Pause</button>
+          <button id="recordSend" type="button" title="Voice bhejo">&#10148;</button>
+        </div>
+      </div>
       <div id="emojiPicker"></div>
       <form class="composer" id="composer">
         <div class="composer-pill">
@@ -903,7 +952,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "2.9.0";
+  const APP_VERSION = "2.9.2";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
@@ -1944,7 +1993,14 @@ function initApp() {
           }
           else if (m.type === "image" && m.image) body += `<img class="photo" data-viewimg="${mid}" src="${esc(m.image)}" alt="Photo">${m.caption ? esc(m.caption) : ""}`;
           else if (m.type === "video" && m.video) body += `<video controls playsinline preload="metadata" src="${esc(m.video)}"></video>${m.caption ? esc(m.caption) : ""}`;
-          else if (m.type === "voice" && m.audio) body += `<div class="voice-meta">&#127908; Voice &middot; ${fmtDur(m.duration || 0)}</div><audio controls preload="metadata" src="${esc(m.audio)}"></audio>`;
+          else if (m.type === "voice" && m.audio) {
+            const vu = usersCache.get(m.sender) || (mine ? me : {});
+            const vName = vu.displayName || vu.username || (mine ? me.displayName || me.username : activeChat.peerName) || "?";
+            const vAv = vu.photo ? `<img src="${esc(vu.photo)}" alt="">` : esc(initial(vName));
+            let seed = 0; for (const ch of String(mid)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+            let bars = ""; for (let i = 0; i < 28; i++) { seed = (seed * 1103515245 + 12345) >>> 0; bars += `<i style="height:${5 + (seed % 24)}px"></i>`; }
+            body += `<div class="voice-bub"><span class="v-avatar" style="background:${colorFor(vName)}">${vAv}</span><button type="button" class="v-play" title="Play">&#9654;</button><span class="v-wave" title="Seek">${bars}</span><button type="button" class="v-speed" title="Speed">1x</button><audio class="v-audio" preload="metadata" src="${esc(m.audio)}"></audio></div><div class="voice-dur">${fmtDur(m.duration || 0)}</div>`;
+          }
           else if (m.type === "enc" && m.enc) body += `<span data-enc="${mid}">🔒 ${esc(decryptedCache.get(mid) || "Encrypted message...")}</span>`;
           else if (m.type === "location") body += `<div class="loc-box">📍 <b>${m.live ? "Live location" : "Location"}</b><br><a href="https://www.google.com/maps?q=${m.lat},${m.lng}" target="_blank" rel="noopener" style="color:#53bdeb">Map par kholo</a><br><small>${Number(m.lat).toFixed(5)}, ${Number(m.lng).toFixed(5)}${m.live ? " · " + (Date.now() < (m.liveUntil||0) ? "live hai" : "live khatam") : ""}</small></div>`;
           else if (m.type === "document") body += `<div class="doc-box"><span style="font-size:30px">📄</span><span><b>${esc(m.docName || "Document")}</b><br><small>${Math.round((m.docSize||0)/1024)} KB</small><br><a href="${esc(m.doc)}" download="${esc(m.docName || "document")}" target="_blank" rel="noopener" style="color:#53bdeb">Download / kholo</a></span></div>`;
@@ -2152,43 +2208,103 @@ function initApp() {
     await sendPayload({text}, text);
   }
 
-  /* ---------- Voice messages ---------- */
-  let recorder = null, recChunks = [], recStream = null, recStart = 0, recTimer = null, recCancelled = false;
+  /* ---------- Voice messages (WhatsApp recording panel) ---------- */
+  let recorder = null, recChunks = [], recStream = null, recTimer = null, recCancelled = false;
+  let recElapsedMs = 0, recSegStart = 0, recPaused = false;
+  let recAudioCtx = null, recAnalyser = null, recWaveRaf = 0;
+  const recElapsed = () => recElapsedMs + (recPaused || !recSegStart ? 0 : Date.now() - recSegStart);
+  function buildRecWave() {
+    const w = $("recWave"); if (!w || w.children.length) return;
+    for (let i = 0; i < 36; i++) w.appendChild(document.createElement("i"));
+  }
+  function animateRecWave() {
+    cancelAnimationFrame(recWaveRaf);
+    const bars = $("recWave").children;
+    const data = recAnalyser ? new Uint8Array(recAnalyser.frequencyBinCount) : null;
+    const step = () => {
+      if (!recorder || recorder.state === "inactive") return;
+      if (!recPaused) {
+        if (recAnalyser && data) {
+          recAnalyser.getByteFrequencyData(data);
+          for (let i = 0; i < bars.length; i++) {
+            const v = data[Math.floor(i / bars.length * data.length * 0.7)] / 255;
+            bars[i].style.height = Math.max(4, Math.round(4 + v * 34)) + "px";
+          }
+        } else {
+          for (let i = 0; i < bars.length; i++)
+            bars[i].style.height = Math.max(4, Math.round(8 + Math.abs(Math.sin(Date.now() / 180 + i)) * 16)) + "px";
+        }
+      }
+      recWaveRaf = requestAnimationFrame(step);
+    };
+    step();
+  }
   $("micBtn").addEventListener("click", async () => {
     if (!activeChat) return;
-    if (recorder && recorder.state === "recording") { stopRecording(false); return; }
+    if (recorder && recorder.state !== "inactive") { stopRecording(false); return; }
     try {
       recStream = await navigator.mediaDevices.getUserMedia({audio: true});
     } catch (e) { toast("Mic ki permission do taake voice message bhej sako."); return; }
     const mime = ["audio/webm;codecs=opus","audio/webm","audio/mp4",""].find(m => !m || (window.MediaRecorder && MediaRecorder.isTypeSupported(m)));
     try { recorder = new MediaRecorder(recStream, mime ? {mimeType: mime, audioBitsPerSecond: 32000} : undefined); }
     catch (e) { toast("Is browser mein voice recording support nahi hai."); recStream.getTracks().forEach(t=>t.stop()); return; }
-    recChunks = []; recCancelled = false;
+    recChunks = []; recCancelled = false; recElapsedMs = 0; recPaused = false;
     recorder.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
     recorder.onstop = finishRecording;
-    recorder.start();
-    recStart = Date.now();
+    recorder.start(250);
+    recSegStart = Date.now();
+    buildRecWave();
+    try {
+      recAudioCtx = recAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (recAudioCtx.state === "suspended") recAudioCtx.resume();
+      const src = recAudioCtx.createMediaStreamSource(recStream);
+      recAnalyser = recAudioCtx.createAnalyser(); recAnalyser.fftSize = 128;
+      src.connect(recAnalyser);
+    } catch (e) { recAnalyser = null; }
+    animateRecWave();
     $("micBtn").classList.add("recording");
+    document.body.classList.add("recording");
+    document.body.classList.remove("kb-open","emoji-open","rec-paused");
+    $("emojiPicker").classList.remove("show");
+    if (document.activeElement) document.activeElement.blur();
+    $("recordPause").innerHTML = "&#10074;&#10074; Pause";
     $("recordBar").classList.add("show");
     $("recordTime").textContent = "0:00";
+    clearInterval(recTimer);
     recTimer = setInterval(() => {
-      const sec = (Date.now() - recStart) / 1000;
+      const sec = recElapsed() / 1000;
       $("recordTime").textContent = fmtDur(sec);
       if (sec >= 60) stopRecording(false);
-    }, 250);
+    }, 200);
   });
   function stopRecording(cancel) {
     recCancelled = cancel;
-    if (recorder && recorder.state === "recording") recorder.stop();
+    if (recorder && recorder.state !== "inactive") recorder.stop();
   }
   $("recordCancel").addEventListener("click", () => stopRecording(true));
   $("recordSend").addEventListener("click", () => stopRecording(false));
+  $("recordPause").addEventListener("click", () => {
+    if (!recorder || recorder.state === "inactive") return;
+    try {
+      if (!recPaused && recorder.state === "recording") {
+        recorder.pause(); recElapsedMs += Date.now() - recSegStart; recPaused = true;
+        $("recordPause").innerHTML = "&#9654; Resume";
+        document.body.classList.add("rec-paused");
+      } else if (recPaused && recorder.state === "paused") {
+        recorder.resume(); recSegStart = Date.now(); recPaused = false;
+        $("recordPause").innerHTML = "&#10074;&#10074; Pause";
+        document.body.classList.remove("rec-paused");
+      }
+    } catch (e) { toast("Is device par pause support nahi hai."); }
+  });
   async function finishRecording() {
-    clearInterval(recTimer);
+    clearInterval(recTimer); cancelAnimationFrame(recWaveRaf);
+    const duration = Math.max(1, Math.round(recElapsed() / 1000));
     $("micBtn").classList.remove("recording");
+    document.body.classList.remove("recording","rec-paused");
     $("recordBar").classList.remove("show");
     if (recStream) recStream.getTracks().forEach(t => t.stop());
-    const duration = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+    recAnalyser = null; recSegStart = 0; recPaused = false;
     if (recCancelled || !activeChat) return;
     const blob = new Blob(recChunks, {type: recorder.mimeType || "audio/webm"});
     if (blob.size > 700 * 1024) { toast("Voice message bohat bara hai — chhota record karo (max 60 second)."); return; }
@@ -2198,6 +2314,44 @@ function initApp() {
     catch (e) { toast("Voice message nahi gaya. Internet check karke dobara try karo."); }
   }
 
+  /* Voice bubble play / seek / speed */
+  document.addEventListener("click", ev => {
+    const play = ev.target.closest(".v-play");
+    if (play) {
+      const bub = play.closest(".voice-bub"), a = bub && bub.querySelector(".v-audio");
+      if (!a) return;
+      document.querySelectorAll(".v-audio").forEach(o => { if (o !== a && !o.paused) o.pause(); });
+      if (a.paused) a.play().catch(() => toast("Voice play nahi hui.")); else a.pause();
+      return;
+    }
+    const wave = ev.target.closest(".v-wave");
+    if (wave) {
+      const bub = wave.closest(".voice-bub"), a = bub && bub.querySelector(".v-audio");
+      if (!a || !isFinite(a.duration) || !a.duration) return;
+      const r = wave.getBoundingClientRect();
+      a.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * a.duration;
+      return;
+    }
+    const spd = ev.target.closest(".v-speed");
+    if (spd) {
+      const bub = spd.closest(".voice-bub"), a = bub && bub.querySelector(".v-audio");
+      if (!a) return;
+      const rates = [1, 1.5, 2], n = rates[(rates.indexOf(a.playbackRate) + 1) % 3];
+      a.playbackRate = n; spd.textContent = n + "x";
+    }
+  });
+  ["play","pause","ended","timeupdate"].forEach(name =>
+    document.addEventListener(name, ev => {
+      const a = ev.target;
+      if (!a.classList || !a.classList.contains("v-audio")) return;
+      const bub = a.closest(".voice-bub"); if (!bub) return;
+      const btn = bub.querySelector(".v-play");
+      if (btn) btn.innerHTML = a.paused || a.ended ? "&#9654;" : "&#10074;&#10074;";
+      const bars = bub.querySelectorAll(".v-wave i");
+      const frac = a.duration && isFinite(a.duration) ? a.currentTime / a.duration : 0;
+      bars.forEach((b, i) => b.classList.toggle("played", i / bars.length <= frac));
+      if (name === "ended") bars.forEach(b => b.classList.remove("played"));
+    }, true));
 
   /* ---------- WhatsApp options v1.2 ---------- */
   document.querySelectorAll("[data-close]").forEach(b =>
@@ -2758,15 +2912,65 @@ function initApp() {
   });
 
   /* Top bar actions */
-  $("selReply").addEventListener("click", () => {
-    const one = singleSelected(); if (!one) return;
-    const m = one.data, su = usersCache.get(m.sender) || {};
-    replyTo = {id: one.id, senderName: m.sender === me.uid ? "You" : (su.displayName || su.username || activeChat.peerName),
-      text: (m.type === "enc" ? (decryptedCache.get(one.id) || "🔒 Encrypted message") : snippetOf(m)).slice(0, 120)};
+  function startReply(mid) {
+    const m = currentMessages[mid]; if (!m || m.deleted || !activeChat) return false;
+    const su = usersCache.get(m.sender) || {};
+    replyTo = {id: mid, senderName: m.sender === me.uid ? "You" : (su.displayName || su.username || activeChat.peerName),
+      text: (m.type === "enc" ? (decryptedCache.get(mid) || "🔒 Encrypted message") : snippetOf(m)).slice(0, 120)};
     $("replyQuote").textContent = "Reply: " + replyTo.text;
     $("replyBar").classList.add("show");
-    exitSelection(); input.focus();
+    input.focus();
+    return true;
+  }
+  $("selReply").addEventListener("click", () => {
+    const one = singleSelected(); if (!one) return;
+    exitSelection(); startReply(one.id);
   });
+  /* Swipe-to-reply: right khincho (apne message par left bhi), scroll se conflict nahi */
+  let swipe = null;
+  $("messages").addEventListener("touchstart", ev => {
+    if (selectedMsgs.size || ev.touches.length !== 1) { swipe = null; return; }
+    const el = ev.target.closest(".msg[data-mid]");
+    if (!el || ev.target.closest("button,a,video,audio,input,textarea,.v-wave")) { swipe = null; return; }
+    const m = currentMessages[el.dataset.mid];
+    if (!m || m.deleted) { swipe = null; return; }
+    swipe = {el, mid: el.dataset.mid, mine: m.sender === me.uid,
+      x0: ev.touches[0].clientX, y0: ev.touches[0].clientY, horiz: false, fired: false, arrow: null};
+  }, {passive: true});
+  $("messages").addEventListener("touchmove", ev => {
+    if (!swipe) return;
+    const dx = ev.touches[0].clientX - swipe.x0, dy = ev.touches[0].clientY - swipe.y0;
+    if (!swipe.horiz) {
+      if (Math.abs(dy) > 14 && Math.abs(dy) >= Math.abs(dx)) { swipe = null; return; }
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        swipe.horiz = true; clearTimeout(pressTimer);
+        swipe.el.classList.add("swipe-reply"); swipe.el.classList.remove("swipe-back");
+        swipe.arrow = document.createElement("span");
+        swipe.arrow.className = "swipe-arrow" + (swipe.mine && dx < 0 ? " left-side" : "");
+        swipe.arrow.textContent = "↩";
+        swipe.el.appendChild(swipe.arrow);
+      } else return;
+    }
+    ev.preventDefault();
+    const move = swipe.mine && dx < 0 ? Math.max(dx, -84) : Math.max(0, Math.min(dx, 84));
+    swipe.el.style.transform = "translateX(" + move + "px)";
+    const prog = Math.min(1, Math.abs(move) / 56);
+    if (swipe.arrow) { swipe.arrow.style.opacity = prog; swipe.arrow.style.transform = "translateY(-50%) scale(" + (0.6 + prog * 0.5) + ")"; }
+    if (Math.abs(move) >= 56 && !swipe.fired) { swipe.fired = true; if (navigator.vibrate) navigator.vibrate(25); }
+    if (Math.abs(move) < 48) swipe.fired = false;
+  }, {passive: false});
+  const endSwipe = () => {
+    if (!swipe) return;
+    const {el, mid, horiz, fired, arrow} = swipe; swipe = null;
+    if (!horiz) return;
+    el.classList.remove("swipe-reply"); el.classList.add("swipe-back");
+    el.style.transform = "";
+    if (arrow) setTimeout(() => arrow.remove(), 180);
+    setTimeout(() => el.classList.remove("swipe-back"), 220);
+    if (fired) { suppressClickUntil = Date.now() + 500; startReply(mid); }
+  };
+  $("messages").addEventListener("touchend", endSwipe);
+  $("messages").addEventListener("touchcancel", endSwipe);
   $("replyCancel").addEventListener("click", () => { replyTo = null; $("replyBar").classList.remove("show"); });
   $("selCopy").addEventListener("click", async () => {
     const one = singleSelected(); if (!one) return;
@@ -4650,7 +4854,7 @@ applyAccent();
 function applyMediaPref(root){if(LS.get("mmdh-media-auto",true))return;(root||document).querySelectorAll("#messages img").forEach(img=>{if(img.dataset.proBlur)return;img.dataset.proBlur=1;img.style.filter="blur(14px)";img.title="Photo dekhne ke liye tap karein";img.addEventListener("click",()=>{img.style.filter=""},{once:true})})}
 
 /* voice speed buttons + media pref observer */
-const mo=new MutationObserver(()=>{document.querySelectorAll("#messages audio").forEach(a=>{if(a.dataset.proSpeed)return;a.dataset.proSpeed=1;const b=document.createElement("button");b.type="button";b.textContent="1x";b.title="Voice speed";b.style.cssText="background:rgba(255,255,255,.14);color:inherit;border:none;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;margin-top:4px";b.onclick=()=>{const rates=[1,1.5,2];const n=rates[(rates.indexOf(a.playbackRate)+1)%3];a.playbackRate=n;b.textContent=n+"x"};a.insertAdjacentElement("afterend",b)});applyMediaPref()});
+const mo=new MutationObserver(()=>{document.querySelectorAll("#messages audio:not(.v-audio)").forEach(a=>{if(a.dataset.proSpeed)return;a.dataset.proSpeed=1;const b=document.createElement("button");b.type="button";b.textContent="1x";b.title="Voice speed";b.style.cssText="background:rgba(255,255,255,.14);color:inherit;border:none;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;margin-top:4px";b.onclick=()=>{const rates=[1,1.5,2];const n=rates[(rates.indexOf(a.playbackRate)+1)%3];a.playbackRate=n;b.textContent=n+"x"};a.insertAdjacentElement("afterend",b)});applyMediaPref()});
 mo.observe(document.body,{childList:true,subtree:true});
 
 /* enter-to-send setting (default ON = existing behaviour) */
@@ -4772,12 +4976,12 @@ function injectSettings(){const modal=$("settingsModal");if(!modal||$("proSettin
  (async()=>{let txt="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();txt="App data takreeban "+((e.usage||0)/1048576).toFixed(1)+" MB"}}catch(e){}
   const chats=cacheChats();const msgs=chats.reduce((a,c)=>a+((c.messages||[]).length),0);txt+=(txt?" · ":"")+chats.length+" chats, "+msgs+" messages is phone par save";const el=sec.querySelector("#proStorageInfo");if(el)el.textContent=txt})();
  /* about version professional */
- const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 2.9.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
+ const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 2.9.2 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
 setInterval(injectSettings,1200);
 })();
 </script>
 <script>
-/* ===== MMDH Chat v2.9.0 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
+/* ===== MMDH Chat v2.9.2 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
@@ -5200,7 +5404,7 @@ async function cloudBackupScreen(){
   <button id="cbDel" style="${btn2Style}">🗑️ Cloud backup delete karo</button>`);
  body.querySelector("#cbUp").onclick=async()=>{
   try{const cache=JSON.parse(localStorage.getItem("mmdh-offline-cache-v1")||"null");
-   const payload={at:Date.now(),version:"2.9.0",chats:(cache&&cache.chats||[]).length,
+   const payload={at:Date.now(),version:"2.9.2",chats:(cache&&cache.chats||[]).length,
     data:JSON.stringify({cache,quickReplies:LS.get("mmdh-quick-replies",null),favorites:LS.get("mmdh-favorites",[]),broadcasts:LS.get("mmdh-broadcasts",[]),events:LS.get("mmdh-events",[])})};
    if(payload.data.length>4500000){toast2("⚠️ Backup bohat bara hai — pehle purani media chats saaf karein");return}
    await db().ref(`users/${me().uid}/cloudBackup`).set(payload);
@@ -5387,9 +5591,9 @@ function helpScreen(){
 }
 async function updatesScreen(){
  const body=modal("🔄 App updates","<p style='color:var(--muted)'>Check ho raha hai...</p>");
- let latest="2.9.0";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
- body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>2.9.0</b><br>Latest version: <b>${esc(latest)}</b></p>
- ${latest!=="2.9.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
+ let latest="2.9.2";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
+ body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>2.9.2</b><br>Latest version: <b>${esc(latest)}</b></p>
+ ${latest!=="2.9.2"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
  <p style="color:var(--muted);font-size:13.5px;line-height:1.65">Har upgrade app mein khud automatic aa jata hai — naya APK dobara lagane ki zaroorat nahi.</p>
  <button id="updDl" style="${btn2Style}">📱 Android app download</button>`;
  const go=body.querySelector("#updGo");if(go)go.onclick=()=>location.reload();
@@ -5537,7 +5741,7 @@ function youPanel(){
   ${row("🔄","App updates","Version check karo","updates")}
   ${row("🔀","Accounts Center","Account switch karo","accounts")}
   ${me()&&me().username==="mmdhadmin"?row("🛠️","Admin Panel","Users, premium, reports","admin"):""}
-  ${row("ℹ️","About","MMDH Chat v2.9.0 · MMDH","about")}
+  ${row("ℹ️","About","MMDH Chat v2.9.2 · MMDH","about")}
   <div class="wa-row" data-you="logout"><span class="ric">🚪</span><span class="grow"><b style="color:#f15c6d">${T("logout")}</b><small>Is device se logout karo</small></span></div>
   </div><div style="height:30px"></div>`);
  p.querySelector(".ph").style.display="none";
@@ -5576,7 +5780,7 @@ function youPanel(){
   language:languageScreen,help:helpScreen,invite:inviteFriend,updates:updatesScreen,
   accounts:()=>{closeModal();openSettingsSection("Accounts")},
   admin:adminPanel,
-  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v2.9.0</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
+  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v2.9.2</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
    Username chat · Calls · Status · Groups · Channels · MMDH AI<br>Support: app mein @mmdhadmin<br>
    <a href="privacy.html" target="_blank" style="color:var(--accent)">Privacy Policy</a> · <a href="terms.html" target="_blank" style="color:var(--accent)">Terms</a></p>`),
   logout:()=>{if(confirm("Logout karna hai?")){const b=$("setLogoutBtn");if(b)b.click();else location.reload()}}
