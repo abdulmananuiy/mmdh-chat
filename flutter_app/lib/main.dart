@@ -108,6 +108,7 @@ class _ChatWebViewPageState extends State<ChatWebViewPage> {
                     url: WebUri('https://abdulmananuiy.github.io/mmdh-chat/')),
                 initialSettings: InAppWebViewSettings(
                   javaScriptEnabled: true,
+                  userAgent: "MMDHChatApp/3.5.1",
                   domStorageEnabled: true,
                   databaseEnabled: true,
                   mediaPlaybackRequiresUserGesture: false,
