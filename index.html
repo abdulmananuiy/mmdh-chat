@@ -590,7 +590,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
 <!-- Setup notice (shown until Firebase config is pasted) -->
 <div id="setupScreen" class="screen hidden">
   <div class="card">
-    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.4.0 &middot; 42 MB &middot; Free</small></a>
+    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.5.0 &middot; 42 MB &middot; Free</small></a>
     <div class="logo"><img src="icon-192.png" alt="MMDH Chat"><h1>MMDH Chat</h1><p>Setup baaki hai / Setup pending</p></div>
     <ol class="setup-steps">
       <li>Firebase project banao (free) — <code>SETUP.md</code> mein steps hain.</li>
@@ -638,7 +638,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
       <button class="icon-btn" id="themeBtn" title="Dark / light mode">&#127769;</button>
     </div>
     <div class="app-dl-banner" id="appDlBanner">
-      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.4.0 &middot; 42 MB &middot; call notification ke saath</small></a>
+      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.5.0 &middot; 42 MB &middot; call notification ke saath</small></a>
       <button type="button" id="appDlClose" title="Band karein">&#10005;</button>
     </div>
     <div class="offline-strip">&#128225; Offline hain — message internet aane par khud chala jayega</div>
@@ -912,7 +912,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v3.4.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v3.4.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.4.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.5.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -1049,7 +1049,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "3.4.0";
+  const APP_VERSION = "3.5.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const inApp = !!(window.flutter_inappwebview || window.flutterInAppWebView ||
@@ -3863,26 +3863,32 @@ function initApp() {
     const AI_ENDPOINTS = [
       ["kilo-auto", "https://api.kilo.ai/api/gateway/chat/completions", "kilo-auto/free"],
       ["kilo-lightning", "https://api.kilo.ai/api/gateway/chat/completions", "nvidia/nemotron-3.5-lightning:free"],
+      ["kilo-flint", "https://api.kilo.ai/api/gateway/chat/completions", "recursive/flint-v1.1:free"],
+      ["kilo-nano-omni", "https://api.kilo.ai/api/gateway/chat/completions", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"],
+      ["ovh-qwen-vl", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "qwen3-vl-30b-a3b"],
       ["kilo-openrouter", "https://api.kilo.ai/api/gateway/chat/completions", "openrouter/free"],
-      ["kilo-ember", "https://api.kilo.ai/api/gateway/chat/completions", "meta/muse-ember-1.1:free"],
-      ["kilo-solar", "https://api.kilo.ai/api/gateway/chat/completions", "upstage/solar-mini-4-5-free"],
-      ["kilo-ultra", "https://api.kilo.ai/api/gateway/chat/completions", "nvidia/nemotron-3-ultra-550b-a55b:free"],
       ["ovh-mistral", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Mistral-Small-3.2-24B-Instruct-2506"],
       ["ovh-laguna", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "laguna-xs-2.1"],
+      ["ovh-qwen36-35", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "qwen3.6-35b-a3b"],
+      ["kilo-solar", "https://api.kilo.ai/api/gateway/chat/completions", "upstage/solar-mini-4-5-free"],
       ["llm7-gptoss", "https://api.llm7.io/v1/chat/completions", "gpt-oss:20b"],
-      ["pollinations", "https://text.pollinations.ai/openai", "openai-fast"],
+      ["pollinations", "https://text.pollinations.ai/openai", "openai"],
       ["llm7-nemo", "https://api.llm7.io/v1/chat/completions", "mistral-Nemo-Instruct-2407"],
       ["ovh-llama70", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Meta-Llama-3_3-70B-Instruct"],
       ["ovh-qwen9", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Qwen3.5-9B"],
       ["ovh-deepseek", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "DeepSeek-V4.1-Flash-1017"],
       ["ovh-gemma", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "gemma-4-26b-a4b"],
       ["ovh-gptoss120", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "gpt-oss-120b"],
+      ["ovh-gptoss20", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "gpt-oss-20b"],
       ["ovh-nemotron", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "nemotron3-nano-30b"],
       ["llm7-gemma", "https://api.llm7.io/v1/chat/completions", "gemma4:31b"],
       ["llm7-minimax", "https://api.llm7.io/v1/chat/completions", "minimax-m2.7"],
       ["kilo-glm", "https://api.kilo.ai/api/gateway/chat/completions", "z-ai/glm-5.3:free"],
+      ["kilo-ultra", "https://api.kilo.ai/api/gateway/chat/completions", "nvidia/nemotron-3-ultra-550b-a55b:free"],
       ["ovh-qwen36", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Qwen3.6-27B"],
-      ["ovh-qwen38", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Qwen3.8-27B"]
+      ["ovh-qwen38", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Qwen3.8-27B"],
+      ["ovh-qwen397", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "Qwen3.5-397B-A17B"],
+      ["horde-gemma", "https://oai.aihorde.net/v1/chat/completions", "koboldcpp/gemma-4-12B-it"]
     ];
     const cooldowns = JSON.parse(localStorage.getItem("mmdh-ai-cooldown") || "{}");
     const saveCooldown = (id, mins) => {
@@ -3897,12 +3903,16 @@ function initApp() {
           headers: {"Content-Type": "application/json"},
           body: JSON.stringify({model, messages: msgs})});
         if (resp.status === 429 || resp.status === 402) { saveCooldown(id, 5); throw new Error("busy"); }
+        if (resp.status >= 500) saveCooldown(id, 2);
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) throw new Error("http" + resp.status);
         let reply = data.choices?.[0]?.message?.content;
         if (reply && typeof reply === "object") reply = reply.text || "";
         if (!reply || !String(reply).trim()) throw new Error("empty");
         return String(reply).trim();
+      } catch(e) {
+        if (e && e.name === "AbortError") saveCooldown(id, 2); // slow API thodi der skip
+        throw e;
       } finally { clearTimeout(timer); }
     };
     let reply = null;
@@ -5201,12 +5211,12 @@ function injectSettings(){const modal=$("settingsModal");if(!modal||$("proSettin
  (async()=>{let txt="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();txt="App data takreeban "+((e.usage||0)/1048576).toFixed(1)+" MB"}}catch(e){}
   const chats=cacheChats();const msgs=chats.reduce((a,c)=>a+((c.messages||[]).length),0);txt+=(txt?" · ":"")+chats.length+" chats, "+msgs+" messages is phone par save";const el=sec.querySelector("#proStorageInfo");if(el)el.textContent=txt})();
  /* about version professional */
- const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.4.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
+ const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.5.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
 setInterval(injectSettings,1200);
 })();
 </script>
 <script>
-/* ===== MMDH Chat v3.4.0 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
+/* ===== MMDH Chat v3.5.0 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
@@ -5647,7 +5657,7 @@ async function cloudBackupScreen(){
   <button id="cbDel" style="${btn2Style}">🗑️ Cloud backup delete karo</button>`);
  body.querySelector("#cbUp").onclick=async()=>{
   try{const cache=JSON.parse(localStorage.getItem("mmdh-offline-cache-v1")||"null");
-   const payload={at:Date.now(),version:"3.4.0",chats:(cache&&cache.chats||[]).length,
+   const payload={at:Date.now(),version:"3.5.0",chats:(cache&&cache.chats||[]).length,
     data:JSON.stringify({cache,quickReplies:LS.get("mmdh-quick-replies",null),favorites:LS.get("mmdh-favorites",[]),broadcasts:LS.get("mmdh-broadcasts",[]),events:LS.get("mmdh-events",[])})};
    if(payload.data.length>4500000){toast2("⚠️ Backup bohat bara hai — pehle purani media chats saaf karein");return}
    await db().ref(`users/${me().uid}/cloudBackup`).set(payload);
@@ -5834,9 +5844,9 @@ function helpScreen(){
 }
 async function updatesScreen(){
  const body=modal("🔄 App updates","<p style='color:var(--muted)'>Check ho raha hai...</p>");
- let latest="3.4.0";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
- body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.4.0</b><br>Latest version: <b>${esc(latest)}</b></p>
- ${latest!=="3.4.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
+ let latest="3.5.0";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
+ body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.5.0</b><br>Latest version: <b>${esc(latest)}</b></p>
+ ${latest!=="3.5.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
  <p style="color:var(--muted);font-size:13.5px;line-height:1.65">Har upgrade app mein khud automatic aa jata hai — naya APK dobara lagane ki zaroorat nahi.</p>
  <button id="updDl" class="dl-section" style="${btn2Style}">📱 Android app download</button>`;
  const go=body.querySelector("#updGo");if(go)go.onclick=()=>location.reload();
@@ -6010,7 +6020,7 @@ function youPanel(){
   ${row("🔄","App updates","Version check karo","updates")}
   ${row("🔀","Accounts Center","Account switch karo","accounts")}
   ${me()&&me().username==="mmdhadmin"?row("🛠️","Admin Panel","Users, premium, reports","admin"):""}
-  ${row("ℹ️","About","MMDH Chat v3.4.0 · MMDH","about")}
+  ${row("ℹ️","About","MMDH Chat v3.5.0 · MMDH","about")}
   <div class="wa-row" data-you="logout"><span class="ric">🚪</span><span class="grow"><b style="color:#f15c6d">${T("logout")}</b><small>Is device se logout karo</small></span></div>
   </div><div style="height:30px"></div>`);
  p.querySelector(".ph").style.display="none";
@@ -6049,7 +6059,7 @@ function youPanel(){
   language:languageScreen,help:helpScreen,invite:inviteFriend,updates:updatesScreen,
   accounts:()=>{closeModal();openSettingsSection("Accounts")},
   admin:adminPanel,
-  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.4.0</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
+  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.5.0</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
    Username chat · Calls · Status · Groups · Channels · MMDH AI<br>Support: app mein @mmdhadmin<br>
    <a href="privacy.html" target="_blank" style="color:var(--accent)">Privacy Policy</a> · <a href="terms.html" target="_blank" style="color:var(--accent)">Terms</a></p>`),
   logout:()=>{if(confirm("Logout karna hai?")){const b=$("setLogoutBtn");if(b)b.click();else location.reload()}}
@@ -6150,10 +6160,10 @@ window.__mmdhLaunch2={showTab,updatesPanel,unseenStatusCount,broadcastScreen,eve
 
 </script>
 <script>
-/* ===== MMDH Chat v3.4.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
+/* ===== MMDH Chat v3.5.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
 (function(){
 "use strict";
-const VER="3.4.0";
+const VER="3.5.0";
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -7227,7 +7237,7 @@ window.__mmdhCleanSettings={open:openClean,openRoute,version:VER};
 
 </script>
 <script>
-/* ===== MMDH Chat v3.4.0 — Linked Devices asal flow (QR/code + approve) =====
+/* ===== MMDH Chat v3.5.0 — Linked Devices asal flow (QR/code + approve) =====
    Design (backend/custom-token nahi hai, maujooda Firebase rules ke andar):
    - Naya device ek arzi (temporary) account "linkXXXXXXXX" banata hai, apni
      ECDH public key + device info us profile mein rakhta hai, 8-digit code
