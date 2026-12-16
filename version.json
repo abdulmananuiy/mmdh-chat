@@ -1,1 +1,1 @@
-{"version":"3.3.0","note":"Linked Devices asal flow: naye device par QR/8-digit code, login phone se scan/code + password check + approve, password encrypted ho kar jata hai, naya device baghair password likhe login; session revoke asal asar, splash/settings complete"}
+{"version":"3.4.0","note":"Status Updates tab mein mukammal: Chats home se status row hata diya, Updates mein Status section (My status, sab ke status, naya status, viewers, privacy) upar aur Channels neeche, chat list photo par status ring barqarar, naye status par Updates dot"}
