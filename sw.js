@@ -1,5 +1,5 @@
 /* MMDH Chat Service Worker — cache-first shell (foran load) + background update */
-const CACHE = "mmdh-chat-v3.6.0";
+const CACHE = "mmdh-chat-v3.7.0";
 const SHELL = ["./", "./index.html", "./manifest.json", "./favicon.png",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "./firebase/firebase-app-compat.js", "./firebase/firebase-auth-compat.js",
