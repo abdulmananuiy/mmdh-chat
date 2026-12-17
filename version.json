@@ -1,1 +1,1 @@
-{"version":"3.5.1","note":"Layout fix: phone browser + Flutter app mein mobile app layout, desktop computer par WhatsApp Web jaisa desktop layout (icon rail + sidebar + chat), darmiyani width fix; MMDH AI 28 free keyless endpoints"}
+{"version":"3.6.0","note":"Speed fix: video/photo chunks mein progress ke saath jati hai aur doosre tak pohanchti hai, messages halke load hote hain (purane messages button), app cache se foran khulti hai, + button chat ke andar hide"}
