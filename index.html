@@ -2184,7 +2184,9 @@ function initApp() {
           type: q.payload.type, replyTo: q.replyTo || null, queued: true, clientMessageId: cmid}]);
       });
       if (typeof pendingMedia !== "undefined") pendingMedia.forEach((pm, pid) => {
-        if (pm.chatId === chatId) entries.push([pid, {sender: me.uid, time: pm.time, type: pm.kind,
+        if (pm.chatId !== chatId) return;
+        if (pm.mediaId && Object.values(obj || {}).some(m => m && m.mediaId === pm.mediaId)) return;
+        entries.push([pid, {sender: me.uid, time: pm.time, type: pm.kind,
           pendingMedia: pm, queued: true}]);
       });
       entries.sort((a, b) => ((a[1].time || 0) - (b[1].time || 0)) || String(a[0]).localeCompare(String(b[0])));
@@ -3801,13 +3803,15 @@ function initApp() {
     const attempt = async () => {
       pm.error = false; pm.progress = 0; refreshPending();
       try {
-        const {mediaId, chunks} = await uploadMediaChunks(`chats/${target.chatId}/media`, blob, pct => {
+        const up = await uploadMediaChunks(`chats/${target.chatId}/media`, blob, pct => {
           pm.progress = pct;
           const bar = document.querySelector(`[data-mid="${pid}"] .mph-bar`);
           const load = document.querySelector(`[data-mid="${pid}"] .mph-load`);
           if (bar) bar.style.width = pct + "%";
           if (load) load.innerHTML = (kind === "video" ? "&#127909;" : "&#128247;") + " Bhej raha hai... " + pct + "%";
         });
+        const mediaId = up.mediaId, chunks = up.chunks;
+        pm.mediaId = mediaId;
         await sendPayload({type: kind, mediaId, chunks, size: blob.size,
           mime: blob.type || (kind === "video" ? "video/mp4" : "image/jpeg"),
           ...(opts.duration ? {duration: opts.duration} : {}),
@@ -3817,6 +3821,15 @@ function initApp() {
         pendingMedia.delete(pid);
         refreshPending();
       } catch(e) {
+        // message server par ja chuka ho to error bubble na dikhao
+        if (pm.mediaId) {
+          try {
+            const snap = await db.ref(`chats/${target.chatId}/messages`).limitToLast(5).get();
+            let found = false;
+            snap.forEach(ch => { if (ch.val() && ch.val().mediaId === pm.mediaId) found = true; });
+            if (found) { pendingMedia.delete(pid); refreshPending(); return; }
+          } catch(_e) {}
+        }
         pm.error = true; pm.retry = attempt;
         refreshPending();
         toast((kind === "video" ? "Video" : "Photo") + " nahi gayi — internet check karke bubble par tap karke dobara try karo.");
