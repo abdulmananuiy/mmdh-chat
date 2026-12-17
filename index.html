@@ -630,7 +630,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
 <!-- Setup notice (shown until Firebase config is pasted) -->
 <div id="setupScreen" class="screen hidden">
   <div class="card">
-    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.6.0 &middot; 42 MB &middot; Free</small></a>
+    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.7.0 &middot; Free</small></a>
     <div class="logo"><img src="icon-192.png" alt="MMDH Chat"><h1>MMDH Chat</h1><p>Setup baaki hai / Setup pending</p></div>
     <ol class="setup-steps">
       <li>Firebase project banao (free) — <code>SETUP.md</code> mein steps hain.</li>
@@ -678,7 +678,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
       <button class="icon-btn" id="themeBtn" title="Dark / light mode">&#127769;</button>
     </div>
     <div class="app-dl-banner" id="appDlBanner">
-      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.6.0 &middot; 42 MB &middot; call notification ke saath</small></a>
+      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.7.0 &middot; call notification ke saath</small></a>
       <button type="button" id="appDlClose" title="Band karein">&#10005;</button>
     </div>
     <div class="offline-strip">&#128225; Offline hain — message internet aane par khud chala jayega</div>
@@ -953,7 +953,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v3.4.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v3.4.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.6.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.7.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -1090,7 +1090,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "3.6.0";
+  const APP_VERSION = "3.7.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const detectLayout = () => {
@@ -5522,7 +5522,7 @@ function injectSettings(){const modal=$("settingsModal");if(!modal||$("proSettin
  (async()=>{let txt="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();txt="App data takreeban "+((e.usage||0)/1048576).toFixed(1)+" MB"}}catch(e){}
   const chats=cacheChats();const msgs=chats.reduce((a,c)=>a+((c.messages||[]).length),0);txt+=(txt?" · ":"")+chats.length+" chats, "+msgs+" messages is phone par save";const el=sec.querySelector("#proStorageInfo");if(el)el.textContent=txt})();
  /* about version professional */
- const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.6.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
+ const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.7.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
 setInterval(injectSettings,1200);
 })();
 </script>
@@ -5883,60 +5883,442 @@ setInterval(()=>{const v=$("statusViewer");if(!v||!v.classList.contains("show"))
  bar.style.display="flex";
 },700);
 
-/* ---------- image caption/edit ---------- */
-let imgEditState=null;
-function openImageEditor(file){
+/* ---------- v3.7.0 WhatsApp-style media editor (gallery/camera/edit/caption) ---------- */
+const ED_FILTERS=[["none","Normal"],["brightness(1.18) saturate(1.25)","Bright"],["sepia(.5) saturate(1.25) brightness(1.05)","Warm"],["hue-rotate(16deg) saturate(1.15)","Cool"],["contrast(1.2) saturate(1.35)","Vivid"],["grayscale(1)","B&W"],["sepia(.85) contrast(1.05)","Vintage"],["brightness(1.1) hue-rotate(-12deg) saturate(1.4)","Pop"]];
+const ED_COLORS=["#ffffff","#000000","#ff3b30","#ff9500","#ffcc00","#25d366","#00c7be","#0a84ff","#bf5af2","#ff375f"];
+const ED_STICKERS="😀 😂 😍 😎 🤔 😴 😢 😡 🥳 😇 🤩 😜 👍 👎 👏 🙏 💪 🔥 ❤️ 💔 💯 ⭐ 🎉 🌹 🌙 ☀️ ⚽ 🏆 🎁 💡 ✅ ❌ 💬 📌".split(" ");
+let edState=null;
+function edRecipientName(){const a=M()&&M().activeChat;return a?(a.peerName||a.peerUsername||"Chat"):"Chat"}
+function openImageEditor(file,extraFiles){
  const url=URL.createObjectURL(file);const img=new Image();
  img.onload=()=>{
-  imgEditState={img,rot:0,filter:"none",crop:"orig"};
-  const body=modal("🖼️ Photo edit karo",`
-   <div style="text-align:center"><canvas id="imgEdCanvas" style="max-width:100%;max-height:46dvh;border-radius:14px"></canvas></div>
-   <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
-    <button data-ed="rot" style="${btn2Style}">🔄 Ghumao</button>
-    <button data-ed="crop" style="${btn2Style}">✂️ Crop: Original</button>
-    ${[["none","Normal"],["brightness(1.25) saturate(1.3)","Bright"],["sepia(.55) saturate(1.2)","Warm"],["hue-rotate(18deg) saturate(1.15)","Cool"],["grayscale(1)","B&W"]].map(f=>`<button data-filter="${f[0]}" style="${btn2Style}">${f[1]}</button>`).join("")}
-   </div>
-   <input id="imgEdCaption" placeholder="Caption likho (chaho to)..." style="${inpStyle}">
-   <button id="imgEdSend" style="${btnStyle}">Photo bhejo ➤</button>`);
-  const draw=()=>{
-   const c=body.querySelector("#imgEdCanvas"),ctx=c.getContext("2d");
-   const st=imgEditState;let w=img.naturalWidth,h=img.naturalHeight;
-   let sx=0,sy=0,sw=w,sh=h;
-   if(st.crop==="square"){const s=Math.min(w,h);sx=(w-s)/2;sy=(h-s)/2;sw=sh=s}
-   if(st.crop==="43"){const s=Math.min(w,h*4/3);sw=s;sh=s*3/4;sx=(w-sw)/2;sy=(h-sh)/2}
-   const scale=Math.min(1,800/Math.max(sw,sh));
-   const dw=Math.round(sw*scale),dh=Math.round(sh*scale);
-   const swap=st.rot%180!==0;c.width=swap?dh:dw;c.height=swap?dw:dh;
-   ctx.filter=st.filter;ctx.save();ctx.translate(c.width/2,c.height/2);ctx.rotate(st.rot*Math.PI/180);
-   ctx.drawImage(img,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);ctx.restore();};
-  draw();
-  body.querySelector('[data-ed="rot"]').onclick=()=>{imgEditState.rot=(imgEditState.rot+90)%360;draw()};
-  const cropBtn=body.querySelector('[data-ed="crop"]');
-  cropBtn.onclick=()=>{const order=["orig","square","43"];const labels={orig:"Original",square:"Square",43:"4:3"};
-   imgEditState.crop=order[(order.indexOf(imgEditState.crop)+1)%3];cropBtn.textContent="✂️ Crop: "+labels[imgEditState.crop];draw()};
-  body.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{imgEditState.filter=b.dataset.filter;draw()});
-  body.querySelector("#imgEdSend").onclick=async()=>{
-   const c=body.querySelector("#imgEdCanvas");
-   let data=c.toDataURL("image/jpeg",0.78);
-   if(data.length>650000)data=c.toDataURL("image/jpeg",0.6);
-   const caption=body.querySelector("#imgEdCaption").value.trim()||($("msgInput")||{}).value?.trim()||"";
-   closeModal();
-   try{if(window.MMDHMediaSendImage){await window.MMDHMediaSendImage(data,caption)}else{await M().sendPayload({type:"image",image:data,...(caption?{caption}:{})},"📷 Photo")}toast2("✅ Photo chali gayi")}
-   catch(e){toast2("⚠️ Photo nahi gayi")}};
+  edState={img,rot:0,filter:"none",crop:{x:0,y:0,w:1,h:1},strokes:[],items:[],hd:false,tool:"none",
+   penColor:"#25d366",penSize:6,extraFiles:extraFiles||[],selItem:-1};
+  buildEditor();
  };
  img.onerror=()=>toast2("⚠️ Ye photo nahi khuli");
  img.src=url;
 }
+function edRotatedBitmap(){
+ const st=edState,img=st.img,swap=st.rot%180!==0;
+ const c=document.createElement("canvas");
+ c.width=swap?img.naturalHeight:img.naturalWidth;
+ c.height=swap?img.naturalWidth:img.naturalHeight;
+ const x=c.getContext("2d");
+ x.translate(c.width/2,c.height/2);x.rotate(st.rot*Math.PI/180);
+ x.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);
+ return c;
+}
+function edRender(ctx,W,H,forExport){
+ const st=edState,bmp=st._bmp||(st._bmp=edRotatedBitmap());
+ const cr=st.crop;
+ const sx=cr.x*bmp.width,sy=cr.y*bmp.height,sw=cr.w*bmp.width,sh=cr.h*bmp.height;
+ ctx.clearRect(0,0,W,H);
+ ctx.save();ctx.filter=st.filter;
+ ctx.drawImage(bmp,sx,sy,sw,sh,0,0,W,H);
+ ctx.restore();
+ const lw=Math.max(2,W/220);
+ for(const s of st.strokes){
+  ctx.save();ctx.strokeStyle=s.color;ctx.lineWidth=s.size*lw;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.beginPath();
+  s.points.forEach((p,i)=>{const px=p[0]*W,py=p[1]*H;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});
+  ctx.stroke();ctx.restore();
+ }
+ st.items.forEach((it,idx)=>{
+  ctx.save();
+  const fs=it.size*H;
+  ctx.font=(it.type==="text"?"800 ":"")+fs+"px system-ui,'Segoe UI Emoji','Noto Color Emoji',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  if(it.type==="text"){ctx.lineWidth=fs/9;ctx.strokeStyle="rgba(0,0,0,.55)";ctx.strokeText(it.value,it.x*W,it.y*H);ctx.fillStyle=it.color||"#fff";ctx.fillText(it.value,it.x*W,it.y*H)}
+  else ctx.fillText(it.value,it.x*W,it.y*H);
+  if(!forExport&&idx===st.selItem){
+   const wdt=ctx.measureText(it.value).width;
+   ctx.strokeStyle="#25d366";ctx.lineWidth=2;ctx.setLineDash([6,5]);
+   ctx.strokeRect(it.x*W-wdt/2-8,it.y*H-fs/2-8,wdt+16,fs+16);
+  }
+  ctx.restore();
+ });
+}
+function buildEditor(){
+ const st=edState;
+ let root=$("mediaEditor");
+ if(!root){root=document.createElement("div");root.id="mediaEditor";document.body.appendChild(root)}
+ root.style.cssText="position:fixed;inset:0;z-index:9000;background:#000;color:#fff;display:flex;flex-direction:column;font-family:system-ui,sans-serif";
+ const iconBtn=(id,label,title)=>`<button id="${id}" title="${title}" style="background:rgba(30,30,30,.75);color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center">${label}</button>`;
+ root.innerHTML=`
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 14px">
+   ${iconBtn("edClose","✕","Band karo")}
+   <span style="flex:1"></span>
+   <button id="edHd" title="HD quality" style="background:rgba(30,30,30,.75);color:#fff;border:1.5px solid #888;border-radius:8px;padding:5px 9px;font-weight:800;font-size:13px;cursor:pointer">HD</button>
+   ${iconBtn("edCropBtn","✂️","Crop / ghumao")}
+   ${iconBtn("edStickerBtn","😊","Sticker")}
+   ${iconBtn("edTextBtn","Aa","Text likho")}
+   ${iconBtn("edPenBtn","✏️","Drawing")}
+   ${iconBtn("edUndo","↩️","Undo")}
+  </div>
+  <div id="edStage" style="flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none">
+   <canvas id="edCanvas" style="max-width:100%;max-height:100%;touch-action:none"></canvas>
+   <div id="edCropUI" style="position:absolute;display:none;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);touch-action:none">
+    ${["nw","ne","sw","se"].map(p=>`<div data-handle="${p}" style="position:absolute;width:26px;height:26px;background:#fff;border-radius:50%;${p.includes("n")?"top:-13px":"bottom:-13px"};${p.includes("w")?"left:-13px":"right:-13px"};cursor:pointer;touch-action:none"></div>`).join("")}
+   </div>
+  </div>
+  <div id="edPanel" style="padding:8px 12px"></div>
+  <div id="edFilters" style="display:flex;gap:8px;overflow-x:auto;padding:6px 12px"></div>
+  <div style="padding:8px 12px calc(12px + env(safe-area-inset-bottom))">
+   <div style="display:flex;align-items:center;gap:10px;background:#1f2c34;border-radius:28px;padding:6px 6px 6px 18px">
+    <input id="edCaption" placeholder="Add a caption..." style="flex:1;background:none;border:none;outline:none;color:#fff;font-size:16px;min-width:0">
+    <button id="edSend" title="Bhejo" style="background:#25d366;color:#06281c;border:none;width:48px;height:48px;border-radius:50%;font-size:21px;cursor:pointer;flex:none">➤</button>
+   </div>
+   <div id="edRecipient" style="padding:8px 6px 0;font-size:13.5px;color:#cfd8dc"></div>
+  </div>`;
+ $("edRecipient").textContent=edRecipientName()+(st.extraFiles.length?`  ·  +${st.extraFiles.length} aur photo`:"");
+ const canvas=$("edCanvas"),stage=$("edStage");
+ function layout(){
+  const bmp=st._bmp||(st._bmp=edRotatedBitmap());
+  const ar=(st.crop.w*bmp.width)/(st.crop.h*bmp.height);
+  const maxW=stage.clientWidth,maxH=stage.clientHeight;
+  let w=maxW,h=w/ar;if(h>maxH){h=maxH;w=h*ar}
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.style.width=w+"px";canvas.style.height=h+"px";
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  edRender(canvas.getContext("2d"),canvas.width,canvas.height,false);
+  positionCropUI();
+ }
+ function positionCropUI(){
+  const ui=$("edCropUI");if(!ui)return;
+  if(st.tool!=="crop"){ui.style.display="none";return}
+  const bmp=st._bmp,cr=st.crop;
+  const fullAr=bmp.width/bmp.height;
+  const maxW=stage.clientWidth,maxH=stage.clientHeight;
+  let w=maxW,h=w/fullAr;if(h>maxH){h=maxH;w=h*fullAr}
+  canvas.style.width=w+"px";canvas.style.height=h+"px";
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  const ctx=canvas.getContext("2d");
+  ctx.save();ctx.filter=st.filter;ctx.drawImage(bmp,0,0,canvas.width,canvas.height);ctx.restore();
+  const sr=stage.getBoundingClientRect(),crct=canvas.getBoundingClientRect();
+  ui.style.display="block";
+  ui.style.left=(crct.left-sr.left+cr.x*w)+"px";
+  ui.style.top=(crct.top-sr.top+cr.y*h)+"px";
+  ui.style.width=(cr.w*w)+"px";ui.style.height=(cr.h*h)+"px";
+ }
+ function redraw(){st.tool==="crop"?positionCropUI():layout()}
+ st._redraw=redraw;
+ /* filters strip */
+ const fStrip=$("edFilters");
+ fStrip.innerHTML=ED_FILTERS.map((f,i)=>`<button data-f="${i}" style="flex:none;background:#1f2c34;color:#fff;border:2px solid ${st.filter===f[0]?"#25d366":"transparent"};border-radius:12px;padding:8px 13px;font-size:13px;cursor:pointer">${f[1]}</button>`).join("");
+ fStrip.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
+  st.filter=ED_FILTERS[+b.dataset.f][0];
+  fStrip.querySelectorAll("[data-f]").forEach(x=>x.style.borderColor="transparent");
+  b.style.borderColor="#25d366";redraw();
+ });
+ /* panels */
+ const panel=$("edPanel");
+ function setTool(tool){
+  st.tool=st.tool===tool?"none":tool;st.selItem=-1;
+  ["edCropBtn","edStickerBtn","edTextBtn","edPenBtn"].forEach(id=>{const el=$(id);if(el)el.style.background="rgba(30,30,30,.75)"});
+  const active={crop:"edCropBtn",sticker:"edStickerBtn",text:"edTextBtn",pen:"edPenBtn"}[st.tool];
+  if(active&&$(active))$(active).style.background="#25d366";
+  panel.innerHTML="";
+  if(st.tool==="pen"){
+   panel.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    ${ED_COLORS.map(c=>`<button data-color="${c}" style="width:32px;height:32px;border-radius:50%;background:${c};border:3px solid ${st.penColor===c?"#25d366":"#555"};cursor:pointer"></button>`).join("")}
+    <input id="edPenSize" type="range" min="2" max="16" value="${st.penSize}" style="flex:1;min-width:90px">
+    <span style="font-size:13px;color:#cfd8dc">Photo par ungli se drawing karo</span></div>`;
+   panel.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{st.penColor=b.dataset.color;setTool("pen");st.tool="pen";panel.querySelectorAll("[data-color]").forEach(x=>x.style.borderColor="#555");b.style.borderColor="#25d366"});
+   panel.querySelector("#edPenSize").oninput=e=>{st.penSize=+e.target.value};
+  }
+  if(st.tool==="sticker"){
+   panel.innerHTML=`<div style="display:flex;gap:4px;flex-wrap:wrap;max-height:110px;overflow-y:auto">
+    ${ED_STICKERS.map(s=>`<button data-sticker="${s}" style="background:none;border:none;font-size:30px;cursor:pointer;padding:4px">${s}</button>`).join("")}
+    </div><div style="font-size:13px;color:#cfd8dc;padding-top:4px">Sticker tap karo, phir photo par drag karke jagah badlo · size ke liye slider</div>
+    <input id="edItemSize" type="range" min="4" max="30" value="12" style="width:100%">`;
+   panel.querySelectorAll("[data-sticker]").forEach(b=>b.onclick=()=>{
+    st.items.push({type:"emoji",value:b.dataset.sticker,x:.5,y:.5,size:.12});
+    st.selItem=st.items.length-1;redraw();
+   });
+   panel.querySelector("#edItemSize").oninput=e=>{if(st.selItem>=0){st.items[st.selItem].size=+e.target.value/100;redraw()}};
+  }
+  if(st.tool==="text"){
+   panel.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <input id="edTextInput" placeholder="Text likho..." style="flex:1;min-width:140px;background:#1f2c34;border:none;border-radius:12px;padding:11px 14px;color:#fff;font-size:16px;outline:none">
+    ${ED_COLORS.slice(0,8).map(c=>`<button data-tcolor="${c}" style="width:28px;height:28px;border-radius:50%;background:${c};border:2px solid #555;cursor:pointer"></button>`).join("")}
+    <button id="edTextAdd" style="background:#25d366;color:#06281c;border:none;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer">Lagao</button></div>
+    <input id="edTextSize" type="range" min="3" max="20" value="8" style="width:100%">`;
+   let tColor="#ffffff";
+   panel.querySelectorAll("[data-tcolor]").forEach(b=>b.onclick=()=>{tColor=b.dataset.tcolor;
+    if(st.selItem>=0&&st.items[st.selItem].type==="text"){st.items[st.selItem].color=tColor;redraw()}});
+   panel.querySelector("#edTextAdd").onclick=()=>{
+    const v=panel.querySelector("#edTextInput").value.trim();if(!v)return;
+    st.items.push({type:"text",value:v,x:.5,y:.5,size:.08,color:tColor});
+    st.selItem=st.items.length-1;panel.querySelector("#edTextInput").value="";redraw();
+   };
+   panel.querySelector("#edTextSize").oninput=e=>{if(st.selItem>=0){st.items[st.selItem].size=+e.target.value/100;redraw()}};
+  }
+  if(st.tool==="crop"){
+   panel.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    ${[["free","Free"],["orig","Original"],["square","Square"],["43","4:3"],["169","16:9"]].map(a=>`<button data-aspect="${a[0]}" style="background:#1f2c34;color:#fff;border:1px solid #2a3942;border-radius:12px;padding:9px 14px;cursor:pointer">${a[1]}</button>`).join("")}
+    <button id="edRotate" style="background:#1f2c34;color:#fff;border:1px solid #2a3942;border-radius:12px;padding:9px 14px;cursor:pointer">🔄 Ghumao</button>
+    <button id="edCropDone" style="background:#25d366;color:#06281c;border:none;border-radius:12px;padding:9px 16px;font-weight:800;cursor:pointer">Done</button>
+    <span style="font-size:13px;color:#cfd8dc">Konay drag karke crop karo</span></div>`;
+   panel.querySelectorAll("[data-aspect]").forEach(b=>b.onclick=()=>{
+    const bmp=st._bmp,imgAr=bmp.width/bmp.height;let ar=null;
+    if(b.dataset.aspect==="orig")ar=imgAr;
+    if(b.dataset.aspect==="square")ar=1;
+    if(b.dataset.aspect==="43")ar=4/3;
+    if(b.dataset.aspect==="169")ar=16/9;
+    if(ar){let w=1,h=(w*imgAr)/ar;if(h>1){h=1;w=(h*ar)/imgAr}
+     st.crop={x:(1-w)/2,y:(1-h)/2,w,h}}
+    else st.crop={x:0,y:0,w:1,h:1};
+    redraw();
+   });
+   panel.querySelector("#edRotate").onclick=()=>{
+    st.rot=(st.rot+90)%360;st._bmp=null;st.crop={x:0,y:0,w:1,h:1};st.strokes=[];st.items=[];st.selItem=-1;redraw();
+   };
+   panel.querySelector("#edCropDone").onclick=()=>setTool("crop");
+  }
+  redraw();
+ }
+ $("edCropBtn").onclick=()=>setTool("crop");
+ $("edStickerBtn").onclick=()=>setTool("sticker");
+ $("edTextBtn").onclick=()=>setTool("text");
+ $("edPenBtn").onclick=()=>setTool("pen");
+ $("edUndo").onclick=()=>{
+  if(st.strokes.length)st.strokes.pop();
+  else if(st.items.length){st.items.pop();st.selItem=-1}
+  redraw();
+ };
+ $("edHd").onclick=()=>{
+  st.hd=!st.hd;
+  $("edHd").style.background=st.hd?"#25d366":"rgba(30,30,30,.75)";
+  $("edHd").style.color=st.hd?"#06281c":"#fff";
+  toast2(st.hd?"HD quality on — bari photo jayegi":"Normal quality");
+ };
+ $("edClose").onclick=()=>{root.remove();edState=null};
+ /* pointer interactions on canvas */
+ let drag=null;
+ function posOf(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+ }
+ canvas.addEventListener("pointerdown",e=>{
+  const p=posOf(e);
+  if(st.tool==="pen"){
+   const s={color:st.penColor,size:st.penSize,points:[[p.x,p.y]]};
+   st.strokes.push(s);drag={kind:"pen",stroke:s};
+   canvas.setPointerCapture(e.pointerId);redraw();return;
+  }
+  if(st.tool==="crop")return;
+  for(let i=st.items.length-1;i>=0;i--){
+   const it=st.items[i];
+   if(Math.abs(p.x-it.x)<.16&&Math.abs(p.y-it.y)<.12){
+    st.selItem=i;drag={kind:"item",idx:i,dx:p.x-it.x,dy:p.y-it.y};
+    canvas.setPointerCapture(e.pointerId);redraw();return;
+   }
+  }
+  st.selItem=-1;redraw();
+ });
+ canvas.addEventListener("pointermove",e=>{
+  if(!drag)return;const p=posOf(e);
+  if(drag.kind==="pen"){drag.stroke.points.push([p.x,p.y]);redraw()}
+  if(drag.kind==="item"){
+   const it=st.items[drag.idx];
+   it.x=Math.min(1,Math.max(0,p.x-drag.dx));
+   it.y=Math.min(1,Math.max(0,p.y-drag.dy));
+   redraw();
+  }
+ });
+ const endDrag=()=>{drag=null};
+ canvas.addEventListener("pointerup",endDrag);
+ canvas.addEventListener("pointercancel",endDrag);
+ /* crop handles */
+ const cropUI=$("edCropUI");
+ cropUI.addEventListener("pointerdown",e=>{
+  const handle=e.target.dataset&&e.target.dataset.handle;
+  const start={x:e.clientX,y:e.clientY,crop:{...st.crop},handle:handle||"move"};
+  const move=ev=>{
+   const r=canvas.getBoundingClientRect();
+   const dx=(ev.clientX-start.x)/r.width,dy=(ev.clientY-start.y)/r.height;
+   let c={...start.crop};
+   if(start.handle==="move"){c.x=Math.min(1-c.w,Math.max(0,c.x+dx));c.y=Math.min(1-c.h,Math.max(0,c.y+dy))}
+   else{
+    if(start.handle.includes("w")){const nx=Math.min(c.x+c.w-.08,Math.max(0,c.x+dx));c.w+=c.x-nx;c.x=nx}
+    if(start.handle.includes("e"))c.w=Math.min(1-c.x,Math.max(.08,c.w+dx));
+    if(start.handle.includes("n")){const ny=Math.min(c.y+c.h-.08,Math.max(0,c.y+dy));c.h+=c.y-ny;c.y=ny}
+    if(start.handle.includes("s"))c.h=Math.min(1-c.y,Math.max(.08,c.h+dy));
+   }
+   st.crop=c;positionCropUI();
+  };
+  const up=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up)};
+  window.addEventListener("pointermove",move);
+  window.addEventListener("pointerup",up);
+  e.preventDefault();
+ });
+ /* send */
+ $("edSend").onclick=async()=>{
+  const btn=$("edSend");btn.disabled=true;btn.textContent="⏳";
+  try{
+   const bmp=st._bmp||(st._bmp=edRotatedBitmap());
+   const maxDim=st.hd?1600:800;
+   const srcW=st.crop.w*bmp.width,srcH=st.crop.h*bmp.height;
+   const scale=Math.min(1,maxDim/Math.max(srcW,srcH));
+   const W=Math.max(2,Math.round(srcW*scale)),H=Math.max(2,Math.round(srcH*scale));
+   const out=document.createElement("canvas");out.width=W;out.height=H;
+   edRender(out.getContext("2d"),W,H,true);
+   let data=out.toDataURL("image/jpeg",st.hd?0.9:0.78);
+   if(!st.hd&&data.length>900000)data=out.toDataURL("image/jpeg",0.62);
+   const caption=$("edCaption").value.trim()||(($("msgInput")||{}).value||"").trim();
+   const extras=st.extraFiles.slice();
+   root.remove();edState=null;
+   if(window.MMDHMediaSendImage)await window.MMDHMediaSendImage(data,caption);
+   else await M().sendPayload({type:"image",image:data,...(caption?{caption}:{})},"📷 Photo");
+   for(const f of extras){
+    try{
+     const d=await new Promise((res,rej)=>{
+      const im=new Image();const u=URL.createObjectURL(f);
+      im.onload=()=>{const s=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight));
+       const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+       c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",0.78))};
+      im.onerror=rej;im.src=u;
+     });
+     if(window.MMDHMediaSendImage)await window.MMDHMediaSendImage(d,"");
+    }catch(e){}
+   }
+   toast2("✅ Photo chali gayi");
+  }catch(e){toast2("⚠️ Photo nahi gayi — dobara try karo");btn.disabled=false;btn.textContent="➤"}
+ };
+ window.addEventListener("resize",()=>{if(edState===st)redraw()});
+ layout();
+}
+/* gallery grid (Recents) for multiple photos */
+function openGalleryGrid(files){
+ let root=$("mediaGallery");
+ if(!root){root=document.createElement("div");root.id="mediaGallery";document.body.appendChild(root)}
+ root.style.cssText="position:fixed;inset:0;z-index:9000;background:#111b21;color:#fff;display:flex;flex-direction:column;font-family:system-ui,sans-serif";
+ const selected=new Set(files.map((_,i)=>i));
+ root.innerHTML=`
+  <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#1f2c34">
+   <button id="galClose" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer">✕</button>
+   <b style="font-size:18px">Recents</b><span style="flex:1"></span>
+   <span id="galCount" style="color:#cfd8dc;font-size:14px"></span>
+  </div>
+  <div id="galGrid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;align-content:start"></div>
+  <div style="padding:12px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px">
+   <button id="galEdit" style="flex:1;background:#1f2c34;color:#fff;border:1px solid #2a3942;border-radius:14px;padding:14px;font-weight:700;cursor:pointer">✏️ Edit karke bhejo</button>
+   <button id="galSend" style="flex:1;background:#25d366;color:#06281c;border:none;border-radius:14px;padding:14px;font-weight:800;cursor:pointer">Bhejo ➤</button>
+  </div>`;
+ const grid=$("galGrid");
+ function refresh(){
+  $("galCount").textContent=selected.size+" selected";
+  grid.innerHTML="";
+  files.forEach((f,i)=>{
+   const cell=document.createElement("div");
+   cell.style.cssText="position:relative;aspect-ratio:1;cursor:pointer;background:#000";
+   const im=document.createElement("img");
+   im.src=URL.createObjectURL(f);
+   im.style.cssText="width:100%;height:100%;object-fit:cover;display:block;"+(selected.has(i)?"":"opacity:.35");
+   const badge=document.createElement("div");
+   badge.textContent=selected.has(i)?"✓":"";
+   badge.style.cssText="position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#06281c;background:"+(selected.has(i)?"#25d366":"rgba(255,255,255,.35)");
+   cell.appendChild(im);cell.appendChild(badge);
+   cell.onclick=()=>{selected.has(i)?selected.delete(i):selected.add(i);refresh()};
+   grid.appendChild(cell);
+  });
+ }
+ refresh();
+ $("galClose").onclick=()=>root.remove();
+ $("galEdit").onclick=()=>{
+  const sel=files.filter((_,i)=>selected.has(i));
+  if(!sel.length)return toast2("Pehle photo select karo");
+  root.remove();openImageEditor(sel[0],sel.slice(1));
+ };
+ $("galSend").onclick=async()=>{
+  const sel=files.filter((_,i)=>selected.has(i));
+  if(!sel.length)return toast2("Pehle photo select karo");
+  root.remove();
+  for(const f of sel){
+   try{
+    const d=await new Promise((res,rej)=>{
+     const im=new Image();const u=URL.createObjectURL(f);
+     im.onload=()=>{const s=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight));
+      const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",0.78))};
+     im.onerror=rej;im.src=u;
+    });
+    if(window.MMDHMediaSendImage)await window.MMDHMediaSendImage(d,"");
+   }catch(e){}
+  }
+  toast2("✅ Photos chali gayin");
+ };
+}
+/* camera capture with clear failure message */
+async function openCameraCapture(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  const ci=$("cameraInput");if(ci){ci.click();return}
+  toast2("⚠️ Camera start nahi hua — device restart karke try karo, ya gallery se photo chuno.");
+  return;
+ }
+ let stream=null;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+ }catch(e){
+  toast2("⚠️ Camera start nahi hua — device restart karke try karo, ya gallery se photo chuno.");
+  return;
+ }
+ let root=$("mediaCamera");
+ if(!root){root=document.createElement("div");root.id="mediaCamera";document.body.appendChild(root)}
+ root.style.cssText="position:fixed;inset:0;z-index:9000;background:#000;color:#fff;display:flex;flex-direction:column;font-family:system-ui,sans-serif";
+ root.innerHTML=`
+  <div style="display:flex;align-items:center;padding:12px 14px">
+   <button id="camClose" style="background:rgba(30,30,30,.75);color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:19px;cursor:pointer">✕</button>
+   <span style="flex:1"></span><b>Camera</b><span style="flex:1"></span><span style="width:42px"></span>
+  </div>
+  <video id="camVideo" autoplay playsinline muted style="flex:1;width:100%;object-fit:cover;background:#000"></video>
+  <div style="display:flex;justify-content:center;padding:18px calc(18px + env(safe-area-inset-bottom))">
+   <button id="camShot" title="Photo lo" style="width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid #25d366;cursor:pointer"></button>
+  </div>`;
+ const video=$("camVideo");video.srcObject=stream;
+ const stop=()=>{stream.getTracks().forEach(t=>t.stop());root.remove()};
+ $("camClose").onclick=stop;
+ $("camShot").onclick=()=>{
+  const c=document.createElement("canvas");
+  c.width=video.videoWidth||720;c.height=video.videoHeight||1280;
+  c.getContext("2d").drawImage(video,0,0,c.width,c.height);
+  c.toBlob(b=>{
+   stop();
+   if(b)openImageEditor(new File([b],"camera.jpg",{type:"image/jpeg"}));
+   else toast2("⚠️ Photo nahi bani — dobara try karo");
+  },"image/jpeg",0.9);
+ };
+}
+/* attach sheet: Camera button + multi-photo gallery */
+(function initMediaEditor(){
+ const photoInput=$("photoInput");
+ if(photoInput)photoInput.setAttribute("multiple","");
+ const attachBox=document.querySelector("#attachModal .row-btns");
+ if(attachBox&&!$("attachCameraBtn")){
+  const b=document.createElement("button");
+  b.className="btn2";b.id="attachCameraBtn";b.type="button";
+  b.innerHTML='<span class="att-ic" style="background:#00897b">📷</span><span>Camera</span>';
+  const photoBtn=$("attachPhotoBtn");
+  if(photoBtn&&photoBtn.nextSibling)attachBox.insertBefore(b,photoBtn.nextSibling);
+  else attachBox.insertBefore(b,attachBox.firstChild);
+  b.addEventListener("click",()=>{
+   $("attachModal").classList.remove("show");
+   if(M()&&M().activeChat)openCameraCapture();
+  });
+ }
+})();
 document.addEventListener("change",e=>{
  if(e.target&&(e.target.id==="photoInput"||e.target.id==="cameraInput")){
-  const f=e.target.files&&e.target.files[0];
-  if(f&&M()&&M().activeChat&&!LS.get("mmdh-img-edit-off",false)){
+  const files=e.target.files?[...e.target.files]:[];
+  if(files.length&&M()&&M().activeChat&&!LS.get("mmdh-img-edit-off",false)){
    e.stopImmediatePropagation();e.stopPropagation();e.target.value="";
-   openImageEditor(f);
+   if(files.length>1)openGalleryGrid(files);
+   else openImageEditor(files[0]);
   }
  }
 },true);
-
 /* ---------- biometric (WebAuthn) + PIN fallback ---------- */
 async function biometricSetup(){
  if(!window.PublicKeyCredential||!navigator.credentials){toast2("Is device/browser mein fingerprint unlock nahi hai — PIN lock use karein 🔐");return}
