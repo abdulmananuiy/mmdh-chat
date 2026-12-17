@@ -1,1 +1,1 @@
-{"version":"3.6.0","note":"Speed fix: video/photo chunks mein progress ke saath jati hai aur doosre tak pohanchti hai, messages halke load hote hain (purane messages button), app cache se foran khulti hai, + button chat ke andar hide"}
+{"version": "3.7.0", "note": "WhatsApp-style photo editor: gallery Recents grid, camera, crop/rotate, filters, drawing pen colors ke saath, stickers, text, HD quality, caption — photo edit karke bhejo"}
