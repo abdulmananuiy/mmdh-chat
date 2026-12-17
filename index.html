@@ -569,7 +569,7 @@ body.light .v-play,body.light .v-speed{background:rgba(0,0,0,.07)}
 #chatPane{position:relative}
 @media(max-width:760px){.msg{max-width:82%}.msg.media-bub{max-width:82%}#messages{padding:12px 14px 10px}}
 
-/* ===== v3.5.1 Layout: phone/app = app wala, computer = desktop wala ===== */
+/* ===== v3.6.0 Layout: phone/app = app wala, computer = desktop wala ===== */
 /* Mobile/app layout: chhoti screen, touch device, ya Flutter app (width jo bhi ho) */
 @media (max-width:899px), (hover:none), (pointer:coarse){
   #sidebar{width:100%!important;margin-left:0!important;border-right:none!important}
@@ -630,7 +630,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
 <!-- Setup notice (shown until Firebase config is pasted) -->
 <div id="setupScreen" class="screen hidden">
   <div class="card">
-    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.5.1 &middot; 42 MB &middot; Free</small></a>
+    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.6.0 &middot; 42 MB &middot; Free</small></a>
     <div class="logo"><img src="icon-192.png" alt="MMDH Chat"><h1>MMDH Chat</h1><p>Setup baaki hai / Setup pending</p></div>
     <ol class="setup-steps">
       <li>Firebase project banao (free) — <code>SETUP.md</code> mein steps hain.</li>
@@ -678,7 +678,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
       <button class="icon-btn" id="themeBtn" title="Dark / light mode">&#127769;</button>
     </div>
     <div class="app-dl-banner" id="appDlBanner">
-      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.5.1 &middot; 42 MB &middot; call notification ke saath</small></a>
+      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.6.0 &middot; 42 MB &middot; call notification ke saath</small></a>
       <button type="button" id="appDlClose" title="Band karein">&#10005;</button>
     </div>
     <div class="offline-strip">&#128225; Offline hain — message internet aane par khud chala jayega</div>
@@ -734,6 +734,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
       <div class="offline-strip">&#128225; Offline hain — purani chats dikh rahi hain, message internet aane par khud chala jayega</div>
       <div id="pinnedBar" title="Pinned message par jao"><span class="pin-ic">&#128204;</span><span class="pin-txt"><b>Pinned message</b><span id="pinnedText"></span></span><button id="pinnedUnpin" type="button" title="Unpin karo">&#10005;</button></div>
       <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Chat mein search karo..."><span id="chatSearchCount" style="color:var(--muted);font-size:13px"></span><button class="icon-btn" id="chatSearchPrev" type="button">&#8593;</button><button class="icon-btn" id="chatSearchNext" type="button">&#8595;</button><button class="icon-btn" id="chatSearchClose" type="button">&#10005;</button></div>
+      <button id="loadOlderBtn" type="button">&#8593; Purane messages</button>
       <div id="messages"></div>
       <button id="newMsgBtn" type="button">&#8595; Naye messages <span class="nm-count" id="newMsgCount">1</span></button>
       <div id="replyBar"><span class="q" id="replyQuote"></span><button class="icon-btn" id="replyCancel" type="button">&#10005;</button></div>
@@ -952,7 +953,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v3.4.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v3.4.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.5.1 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.6.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -1089,7 +1090,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "3.5.1";
+  const APP_VERSION = "3.6.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const detectLayout = () => {
@@ -1653,47 +1654,45 @@ function initApp() {
       Object.entries(cachedUsers).forEach(([uid, u]) => usersCache.set(uid, u));
       renderStatusRow();
     }
-    on(db.ref("users"), "value", snap => {
-      usersRootOk = true;
-      usersCache.clear();
-      snap.forEach(child => usersCache.set(child.key, child.val() || {}));
+    // v3.6.0: poora "users" root har change par download nahi hota (status video
+    // base64 samet yehi app-load slow karta tha). Apna profile live, baaki
+    // ek dafa background mein + sirf changed user live update.
+    const applyUsers = () => {
       const mine = usersCache.get(me.uid);
       if (mine) { me = {...me, ...mine, uid: me.uid};
         $("myName").innerHTML = nameWithTick(me.displayName || me.username, me.username, me);
         $("myPhoto").innerHTML = avatarInner(me, me.displayName, me.uid); }
-      rebuildPremium();
-      renderStatusRow();
-      renderAllUsers();
-      const toCache = {};
-      let n = 0;
-      usersCache.forEach((u, uid) => { if (n++ < 300) toCache[uid] = u; });
+      rebuildPremium(); renderStatusRow(); renderAllUsers();
+      const toCache = {}; let n = 0;
+      usersCache.forEach((u, uid) => { if (n++ < 300) toCache[uid] = stripUser(u); });
       saveCache({uid: me.uid, users: toCache});
       cacheProfile();
       if (!window._deepLinkDone) {
         window._deepLinkDone = true;
         const callUser = new URLSearchParams(location.search).get("call");
-        if (callUser) {
-          usersCache.forEach((usr, uid) => {
-            if (usr.username === callUser.toLowerCase() && uid !== me.uid) {
-              openChat(uid, usr.username).then(() => toast("Call link se aaye ho — upar phone/video button se call karo 📞"));
-            }
-          });
-        }
         const u = new URLSearchParams(location.search).get("u");
-        if (u) {
-          usersCache.forEach((usr, uid) => {
-            if (usr.username === u.toLowerCase() && uid !== me.uid) openChat(uid, usr.username);
-          });
-        }
+        const target = (callUser || u || "").toLowerCase();
+        if (target) usersCache.forEach((usr, uid) => {
+          if (usr.username === target && uid !== me.uid)
+            openChat(uid, usr.username).then(() => { if (callUser) toast("Call link se aaye ho — upar phone/video button se call karo 📞"); });
+        });
       }
-    }, err => {
-      // users root read rules se band ho to bhi status/chat peers
-      // ek ek karke load karo taake status sab ko show ho.
-      usersRootOk = false;
-      toast("Users load mein masla aaya, dobara try kar raha hoon.");
-      refreshUsersFromServer();
-      loadPeerProfilesFallback();
-    });
+    };
+    on(db.ref("users/" + me.uid), "value", snap => {
+      const v = snap.val(); if (!v) return;
+      usersCache.set(me.uid, v); applyUsers();
+    }, () => {});
+    setTimeout(() => {
+      db.ref("users").get().then(snap => {
+        usersRootOk = true;
+        snap.forEach(child => usersCache.set(child.key, child.val() || {}));
+        applyUsers();
+      }).catch(() => { usersRootOk = false; loadPeerProfilesFallback(); });
+    }, 900);
+    on(db.ref("users"), "child_changed", snap => {
+      usersCache.set(snap.key, snap.val() || {});
+      if (snap.key === me.uid) applyUsers(); else { renderStatusRow(); renderAllUsers(); }
+    }, () => {});
     loadMyStatusViewers();
   }
   const peerFallbackLoaded = new Set();
@@ -2090,8 +2089,33 @@ function initApp() {
       if (rec && rec.msgs && activeChat && activeChat.chatId === chatId) renderMessagesObj(rec.msgs);
     });
   }
+  let baseMsgs = {}, olderMsgs = {}, oldestMsgKey = null, hasOlderMsgs = false;
+  async function loadOlderMessages() {
+    if (!activeChat || !oldestMsgKey) return;
+    const chatId = activeChat.chatId;
+    const btn = $("loadOlderBtn"); btn.textContent = "Load ho rahe hain...";
+    try {
+      const snap = await db.ref(`chats/${chatId}/messages`).orderByKey().endBefore(oldestMsgKey).limitToLast(50).get();
+      const got = {};
+      snap.forEach(ch => { got[ch.key] = ch.val(); });
+      const keys = Object.keys(got).sort();
+      if (keys.length) { oldestMsgKey = keys[0]; hasOlderMsgs = keys.length >= 50; }
+      else hasOlderMsgs = false;
+      olderMsgs = {...got, ...olderMsgs};
+      const box = $("messages"); const prevH = box.scrollHeight, prevT = box.scrollTop;
+      renderMessagesObj({...olderMsgs, ...baseMsgs});
+      box.scrollTop = prevT + (box.scrollHeight - prevH);
+    } catch(e) { toast("Purane messages load nahi hue. Internet check karo."); }
+    btn.textContent = "\u2191 Purane messages";
+    btn.classList.toggle("show", hasOlderMsgs);
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    const b = $("loadOlderBtn"); if (b) b.addEventListener("click", loadOlderMessages);
+  });
   function listenMessages() {
     const chatId = activeChat.chatId;
+    baseMsgs = {}; olderMsgs = {}; oldestMsgKey = null; hasOlderMsgs = false;
+    const lb = $("loadOlderBtn"); if (lb) lb.classList.remove("show");
     scrollBottomForChat = chatId; lastRenderedChatId = null; lastRenderedCount = 0; hideNewMsgBtn();
     listenMessagesRefresh();   // cached messages foran (offline bhi)
     con(db.ref(`chats/${chatId}/meta/pinnedMessage`), "value", snap => {
@@ -2100,19 +2124,23 @@ function initApp() {
         else localStorage.removeItem("mmdh-pin:" + me.uid + "|" + chatId); } catch(e) {}
       renderPinnedBar(); refreshPinMarks();
     });
-    con(db.ref(`chats/${chatId}/messages`).limitToLast(100), "value", snap => {
+    con(db.ref(`chats/${chatId}/messages`).limitToLast(50), "value", snap => {
       const obj = {};
       snap.forEach(child => { obj[child.key] = child.val(); });
-      const keys = Object.keys(obj).slice(-200);
+      baseMsgs = obj;
+      const keys = Object.keys(obj).sort();
+      if (!Object.keys(olderMsgs).length) oldestMsgKey = keys[0] || null;
+      hasOlderMsgs = keys.length >= 50;
+      const lb = $("loadOlderBtn"); if (lb) lb.classList.toggle("show", hasOlderMsgs);
       const toCache = {};
-      keys.forEach(k => { toCache[k] = obj[k]; });   // media samet, jaisa aaya
+      keys.forEach(k => { toCache[k] = stripMsg(obj[k]); });   // v3.6: media cache mein nahi, halka cache
       const c = loadCache();
       const allMsgs = c.messages || {};
-      allMsgs[chatId] = toCache;   // merge: server snapshot hi sach hai (delete/tombstone samet)
+      allMsgs[chatId] = toCache;
       saveCache({uid: me.uid, messages: allMsgs});
       idbPut("messages", me.uid + "|" + chatId, {uid: me.uid, chatId, msgs: toCache, updatedAt: Date.now()});
       markReceipts(chatId, obj);
-      renderMessagesObj(obj);
+      renderMessagesObj({...olderMsgs, ...obj});
     });
   }
 
@@ -2154,6 +2182,10 @@ function initApp() {
         if (serverIds.has(cmid)) return;   // server par ja chuka hai
         entries.push(["q-" + q.id, {sender: me.uid, time: q.time || Date.now(), text: q.payload.text || q.lastMessage || "",
           type: q.payload.type, replyTo: q.replyTo || null, queued: true, clientMessageId: cmid}]);
+      });
+      if (typeof pendingMedia !== "undefined") pendingMedia.forEach((pm, pid) => {
+        if (pm.chatId === chatId) entries.push([pid, {sender: me.uid, time: pm.time, type: pm.kind,
+          pendingMedia: pm, queued: true}]);
       });
       entries.sort((a, b) => ((a[1].time || 0) - (b[1].time || 0)) || String(a[0]).localeCompare(String(b[0])));
       const seenCmid = new Set(), dupSkip = new Set();
@@ -2224,8 +2256,14 @@ function initApp() {
               ? `<span>👁️ View-once photo — khul chuki hai</span>`
               : `<img class="photo viewonce" data-viewonce="${mid}" src="${esc(m.image)}" alt="View once"><div style="font-size:12.5px">👁️ View-once — tap karo, ek dafa khulegi</div>`;
           }
-          else if (m.type === "image" && m.image) body += `<div class="media-wrap"><img class="photo" data-viewimg="${mid}" src="${esc(m.image)}" alt="Photo"></div>${m.caption ? `<div class="media-cap">${esc(m.caption)}</div>` : ""}`;
-          else if (m.type === "video" && m.video) body += `<div class="media-wrap"><video controls playsinline preload="metadata" src="${esc(m.video)}"></video><span class="media-play">&#9654;</span>${m.duration ? `<span class="media-dur">${fmtDur(m.duration)}</span>` : ""}</div>${m.caption ? `<div class="media-cap">${esc(m.caption)}</div>` : ""}`;
+          else if (m.pendingMedia) {
+            const pm = m.pendingMedia;
+            body += `<div class="media-ph" ${pm.error ? `data-media-retry="${mid}"` : ""}>${pm.thumb ? `<img src="${esc(pm.thumb)}" alt="">` : ""}<span class="mph-load">${pm.error ? "&#9888; Nahi gaya — dobara try karne ke liye tap karo" : (pm.kind === "video" ? "&#127909;" : "&#128247;") + " Bhej raha hai... " + Math.round(pm.progress || 0) + "%"}</span><span class="mph-bar" style="width:${Math.round(pm.progress || 0)}%"></span></div>${pm.caption ? `<div class="media-cap">${esc(pm.caption)}</div>` : ""}`;
+          }
+          else if (m.type === "image" && m.mediaId) body += `<div class="media-ph" data-media="${esc(m.mediaId)}" data-media-kind="image" data-media-mime="${esc(m.mime || "image/jpeg")}" data-media-size="${m.size || 0}">${m.thumb ? `<img src="${esc(m.thumb)}" alt="Photo">` : `<span class="mph-load">&#128247; Photo</span>`}<span class="mph-info">${m.size ? Math.max(1, Math.round(m.size / 1024)) + " KB" : ""}</span><span class="mph-bar"></span></div>${m.caption ? `<div class="media-cap">${esc(m.caption)}</div>` : ""}`;
+          else if (m.type === "image" && m.image) body += `<div class="media-wrap"><img class="photo" loading="lazy" data-viewimg="${mid}" src="${esc(m.image)}" alt="Photo"></div>${m.caption ? `<div class="media-cap">${esc(m.caption)}</div>` : ""}`;
+          else if (m.type === "video" && m.mediaId) body += `<div class="media-ph" data-media="${esc(m.mediaId)}" data-media-kind="video" data-media-mime="${esc(m.mime || "video/mp4")}" data-media-size="${m.size || 0}">${m.thumb ? `<img src="${esc(m.thumb)}" alt="">` : ""}<span class="mph-play">&#9654;</span><span class="mph-info">${m.duration ? fmtDur(m.duration) + " · " : ""}${m.size ? (m.size / 1048576).toFixed(1) + " MB" : ""}</span><span class="mph-bar"></span></div>${m.caption ? `<div class="media-cap">${esc(m.caption)}</div>` : ""}`;
+          else if (m.type === "video" && m.video) body += `<div class="media-wrap"><video controls playsinline preload="none" src="${esc(m.video)}"></video><span class="media-play">&#9654;</span>${m.duration ? `<span class="media-dur">${fmtDur(m.duration)}</span>` : ""}</div>${m.caption ? `<div class="media-cap">${esc(m.caption)}</div>` : ""}`;
           else if (m.type === "voice" && m.audio) {
             const vu = usersCache.get(m.sender) || (mine ? me : {});
             const vName = vu.displayName || vu.username || (mine ? me.displayName || me.username : activeChat.peerName) || "?";
@@ -2255,7 +2293,8 @@ function initApp() {
           if (el) el.textContent = "🔒 " + plain;
         }
       });
-      box.innerHTML = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
+      const finalHtml = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
+      if (box._lastHtml !== finalHtml) { box.innerHTML = finalHtml; box._lastHtml = finalHtml; if (typeof autoLoadMediaImages === "function") autoLoadMediaImages(); }
       renderTicks();
       const renderedCount = Object.keys(currentMessages).length;
       const added = lastRenderedChatId === chatId ? Math.max(0, renderedCount - lastRenderedCount) : 0;
@@ -2741,7 +2780,31 @@ function initApp() {
     $("statusViewerName").innerHTML = uid === me.uid ? "Mera status" : nameWithTick(u.displayName || u.username, u.username, u);
     const fill = $("statusProgressFill");
     fill.style.transition = "none"; fill.style.width = "0";
-    if (sp.type === "video" && sp.video) {
+    if (sp.type === "video" && sp.mediaId && !sp.video) {
+      $("statusViewerBody").innerHTML = `<div class="stext">🎥 Video load ho raha hai... 0%</div>${sp.text ? `<div class="stext">${esc(sp.text)}</div>` : ""}`;
+      $("statusMuteBtn").style.display = "none";
+      downloadMediaChunks(`users/${uid}/statusMedia`, sp.mediaId, sp.size, sp.mime || "video/mp4", pct => {
+        const el = $("statusViewerBody").querySelector(".stext");
+        if (el) el.textContent = "🎥 Video load ho raha hai... " + pct + "%";
+      }).then(blob => {
+        if (statusViewingUid !== uid) return;
+        const vurl = URL.createObjectURL(blob);
+        $("statusViewerBody").innerHTML = `<video id="statusVideoEl" src="${vurl}" autoplay playsinline muted></video>${sp.text ? `<div class="stext">${esc(sp.text)}</div>` : ""}`;
+        const v = $("statusVideoEl");
+        const muteBtn = $("statusMuteBtn");
+        muteBtn.style.display = "block";
+        muteBtn.innerHTML = "&#128263; Sound on karo";
+        muteBtn.onclick = () => { v.muted = !v.muted; muteBtn.innerHTML = v.muted ? "&#128263; Sound on karo" : "&#128266; Mute karo"; };
+        v.onloadedmetadata = () => {
+          const dur = Math.min(v.duration || sp.duration || 60, 60);
+          fill.style.transition = `width ${dur}s linear`;
+          requestAnimationFrame(() => fill.style.width = "100%");
+        };
+        v.onended = () => { if (uid !== me.uid) $("statusViewer").classList.remove("show"); };
+      }).catch(() => {
+        $("statusViewerBody").innerHTML = `<div class="stext">⚠️ Video load nahi hua — internet check karo.</div>`;
+      });
+    } else if (sp.type === "video" && sp.video) {
       $("statusViewerBody").innerHTML = `<video id="statusVideoEl" src="${esc(sp.video)}" autoplay playsinline muted></video>${sp.text ? `<div class="stext">${esc(sp.text)}</div>` : ""}`;
       const v = $("statusVideoEl");
       const muteBtn = $("statusMuteBtn");
@@ -3009,7 +3072,7 @@ function initApp() {
       if (image.length > 650000) image = await compressImage(f, 560, 0.65);
       const caption = input.value.trim();
       input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text");
-      await sendPayload({type: "image", image, ...(caption ? {caption} : {})}, "\uD83D\uDCF7 Photo");
+      await sendImageDataUrl(image, caption);
     } catch(e) { toast("Photo nahi gayi. Doosri photo try karo."); }
   });
   $("imgViewer").addEventListener("click", () => $("imgViewer").classList.remove("show"));
@@ -3632,6 +3695,184 @@ function initApp() {
   $("chatSearchPrev").addEventListener("click", () => jumpSearchHit(searchIdx - 1));
   $("chatSearchNext").addEventListener("click", () => jumpSearchHit(searchIdx + 1));
 
+
+  /* ---------- v3.6.0: media chunks (video/photo message se alag) ----------
+     Pehle video base64 mein message ke andar thi: har naya message par
+     poori chat (saari videos samet) dobara download hoti thi, video
+     realtime compress mein minute lagta tha, aur doosre tak pohanchti
+     hi nahi thi. Ab media chats/{chatId}/media/{id} mein chunks mein
+     jati hai progress ke saath, message mein sirf mediaId + thumbnail.
+     Doosra banda tap karne par download karke chalata hai (cache IDB). */
+  const pendingMedia = new Map();
+  const MEDIA_CHUNK = 192 * 1024;
+  const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
+  function bufToB64(buf) {
+    let bin = ""; const bytes = new Uint8Array(buf);
+    for (let i = 0; i < bytes.length; i += 32768)
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+    return btoa(bin);
+  }
+  function b64ToBuf(b64) {
+    const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  async function uploadMediaChunks(basePath, blob, onProgress) {
+    const mediaId = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    const total = Math.max(1, Math.ceil(blob.size / MEDIA_CHUNK));
+    let done = 0, next = 0;
+    const worker = async () => {
+      while (next < total) {
+        const i = next++;
+        const part = blob.slice(i * MEDIA_CHUNK, (i + 1) * MEDIA_CHUNK);
+        const b64 = bufToB64(await part.arrayBuffer());
+        let lastErr = null;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          try { await withTimeout(db.ref(`${basePath}/${mediaId}/c${i}`).set(b64), 60000); lastErr = null; break; }
+          catch(e) { lastErr = e; await new Promise(r => setTimeout(r, 800 * (attempt + 1))); }
+        }
+        if (lastErr) throw lastErr;
+        done++; if (onProgress) onProgress(Math.round(done / total * 100));
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    return {mediaId, chunks: total};
+  }
+  const mediaBlobCache = new Map();
+  async function downloadMediaChunks(basePath, mediaId, size, mime, onProgress) {
+    const cacheKey = basePath + "|" + mediaId;
+    if (mediaBlobCache.has(cacheKey)) return mediaBlobCache.get(cacheKey);
+    const cached = await idbGet("kv", "media:" + cacheKey).catch(() => null);
+    if (cached && cached.blob) { mediaBlobCache.set(cacheKey, cached.blob); return cached.blob; }
+    const total = Math.max(1, Math.ceil((size || MEDIA_CHUNK) / MEDIA_CHUNK));
+    const parts = new Array(total);
+    let done = 0, next = 0;
+    const worker = async () => {
+      while (next < total) {
+        const i = next++;
+        let lastErr = null;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          try {
+            const snap = await withTimeout(db.ref(`${basePath}/${mediaId}/c${i}`).get(), 60000);
+            if (!snap.exists()) throw new Error("chunk missing");
+            parts[i] = b64ToBuf(snap.val()); lastErr = null; break;
+          } catch(e) { lastErr = e; await new Promise(r => setTimeout(r, 800 * (attempt + 1))); }
+        }
+        if (lastErr) throw lastErr;
+        done++; if (onProgress) onProgress(Math.round(done / total * 100));
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    const blob = new Blob(parts, {type: mime || "application/octet-stream"});
+    mediaBlobCache.set(cacheKey, blob);
+    idbPut("kv", "media:" + cacheKey, {blob, savedAt: Date.now()}).catch(() => {});
+    return blob;
+  }
+  async function makeVideoThumb(file) {
+    try {
+      const url = URL.createObjectURL(file);
+      const v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+      await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; setTimeout(rej, 6000); });
+      v.currentTime = Math.min(0.5, (v.duration || 1) / 3);
+      await new Promise(res => { v.onseeked = res; setTimeout(res, 2500); });
+      const scale = Math.min(1, 320 / Math.max(v.videoWidth, v.videoHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.max(2, Math.round(v.videoWidth * scale));
+      c.height = Math.max(2, Math.round(v.videoHeight * scale));
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      return c.toDataURL("image/jpeg", 0.6);
+    } catch(e) { return ""; }
+  }
+  function refreshPending() {
+    if (activeChat) renderMessagesObj({...olderMsgs, ...baseMsgs});
+  }
+  async function sendMediaBlob(blob, kind, opts) {
+    // opts: {duration, caption, thumb, target}
+    const target = opts.target || activeChat;
+    if (!target) return;
+    if (blob.size > MAX_MEDIA_BYTES) { toast("File bohat bari hai — max 25 MB bhej sakte hain."); return; }
+    const pid = "pending-" + Date.now() + Math.random().toString(36).slice(2, 7);
+    const pm = {chatId: target.chatId, kind, progress: 0, time: Date.now(),
+      thumb: opts.thumb || "", caption: opts.caption || "", error: false};
+    pendingMedia.set(pid, pm);
+    refreshPending(); scrollMsgsBottom();
+    const attempt = async () => {
+      pm.error = false; pm.progress = 0; refreshPending();
+      try {
+        const {mediaId, chunks} = await uploadMediaChunks(`chats/${target.chatId}/media`, blob, pct => {
+          pm.progress = pct;
+          const bar = document.querySelector(`[data-mid="${pid}"] .mph-bar`);
+          const load = document.querySelector(`[data-mid="${pid}"] .mph-load`);
+          if (bar) bar.style.width = pct + "%";
+          if (load) load.innerHTML = (kind === "video" ? "&#127909;" : "&#128247;") + " Bhej raha hai... " + pct + "%";
+        });
+        await sendPayload({type: kind, mediaId, chunks, size: blob.size,
+          mime: blob.type || (kind === "video" ? "video/mp4" : "image/jpeg"),
+          ...(opts.duration ? {duration: opts.duration} : {}),
+          ...(opts.thumb ? {thumb: opts.thumb} : {}),
+          ...(opts.caption ? {caption: opts.caption} : {})},
+          kind === "video" ? "\uD83C\uDFA5 Video" : "\uD83D\uDCF7 Photo", target);
+        pendingMedia.delete(pid);
+        refreshPending();
+      } catch(e) {
+        pm.error = true; pm.retry = attempt;
+        refreshPending();
+        toast((kind === "video" ? "Video" : "Photo") + " nahi gayi — internet check karke bubble par tap karke dobara try karo.");
+      }
+    };
+    pm.retry = attempt;
+    await attempt();
+  }
+  async function sendImageDataUrl(dataUrl, caption) {
+    const blob = await (await fetch(dataUrl)).blob();
+    let thumb = "";
+    try { thumb = await compressImage(blob, 320, 0.55); if (thumb.length > 40000) thumb = ""; } catch(e) {}
+    await sendMediaBlob(blob, "image", {caption: caption || "", thumb});
+  }
+  window.MMDHMediaSendImage = sendImageDataUrl;
+  // Recipient: tap par download + play; photos auto-load (chhoti hoti hain)
+  async function openMediaPlaceholder(el) {
+    if (!el || el._loading || !activeChat) return;
+    const mediaId = el.dataset.media, kind = el.dataset.mediaKind;
+    const size = Number(el.dataset.mediaSize || 0), mime = el.dataset.mediaMime;
+    el._loading = true;
+    const bar = el.querySelector(".mph-bar");
+    const play = el.querySelector(".mph-play");
+    if (play) play.innerHTML = "&#8987;";
+    try {
+      const blob = await downloadMediaChunks(`chats/${activeChat.chatId}/media`, mediaId, size, mime,
+        pct => { if (bar) bar.style.width = pct + "%"; });
+      const url = URL.createObjectURL(blob);
+      if (kind === "video") {
+        el.outerHTML = `<div class="media-wrap"><video controls playsinline autoplay src="${url}"></video></div>`;
+      } else {
+        el.outerHTML = `<div class="media-wrap"><img class="photo" data-viewimg-url="${url}" src="${url}" alt="Photo"></div>`;
+      }
+    } catch(e) {
+      el._loading = false;
+      if (play) play.innerHTML = "&#9654;";
+      if (bar) bar.style.width = "0";
+      toast("Download nahi hua — internet check karke dobara tap karo.");
+    }
+  }
+  document.addEventListener("click", ev => {
+    const retry = ev.target.closest && ev.target.closest("[data-media-retry]");
+    if (retry) {
+      const pm = pendingMedia.get(retry.dataset.mediaRetry);
+      if (pm && pm.retry) pm.retry();
+      return;
+    }
+    const ph = ev.target.closest && ev.target.closest("[data-media]");
+    if (ph) openMediaPlaceholder(ph);
+  });
+  function autoLoadMediaImages() {
+    document.querySelectorAll('[data-media][data-media-kind="image"]').forEach(el => {
+      if (Number(el.dataset.mediaSize || 0) <= 900000) openMediaPlaceholder(el);
+    });
+  }
+
   /* ---------- v1.3: video processing (status + chat) ---------- */
   const MAX_VIDEO_B64 = 2500000; // ~1.87MB binary, 60s video ke liye
   function blobToDataURL(blob) {
@@ -3714,9 +3955,15 @@ function initApp() {
     const f = ev.target.files[0]; ev.target.value = "";
     if (!f || !activeChat) return;
     try {
-      const {dataUrl, duration} = await processVideoFile(f, 60);
+      const url = URL.createObjectURL(f);
+      let meta; try { meta = await videoMeta(url); } finally { URL.revokeObjectURL(url); }
+      if (!isFinite(meta.duration) || meta.duration > 60.5)
+        throw new Error("Video max 1 minute (60 second) ki ho. Is se chhoti video chuno ya record karo.");
+      if (f.size > MAX_MEDIA_BYTES)
+        throw new Error("Video bohat bari hai (" + Math.round(f.size / 1048576) + " MB) — max 25 MB / 1 minute ki video bhejo.");
       const caption = input.value.trim(); input.value = ""; input.style.height = "auto";
-      await sendPayload({type: "video", video: dataUrl, duration, ...(caption ? {caption} : {})}, "\uD83C\uDFA5 Video");
+      const thumb = await makeVideoThumb(f);
+      await sendMediaBlob(f, "video", {duration: Math.round(meta.duration), caption, thumb});
     } catch(e) { toast(e.message || "Video nahi gayi. Doosri try karo."); }
   });
   $("statusVideoBtn").addEventListener("click", () => $("statusVideoInput").click());
@@ -3724,8 +3971,16 @@ function initApp() {
     const f = ev.target.files[0]; ev.target.value = "";
     if (!f) return;
     try {
-      const {dataUrl, duration} = await processVideoFile(f, 60);
-      await postStatus({type: "video", video: dataUrl, duration, text: $("statusText").value.trim(), privacy: statusPrivacy()},
+      const url = URL.createObjectURL(f);
+      let meta; try { meta = await videoMeta(url); } finally { URL.revokeObjectURL(url); }
+      if (!isFinite(meta.duration) || meta.duration > 60.5)
+        throw new Error("Video max 1 minute (60 second) ki ho.");
+      if (f.size > MAX_MEDIA_BYTES) throw new Error("Video bohat bari hai — max 25 MB.");
+      toast("Video status upload ho raha hai...");
+      const thumb = await makeVideoThumb(f);
+      const {mediaId, chunks} = await uploadMediaChunks(`users/${me.uid}/statusMedia`, f, null);
+      await postStatus({type: "video", mediaId, chunks, size: f.size, mime: f.type || "video/mp4",
+        thumb, duration: Math.round(meta.duration), text: $("statusText").value.trim(), privacy: statusPrivacy()},
         "Video status lag gaya ✅ — 24 ghante rahega.");
     } catch(e) { toast(e.message || "Video status nahi laga."); }
   });
@@ -3789,7 +4044,7 @@ function initApp() {
       if (image.length > 650000) image = await compressImage(f, 560, 0.65);
       const caption = input.value.trim();
       input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text");
-      await sendPayload({type: "image", image, ...(caption ? {caption} : {})}, "\uD83D\uDCF7 Photo");
+      await sendImageDataUrl(image, caption);
     } catch(e) { toast("Photo nahi gayi. Doosri photo try karo."); }
   });
   $("statusRecordBtn").addEventListener("click", () => { $("statusModal").classList.remove("show"); openRecordVideo("status"); });
@@ -3826,22 +4081,16 @@ function initApp() {
     const blob = new Blob(chunks, {type: (recorder.mimeType || "video/webm").split(";")[0]});
     closeRecordVideo();
     if (blob.size < 5000) { toast("Video bohat chhoti hai, dobara record karo."); return; }
-    let dataUrl = await blobToDataURL(blob);
-    if (dataUrl.length > MAX_VIDEO_B64) {
-      try {
-        toast("Video tayyar ho rahi hai... compress ho rahi hai.");
-        const small = await reencodeVideo(blob, 60, duration);
-        dataUrl = await blobToDataURL(small);
-      } catch(e) {}
-    }
-    if (dataUrl.length > MAX_VIDEO_B64) { toast("Video bohat bari ho gayi — chhoti record karo."); return; }
     try {
+      const thumb = await makeVideoThumb(blob);
       if (mode === "status") {
-        await postStatus({type: "video", video: dataUrl, duration, text: "", privacy: statusPrivacy()},
+        toast("Video status upload ho raha hai...");
+        const {mediaId, chunks} = await uploadMediaChunks(`users/${me.uid}/statusMedia`, blob, null);
+        await postStatus({type: "video", mediaId, chunks, size: blob.size, mime: blob.type || "video/webm",
+          thumb, duration, text: "", privacy: statusPrivacy()},
           "Video status lag gaya ✅ — 24 ghante rahega.");
       } else {
-        await sendPayload({type: "video", video: dataUrl, duration}, "\uD83C\uDFA5 Video");
-        toast("Video bhej diya.");
+        await sendMediaBlob(blob, "video", {duration, thumb});
       }
     } catch(e) { toast("Video nahi gaya. Internet check karo."); }
   }
@@ -5260,12 +5509,12 @@ function injectSettings(){const modal=$("settingsModal");if(!modal||$("proSettin
  (async()=>{let txt="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();txt="App data takreeban "+((e.usage||0)/1048576).toFixed(1)+" MB"}}catch(e){}
   const chats=cacheChats();const msgs=chats.reduce((a,c)=>a+((c.messages||[]).length),0);txt+=(txt?" · ":"")+chats.length+" chats, "+msgs+" messages is phone par save";const el=sec.querySelector("#proStorageInfo");if(el)el.textContent=txt})();
  /* about version professional */
- const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.5.1 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
+ const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.6.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
 setInterval(injectSettings,1200);
 })();
 </script>
 <script>
-/* ===== MMDH Chat v3.5.1 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
+/* ===== MMDH Chat v3.6.0 — WhatsApp home/You tab + launch features (additive, no data loss) ===== */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
@@ -5307,6 +5556,16 @@ const css=document.createElement("style");css.textContent=`
 #waAiBtn{position:absolute;right:22px;top:50%;transform:translateY(-50%);background:var(--accent);color:#06281c;border:none;border-radius:16px;padding:5px 11px;font-weight:800;font-size:12px;z-index:2}
 #folderChips button{border-radius:18px!important}
 #newChatFab{bottom:96px!important;background:var(--accent)!important;color:#06281c!important;font-size:30px!important;font-weight:400}
+/* v3.6.0: + button sirf chat list par, chat ke andar kabhi nahi (user report) */
+#app.chat-open #newChatFab{display:none!important}
+.media-ph{position:relative;width:260px;max-width:72vw;aspect-ratio:4/3;background:#0b1c24;border-radius:10px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.media-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.media-ph .mph-play{position:relative;z-index:2;width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+.media-ph .mph-info{position:absolute;left:8px;bottom:8px;z-index:2;color:#fff;font-size:12px;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:8px}
+.media-ph .mph-bar{position:absolute;left:0;bottom:0;height:4px;background:#25d366;z-index:3;width:0;transition:width .2s}
+.media-ph .mph-load{position:relative;z-index:2;color:#fff;font-size:13px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:10px}
+#loadOlderBtn{display:none;margin:10px auto;padding:8px 16px;border-radius:16px;border:1px solid var(--border,#2a3942);background:var(--panel2);color:var(--text);font-size:13px;cursor:pointer}
+#loadOlderBtn.show{display:block}
 #waNav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;background:var(--panel);border-top:1px solid rgba(128,128,128,.18);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 #waNav.show{display:flex}
 #waNav button{flex:1;background:none;border:none;color:var(--muted);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;position:relative;cursor:pointer}
@@ -5649,7 +5908,7 @@ function openImageEditor(file){
    if(data.length>650000)data=c.toDataURL("image/jpeg",0.6);
    const caption=body.querySelector("#imgEdCaption").value.trim()||($("msgInput")||{}).value?.trim()||"";
    closeModal();
-   try{await M().sendPayload({type:"image",image:data,...(caption?{caption}:{})},"📷 Photo");toast2("✅ Photo chali gayi")}
+   try{if(window.MMDHMediaSendImage){await window.MMDHMediaSendImage(data,caption)}else{await M().sendPayload({type:"image",image:data,...(caption?{caption}:{})},"📷 Photo")}toast2("✅ Photo chali gayi")}
    catch(e){toast2("⚠️ Photo nahi gayi")}};
  };
  img.onerror=()=>toast2("⚠️ Ye photo nahi khuli");
@@ -5706,7 +5965,7 @@ async function cloudBackupScreen(){
   <button id="cbDel" style="${btn2Style}">🗑️ Cloud backup delete karo</button>`);
  body.querySelector("#cbUp").onclick=async()=>{
   try{const cache=JSON.parse(localStorage.getItem("mmdh-offline-cache-v1")||"null");
-   const payload={at:Date.now(),version:"3.5.1",chats:(cache&&cache.chats||[]).length,
+   const payload={at:Date.now(),version:"3.6.0",chats:(cache&&cache.chats||[]).length,
     data:JSON.stringify({cache,quickReplies:LS.get("mmdh-quick-replies",null),favorites:LS.get("mmdh-favorites",[]),broadcasts:LS.get("mmdh-broadcasts",[]),events:LS.get("mmdh-events",[])})};
    if(payload.data.length>4500000){toast2("⚠️ Backup bohat bara hai — pehle purani media chats saaf karein");return}
    await db().ref(`users/${me().uid}/cloudBackup`).set(payload);
@@ -5893,9 +6152,9 @@ function helpScreen(){
 }
 async function updatesScreen(){
  const body=modal("🔄 App updates","<p style='color:var(--muted)'>Check ho raha hai...</p>");
- let latest="3.5.1";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
- body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.5.1</b><br>Latest version: <b>${esc(latest)}</b></p>
- ${latest!=="3.5.1"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
+ let latest="3.6.0";try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();latest=j.version||latest}catch(e){}
+ body.innerHTML=`<p style="line-height:1.75">Is waqt version: <b>3.6.0</b><br>Latest version: <b>${esc(latest)}</b></p>
+ ${latest!=="3.6.0"?'<p>✨ Naya update aa gaya hai!</p><button id="updGo" style="'+btnStyle+'">Abhi update karo</button>':'<p style="color:var(--accent)">✅ Aap latest version par hain</p>'}
  <p style="color:var(--muted);font-size:13.5px;line-height:1.65">Har upgrade app mein khud automatic aa jata hai — naya APK dobara lagane ki zaroorat nahi.</p>
  <button id="updDl" class="dl-section" style="${btn2Style}">📱 Android app download</button>`;
  const go=body.querySelector("#updGo");if(go)go.onclick=()=>location.reload();
@@ -6069,7 +6328,7 @@ function youPanel(){
   ${row("🔄","App updates","Version check karo","updates")}
   ${row("🔀","Accounts Center","Account switch karo","accounts")}
   ${me()&&me().username==="mmdhadmin"?row("🛠️","Admin Panel","Users, premium, reports","admin"):""}
-  ${row("ℹ️","About","MMDH Chat v3.5.1 · MMDH","about")}
+  ${row("ℹ️","About","MMDH Chat v3.6.0 · MMDH","about")}
   <div class="wa-row" data-you="logout"><span class="ric">🚪</span><span class="grow"><b style="color:#f15c6d">${T("logout")}</b><small>Is device se logout karo</small></span></div>
   </div><div style="height:30px"></div>`);
  p.querySelector(".ph").style.display="none";
@@ -6108,7 +6367,7 @@ function youPanel(){
   language:languageScreen,help:helpScreen,invite:inviteFriend,updates:updatesScreen,
   accounts:()=>{closeModal();openSettingsSection("Accounts")},
   admin:adminPanel,
-  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.5.1</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
+  about:()=>modal("ℹ️ About",`<p style="line-height:1.8"><b>MMDH Chat v3.6.0</b><br>MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>
    Username chat · Calls · Status · Groups · Channels · MMDH AI<br>Support: app mein @mmdhadmin<br>
    <a href="privacy.html" target="_blank" style="color:var(--accent)">Privacy Policy</a> · <a href="terms.html" target="_blank" style="color:var(--accent)">Terms</a></p>`),
   logout:()=>{if(confirm("Logout karna hai?")){const b=$("setLogoutBtn");if(b)b.click();else location.reload()}}
@@ -6209,10 +6468,10 @@ window.__mmdhLaunch2={showTab,updatesPanel,unseenStatusCount,broadcastScreen,eve
 
 </script>
 <script>
-/* ===== MMDH Chat v3.5.1 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
+/* ===== MMDH Chat v3.6.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
 (function(){
 "use strict";
-const VER="3.5.1";
+const VER="3.6.0";
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -7286,7 +7545,7 @@ window.__mmdhCleanSettings={open:openClean,openRoute,version:VER};
 
 </script>
 <script>
-/* ===== MMDH Chat v3.5.1 — Linked Devices asal flow (QR/code + approve) =====
+/* ===== MMDH Chat v3.6.0 — Linked Devices asal flow (QR/code + approve) =====
    Design (backend/custom-token nahi hai, maujooda Firebase rules ke andar):
    - Naya device ek arzi (temporary) account "linkXXXXXXXX" banata hai, apni
      ECDH public key + device info us profile mein rakhta hai, 8-digit code
