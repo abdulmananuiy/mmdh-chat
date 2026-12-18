@@ -2243,6 +2243,8 @@ function initApp() {
     const c = loadCache();
     const msgs = (c.messages || {})[chatId];
     if (msgs) renderMessagesObj(msgs);
+    else { const box = $("messages"); box._lastHtml = null;
+      box.innerHTML = profileCardHtml() + '<div class="empty">Pehla message bhejo — salaam keh do!</div>'; }
     idbGet("messages", me.uid + "|" + chatId).then(rec => {
       if (rec && rec.msgs && activeChat && activeChat.chatId === chatId) renderMessagesObj(rec.msgs);
     });
