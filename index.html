@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#075e54">
+<meta name="theme-color" content="#1f2c34">
 <title>MMDH Chat</title>
 <!-- MMDH Chat v2.3.0 call-notification offline -->
 <link rel="icon" type="image/png" href="favicon.png">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--green:#075e54;--green2:#128c7e;--accent:#25d366;--bg:#0b141a;--panel:#111b21;--panel2:#202c33;--text:#e9edef;--muted:#8696a0;--bubble-me:#005c4b;--bubble-peer:#202c33;--chat-bg:#0b141a;--danger:#f15c6d}
+:root{--green:#075e54;--green2:#128c7e;--accent:#00a884;--bg:#0b141a;--panel:#111b21;--panel2:#1f2c34;--text:#e9edef;--muted:#8696a0;--bubble-me:#005c4b;--bubble-peer:#1f2c34;--chat-bg:#0b141a;--danger:#f15c6d}
 html,body{height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
 button{font-family:inherit;cursor:pointer;border:none}
@@ -608,10 +608,69 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
   body:not(.in-app) #newChatFab{bottom:22px!important}
   body:not(.in-app) #sidebar{padding-bottom:0!important}
 }
+
+/* ===== v3.8.0 premium theme + profile card + unread divider + pretty quote/mic ===== */
+body:not(.light){--bg:#0b141a;--panel:#111b21;--panel2:#1f2c34;--bubble-peer:#1f2c34;--bubble-me:#005c4b;--accent:#00a884}
+body.light{--bg:#f0f2f5;--panel:#ffffff;--panel2:#f0f2f5;--bubble-peer:#ffffff;--bubble-me:#d9fdd3;--chat-bg:#efeae2;--accent:#008069}
+#sidebar{background:var(--panel)}
+.chat-head,.side-head{background:var(--panel2)}
+body.light .chat-head,body.light .side-head{background:#f0f2f5}
+body:not(.light) .composer-pill{background:#2a3942}
+body.light .composer-pill{background:#ffffff}
+#micBtn,#sendBtn{background:#00a884;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+body.light #micBtn,body.light #sendBtn{background:#25d366}
+#micBtn svg,#sendBtn svg{width:24px;height:24px;fill:currentColor;display:block;pointer-events:none}
+#micBtn.recording{background:var(--danger)}
+#recordSend{background:#00a884;color:#fff}
+#recordSend svg{width:24px;height:24px;fill:currentColor;display:block}
+.badge{background:#00a884;color:#fff}
+body.light .badge{background:#25d366}
+#chatList .badge{background:#00a884}
+body.light #chatList .badge{background:#25d366}
+#chatList .chat-meta time.unread-time{color:#00a884}
+body.light #chatList .chat-meta time.unread-time{color:#00a884}
+.msg .ticks.read{color:#53bdeb!important}
+.day-sep{background:#182229;color:#8696a0}
+body.light .day-sep{background:#ffffff;color:#54656f}
+/* Profile card chat ke sab se upar (WhatsApp style) */
+.profile-card{align-self:center;width:min(430px,94%);background:var(--panel);border-radius:14px;padding:22px 18px 16px;margin:6px 0 10px;text-align:center;box-shadow:0 1px 3px rgba(11,20,26,.35)}
+body.light .profile-card{background:#ffffff}
+.profile-card .pc-avatar{width:96px;height:96px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:38px;font-weight:700;overflow:hidden;background:#128c7e}
+.profile-card .pc-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-card .pc-name{font-size:20px;font-weight:600;color:var(--text);line-height:1.3;word-wrap:break-word}
+.profile-card .pc-user{color:var(--muted);font-size:14.5px;margin-top:2px}
+.profile-card .pc-about{color:var(--text);font-size:14.5px;margin-top:10px;line-height:1.45;word-wrap:break-word}
+.profile-card .pc-meta{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.6}
+.profile-card .pc-btns{display:flex;gap:10px;margin-top:16px}
+.profile-card .pc-btns button{flex:1;padding:12px 8px;border-radius:24px;background:var(--panel2);color:var(--text);font-size:14.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px}
+body.light .profile-card .pc-btns button{background:#f0f2f5}
+.profile-card .pc-btns button:active{transform:scale(.97)}
+.profile-card .pc-btns .pc-block{color:#f15c6d}
+.profile-card .pc-btns .pc-view{color:#00a884}
+.safety-pill{align-self:center;max-width:94%;background:#182229;color:#ffd279;font-size:12.5px;line-height:1.5;padding:8px 14px;border-radius:9px;margin:2px 0 12px;text-align:center;cursor:pointer;box-shadow:0 1px 2px rgba(11,20,26,.25)}
+body.light .safety-pill{background:#fdf3c6;color:#54656f}
+.safety-pill b{color:inherit;text-decoration:underline}
+/* Unread divider */
+.unread-sep{align-self:center;background:#182229;color:#00a884;font-size:12.5px;font-weight:700;padding:6px 16px;border-radius:8px;margin:12px 0 10px;box-shadow:0 1px 2px rgba(11,20,26,.3)}
+body.light .unread-sep{background:#ffffff;color:#008069}
+/* Pretty quote preview bar */
+#replyBar{align-items:stretch;margin:0 10px 2px;padding:8px 8px 8px 0;background:var(--panel);border-left:none;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+body.light #replyBar{background:#ffffff}
+#replyBar .q{flex:1;min-width:0;border-left:4px solid #00a884;background:rgba(0,168,132,.10);border-radius:8px;padding:7px 10px;margin-left:8px}
+#replyBar .q b{display:block;font-size:13px;color:#00a884;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#replyBar .q span{display:flex;align-items:center;gap:5px;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#replyBar .q span svg{width:15px;height:15px;fill:currentColor;flex-shrink:0}
+#replyCancel{align-self:center;flex-shrink:0}
+.quote{cursor:pointer}
+.quote .q-ic{display:inline-flex;vertical-align:-2px;margin-right:4px}
+.quote .q-ic svg{width:14px;height:14px;fill:currentColor}
+.msg.quote-flash{outline:3px solid #00a884;outline-offset:2px;transition:outline .3s}
+/* Draft indicator chat list mein */
+#chatList .last .draft-label{color:#00a884;font-weight:700;flex-shrink:0}
 </style>
 </head>
 <body>
-<script>try{if(localStorage.getItem("mmdh-theme")!=="dark")document.body.classList.add("light")}catch(e){document.body.classList.add("light")}</script>
+<script>try{if(localStorage.getItem("mmdh-theme")==="light")document.body.classList.add("light")}catch(e){}</script>
 
 <div id="splashScreen" style="position:fixed;inset:0;z-index:9999;background:var(--bg,#0b141a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
   <img src="icon-192.png" alt="MMDH Chat" style="width:96px;height:96px;border-radius:26px">
@@ -630,7 +689,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
 <!-- Setup notice (shown until Firebase config is pasted) -->
 <div id="setupScreen" class="screen hidden">
   <div class="card">
-    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.7.0 &middot; Free</small></a>
+    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.8.0 &middot; Free</small></a>
     <div class="logo"><img src="icon-192.png" alt="MMDH Chat"><h1>MMDH Chat</h1><p>Setup baaki hai / Setup pending</p></div>
     <ol class="setup-steps">
       <li>Firebase project banao (free) — <code>SETUP.md</code> mein steps hain.</li>
@@ -678,7 +737,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
       <button class="icon-btn" id="themeBtn" title="Dark / light mode">&#127769;</button>
     </div>
     <div class="app-dl-banner" id="appDlBanner">
-      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.7.0 &middot; call notification ke saath</small></a>
+      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.8.0 &middot; call notification ke saath</small></a>
       <button type="button" id="appDlClose" title="Band karein">&#10005;</button>
     </div>
     <div class="offline-strip">&#128225; Offline hain — message internet aane par khud chala jayega</div>
@@ -737,13 +796,13 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
       <button id="loadOlderBtn" type="button">&#8593; Purane messages</button>
       <div id="messages"></div>
       <button id="newMsgBtn" type="button">&#8595; Naye messages <span class="nm-count" id="newMsgCount">1</span></button>
-      <div id="replyBar"><span class="q" id="replyQuote"></span><button class="icon-btn" id="replyCancel" type="button">&#10005;</button></div>
+      <div id="replyBar"><span class="q" id="replyQuote"></span><button class="icon-btn" id="replyCancel" type="button" title="Reply cancel karo">&#10005;</button></div>
       <div id="recordBar">
         <div class="rec-top"><span id="recordTime">0:00</span><div id="recWave" aria-hidden="true"></div></div>
         <div class="rec-row">
           <button id="recordCancel" type="button" title="Recording delete karo">&#128465;&#65039;</button>
           <button id="recordPause" type="button">&#10074;&#10074; Pause</button>
-          <button id="recordSend" type="button" title="Voice bhejo">&#10148;</button>
+          <button id="recordSend" type="button" title="Voice bhejo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
         </div>
       </div>
       <div id="emojiPicker"></div>
@@ -754,8 +813,8 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
           <button class="pill-btn" id="attachBtn" type="button" title="Attach — photo, video, document"><svg viewBox="0 0 24 24"><path d="m20 12.5-8.2 8.2a5 5 0 0 1-7-7L13 5.5a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/></svg></button>
           <button class="pill-btn" id="camRecordBtn" type="button" title="Camera — tap photo, long-press video"><svg viewBox="0 0 24 24"><path d="M4 8h2.5l1.8-2.5h7.4L17.5 8H20a1.5 1.5 0 0 1 1.5 1.5V18A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.5" r="3.6"/></svg></button>
         </div>
-        <button id="micBtn" type="button" title="Voice message">&#127908;</button>
-        <button id="sendBtn" type="submit" title="Send">&#10148;</button>
+        <button id="micBtn" type="button" title="Voice message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+        <button id="sendBtn" type="submit" title="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
       </form>
     </div>
   </main>
@@ -953,7 +1012,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v3.4.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v3.4.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.7.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.8.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -1090,7 +1149,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "3.7.0";
+  const APP_VERSION = "3.8.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const detectLayout = () => {
@@ -1176,7 +1235,7 @@ function initApp() {
   let forwardMsg = null;
   let showArchived = false;
   const typingListListeners = new Map();
-  const settings = () => Object.assign({sound:true, theme:localStorage.getItem("mmdh-theme")||"light",
+  const settings = () => Object.assign({sound:true, theme:localStorage.getItem("mmdh-theme")||"dark",
     wallpaper:localStorage.getItem("mmdh-wallpaper")||"#0b141a", font:localStorage.getItem("mmdh-font")||"medium"},
     (me && me.settings) || {});
   const privacy = () => Object.assign({showOnline:true, showLastSeen:true, photo:"everyone"}, (me && me.privacy) || {});
@@ -1434,10 +1493,16 @@ function initApp() {
     }
   }
   const WALLPAPERS = ["#0b141a","#ece5dd","#10261f","#1c1c2e","#2b1a24","#0f2438"];
+  function effectiveWallpaper(st) {
+    const wp = st.wallpaper || "#0b141a";
+    if (st.theme === "light" && wp === "#0b141a") return "#efeae2";
+    if (st.theme !== "light" && (wp === "#ece5dd" || wp === "#efeae2")) return "#0b141a";
+    return wp;
+  }
   function applyPrefs() {
     const st = settings();
     document.body.classList.toggle("light", st.theme === "light");
-    if (st.wallpaper) document.documentElement.style.setProperty("--chat-bg", st.wallpaper);
+    document.documentElement.style.setProperty("--chat-bg", effectiveWallpaper(st));
     document.documentElement.style.setProperty("--msg-font", st.font === "small" ? "13.5px" : st.font === "large" ? "17.5px" : "15.5px");
     $("themeBtn").innerHTML = document.body.classList.contains("light") ? "&#9728;" : "&#127769;";
   }
@@ -1509,7 +1574,7 @@ function initApp() {
         const uid = cred.user.uid;
         const taken = await db.ref("usernames/" + username).get();
         if (taken.exists() && taken.val() !== uid) { await cred.user.delete(); throw new Error("Ye username pehle se liya hua hai. Koi aur try karo."); }
-        await db.ref("users/" + uid).set({username, displayName, online:true, lastSeen:Date.now()});
+        await db.ref("users/" + uid).set({username, displayName, online:true, lastSeen:Date.now(), createdAt:Date.now()});
         await db.ref("usernames/" + username).set(uid);
       } else {
         await auth.signInWithEmailAndPassword(emailFor(username), password);
@@ -1727,6 +1792,9 @@ function initApp() {
     return (seen[c.peerUid] >= u.statusPost.time) ? "has-status seen-status" : "has-status";
   }
   function previewHtml(c) {
+    const draft = (!activeChat || activeChat.chatId !== c.chatId || !$("app").classList.contains("chat-open")) ? loadDrafts()[c.chatId] : "";
+    if (draft && draft.trim())
+      return `<span class="draft-label">Draft:</span><span class="pv-txt">${esc(draft.trim().slice(0, 80))}</span>`;
     let txt = String(c.lastMessage || "");
     const type = c.lastType || "";
     if (type === "voice" || /^🎤 Voice message/.test(txt)) {
@@ -1738,6 +1806,11 @@ function initApp() {
     else if (type === "video" && !/Video/.test(txt)) txt = "🎥 Video";
     else if (type === "document" && !/Document/.test(txt)) txt = "📄 Document";
     else if (type === "location") txt = "📍 Location";
+    else if (type === "call" || /call · (No answer|Reject|Busy|Cancel)/.test(txt)) {
+      const missed = me && c.lastSender && c.lastSender !== me.uid &&
+        (c.lastCallStatus === "no_answer" || /No answer/.test(txt));
+      if (missed) txt = txt.replace(/^(🎥|📞) (Video|Voice) call.*$/, "$1 Missed " + (txt.includes("Video") ? "video" : "voice") + " call");
+    }
     let ticks = "";
     if (me && c.lastSender === me.uid) {
       const st = (c.lastTickFor && c.lastMsgId && c.lastTickFor === c.lastMsgId) ? (c.lastTick || 1) : 1;
@@ -1993,11 +2066,93 @@ function initApp() {
   function clearChatListeners() { chatListeners.forEach(l => l.ref.off(l.event, l.fn)); chatListeners = []; }
   function con(ref, event, fn) { ref.on(event, fn); chatListeners.push({ref, event, fn}); }
 
+
+  /* ---------- v3.8.0 profile card / safety pill / unread divider / draft ---------- */
+  let pendingUnread = null;      // {chatId, count, firstId, frozen, scrollPending}
+  let serverLoadedChatId = null; // pehla server snapshot aa gaya (divider freeze ke liye)
+  const quoteIconSvg = kind => kind === "voice"
+    ? '<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>'
+    : kind === "image"
+    ? '<svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>'
+    : kind === "video"
+    ? '<svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>'
+    : "";
+  function captureUnread(chatId, count) {
+    pendingUnread = {chatId, count: Math.max(0, count || 0), firstId: null, frozen: false,
+      scrollPending: (count || 0) > 0};
+  }
+  function profileCardHtml() {
+    if (!activeChat || !me) return "";
+    const safety = `<button type="button" class="safety-pill" data-pc-action="safety">🔒 Messages MMDH Chat par mehfooz hain. <b>Safety tools</b></button>`;
+    if (activeChat.isGroup) {
+      const members = Object.values(activeChat.members || {});
+      const names = members.map(m => m.displayName || m.username).filter(Boolean).join(", ");
+      return `<div class="profile-card" id="profileCard">
+        <div class="pc-avatar" style="background:${colorFor(activeChat.peerName)}">&#128101;</div>
+        <div class="pc-name">${esc(activeChat.peerName)}</div>
+        <div class="pc-user">${members.length} members</div>
+        ${names ? `<div class="pc-about">${esc(names)}</div>` : ""}
+        <div class="pc-meta">MMDH Chat group</div>
+        <div class="pc-btns"><button type="button" class="pc-view" data-pc-action="view">👥 Group info</button></div>
+      </div>` + safety;
+    }
+    const u = usersCache.get(activeChat.peerUid) || {};
+    const isSelf = activeChat.peerUid === me.uid;
+    const joined = u.createdAt || u.joinedAt;
+    const joinedTxt = joined ? " · Joined " + new Date(joined).toLocaleDateString([], {day: "numeric", month: "long", year: "numeric"}) : "";
+    const blocked = !isSelf && me.blocked && me.blocked[activeChat.peerUid];
+    return `<div class="profile-card" id="profileCard">
+      <div class="pc-avatar" style="background:${colorFor(activeChat.peerUsername || activeChat.peerName)}">${avatarInner(u, activeChat.peerName, activeChat.peerUid)}</div>
+      <div class="pc-name">${nameWithTick(activeChat.peerName, activeChat.peerUsername, u)}</div>
+      <div class="pc-user">@${esc(activeChat.peerUsername || "")}</div>
+      ${u.about ? `<div class="pc-about">${esc(u.about)}</div>` : ""}
+      <div class="pc-meta">MMDH Chat account${joinedTxt}</div>
+      <div class="pc-btns">${isSelf ? "" : `<button type="button" class="pc-block" data-pc-action="block">🚫 ${blocked ? "Unblock" : "Block"}</button>`}<button type="button" class="pc-view" data-pc-action="view">👤 View Profile</button></div>
+    </div>` + safety;
+  }
+  function refreshProfileCard() {
+    const el = document.getElementById("profileCard");
+    if (!el || !activeChat) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = profileCardHtml();
+    const fresh = tmp.querySelector("#profileCard");
+    if (fresh && fresh.innerHTML !== el.innerHTML) el.innerHTML = fresh.innerHTML;
+  }
+  async function toggleBlockPeer(confirmFirst) {
+    if (!activeChat || activeChat.isGroup || activeChat.peerUid === me.uid) return;
+    const blocked = me.blocked && me.blocked[activeChat.peerUid];
+    if (confirmFirst && !blocked &&
+        !confirm(activeChat.peerName + " ko block karna hai? Phir aap isay message nahi bhej sakenge.")) return;
+    await db.ref(`users/${me.uid}/blocked/${activeChat.peerUid}`).set(blocked ? null : true);
+    me.blocked = me.blocked || {};
+    if (blocked) delete me.blocked[activeChat.peerUid]; else me.blocked[activeChat.peerUid] = true;
+    $("infoModal").classList.remove("show");
+    toast(blocked ? "User unblock ho gaya." : "User block ho gaya. Ab aap isay message nahi bhej sakte.");
+    refreshProfileCard();
+  }
+  /* Draft: adhoora likha message chat list mein "Draft:" dikhe, chat kholne par wapas mile */
+  const loadDrafts = () => { try { return JSON.parse(localStorage.getItem("mmdh-drafts") || "{}"); } catch(e) { return {}; } };
+  function saveDraft(chatId, text) {
+    if (!chatId) return;
+    const d = loadDrafts();
+    if (text && text.trim()) d[chatId] = text; else delete d[chatId];
+    try { localStorage.setItem("mmdh-drafts", JSON.stringify(d)); } catch(e) {}
+  }
+  function restoreDraft(chatId) {
+    const inp = $("msgInput");
+    const draft = loadDrafts()[chatId] || "";
+    inp.value = draft;
+    $("composer").classList.toggle("has-text", !!draft.trim());
+    inp.style.height = "auto";
+    if (draft) inp.style.height = Math.min(inp.scrollHeight, 130) + "px";
+  }
   async function openChat(peerUid, peerUsername) {
     aiOpen = false;
     exitSelection();
     clearChatListeners();
     const chatId = chatIdFor(me.uid, peerUid);
+    captureUnread(chatId, (myChats.find(c => c.chatId === chatId) || {}).unread || 0);
+    restoreDraft(chatId);
     // Pehle cached chat foran dikhao (offline par bhi), server check baad mein
     {
       const cp = usersCache.get(peerUid) || {};
@@ -2027,6 +2182,8 @@ function initApp() {
     let myChatVal = {};
     try { myChatVal = (await withTimeout(db.ref(`userChats/${me.uid}/${chatId}`).get(), 3500)).val() || {}; } catch(e) {}
     clearedAt = myChatVal.clearedAt || 0;
+    if (pendingUnread && pendingUnread.chatId === chatId && !pendingUnread.frozen)
+      pendingUnread.count = Math.max(pendingUnread.count, myChatVal.unread || 0);
     peerReadAll = false;
     starredSet = new Set(Object.keys(myChatVal.starred || {}));
     loadHiddenLocal(chatId); Object.keys(myChatVal.hidden || {}).forEach(id => hiddenSet.add(id)); saveHiddenLocal(chatId);
@@ -2050,6 +2207,7 @@ function initApp() {
     let peerTyping = false;
     con(db.ref("users/" + peerUid), "value", snap => {
       const p = snap.val() || {};
+      if (p.username) { usersCache.set(peerUid, p); refreshProfileCard(); }
       peerOnline = !!p.online && (!p.privacy || p.privacy.showOnline !== false);
       if (p.publicKey && !document.getElementById("lockNote")) {
         const note = document.createElement("div");
@@ -2114,6 +2272,7 @@ function initApp() {
   });
   function listenMessages() {
     const chatId = activeChat.chatId;
+    if (serverLoadedChatId !== chatId) serverLoadedChatId = null;
     baseMsgs = {}; olderMsgs = {}; oldestMsgKey = null; hasOlderMsgs = false;
     const lb = $("loadOlderBtn"); if (lb) lb.classList.remove("show");
     scrollBottomForChat = chatId; lastRenderedChatId = null; lastRenderedCount = 0; hideNewMsgBtn();
@@ -2125,6 +2284,7 @@ function initApp() {
       renderPinnedBar(); refreshPinMarks();
     });
     con(db.ref(`chats/${chatId}/messages`).limitToLast(50), "value", snap => {
+      serverLoadedChatId = chatId;
       const obj = {};
       snap.forEach(child => { obj[child.key] = child.val(); });
       baseMsgs = obj;
@@ -2171,7 +2331,7 @@ function initApp() {
       const firstForChat = lastRenderedChatId !== chatId || scrollBottomForChat === chatId;
       const nearBottom = firstForChat || box.scrollHeight - box.scrollTop - box.clientHeight < 160;
       const prevScrollTop = box.scrollTop;
-      let html = "", lastDay = "";
+      let html = profileCardHtml(), lastDay = "", renderedBubbles = 0;
       currentMessages = {};
       // Tartib lazmi time se: purane upar, naye sab se neeche (key order par bharosa nahi)
       const serverIds = new Set(Object.keys(obj || {}));
@@ -2211,6 +2371,28 @@ function initApp() {
         if (j - i + 1 >= 3) for (let k = i + 1; k <= j; k++) dupSkip.add(entries[k][0]);
         i = j;
       }
+      // Unread divider: pehle unread message ke upar "X unread messages"
+      let unreadDividerId = null, unreadDividerCount = 0;
+      if (pendingUnread && pendingUnread.chatId === chatId && pendingUnread.count > 0) {
+        if (pendingUnread.frozen) {
+          unreadDividerId = pendingUnread.firstId; unreadDividerCount = pendingUnread.count;
+        } else {
+          const incoming = entries.filter(([mid, m]) => !dupSkip.has(mid) && m && m.sender !== me.uid &&
+            (m.time || 0) > clearedAt && !hiddenSet.has(mid));
+          const unseen = incoming.filter(([, m]) => !(m.seenBy && m.seenBy[me.uid]));
+          const pool = unseen.length ? unseen : [];
+          if (pool.length) {
+            const idx = Math.max(0, pool.length - pendingUnread.count);
+            unreadDividerId = pool[idx][0];
+            unreadDividerCount = Math.min(pendingUnread.count, pool.length - idx);
+            if (serverLoadedChatId === chatId || !isConnected) {
+              pendingUnread.firstId = unreadDividerId;
+              pendingUnread.count = unreadDividerCount;
+              pendingUnread.frozen = true;
+            }
+          }
+        }
+      }
       entries.forEach(([mid, m]) => {
         if (dupSkip.has(mid)) return;
         currentMessages[mid] = m;
@@ -2223,6 +2405,9 @@ function initApp() {
           const label = day === new Date().toDateString() ? "Aaj" : day === new Date(Date.now()-864e5).toDateString() ? "Kal" : new Date(m.time).toLocaleDateString([], {day:"numeric", month:"long", year:"numeric"});
           html += `<div class="day-sep">${esc(label)}</div>`;
         }
+        if (mid === unreadDividerId)
+          html += `<div class="unread-sep" id="unreadSep">${unreadDividerCount} unread message${unreadDividerCount > 1 ? "s" : ""}</div>`;
+        renderedBubbles++;
         const mine = m.sender === me.uid;
         let body = "";
         if (activeChat.isGroup && !mine) {
@@ -2231,7 +2416,7 @@ function initApp() {
         }
         if (m.deleted) body += `<span>&#128683; Ye message delete kar diya gaya</span>`;
         else {
-          if (m.replyTo) body += `<div class="quote"><b>${esc(m.replyTo.senderName || "")}</b><span>${esc(m.replyTo.text || "")}</span></div>`;
+          if (m.replyTo) body += `<div class="quote" ${m.replyTo.id ? `data-quote-id="${esc(m.replyTo.id)}" title="Asal message par jao"` : ""}><b>${esc(m.replyTo.senderName || "")}</b><span>${m.replyTo.kind && quoteIconSvg(m.replyTo.kind) ? `<span class="q-ic">${quoteIconSvg(m.replyTo.kind)}</span>` : ""}${esc(m.replyTo.text || "")}</span></div>`;
           if (m.type === "poll" && m.poll) {
             const votes = m.poll.votes || {};
             const counts = m.poll.options.map((_, i) => Object.values(votes).filter(v => v === i).length);
@@ -2295,13 +2480,19 @@ function initApp() {
           if (el) el.textContent = "🔒 " + plain;
         }
       });
-      const finalHtml = html || '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
+      if (!renderedBubbles) html += '<div class="empty">Pehla message bhejo — salaam keh do!</div>';
+      const finalHtml = html;
       if (box._lastHtml !== finalHtml) { box.innerHTML = finalHtml; box._lastHtml = finalHtml; if (typeof autoLoadMediaImages === "function") autoLoadMediaImages(); }
       renderTicks();
       const renderedCount = Object.keys(currentMessages).length;
       const added = lastRenderedChatId === chatId ? Math.max(0, renderedCount - lastRenderedCount) : 0;
       lastRenderedChatId = chatId; lastRenderedCount = renderedCount;
-      if (firstForChat) { scrollBottomForChat = null; scrollMsgsBottom(); }
+      if (pendingUnread && pendingUnread.chatId === chatId && pendingUnread.frozen && pendingUnread.scrollPending && unreadDividerId) {
+        pendingUnread.scrollPending = false; scrollBottomForChat = null;
+        requestAnimationFrame(() => { const sep = document.getElementById("unreadSep");
+          if (sep) sep.scrollIntoView({block: "start"}); else box.scrollTop = box.scrollHeight; });
+      }
+      else if (firstForChat && !(pendingUnread && pendingUnread.chatId === chatId && pendingUnread.count > 0 && !pendingUnread.frozen)) { scrollBottomForChat = null; scrollMsgsBottom(); }
       else if (nearBottom) scrollMsgsBottom();
       else {
         box.scrollTop = prevScrollTop;   // purane parh raha hai, zabardasti na khincho
@@ -2315,6 +2506,8 @@ function initApp() {
   }
 
   async function openGroup(c) {
+    captureUnread(c.chatId, c.unread || (myChats.find(x => x.chatId === c.chatId) || {}).unread || 0);
+    restoreDraft(c.chatId);
     aiOpen = false;
     exitSelection();
     clearChatListeners();
@@ -2329,6 +2522,8 @@ function initApp() {
     let myChatVal2 = {};
     try { myChatVal2 = (await withTimeout(db.ref(`userChats/${me.uid}/${c.chatId}`).get(), 3500)).val() || {}; } catch(e) {}
     clearedAt = myChatVal2.clearedAt || 0;
+    if (pendingUnread && pendingUnread.chatId === c.chatId && !pendingUnread.frozen)
+      pendingUnread.count = Math.max(pendingUnread.count, myChatVal2.unread || 0);
     starredSet = new Set(Object.keys(myChatVal2.starred || {}));
     loadHiddenLocal(c.chatId); Object.keys(myChatVal2.hidden || {}).forEach(id => hiddenSet.add(id)); saveHiddenLocal(c.chatId);
     $("welcome").classList.add("hidden");
@@ -2411,11 +2606,12 @@ function initApp() {
     db.ref().update(batch).catch(() => keys.forEach(k => receiptMarked.delete(k)));
   }
 
-  $("backBtn").addEventListener("click", () => $("app").classList.remove("chat-open"));
+  $("backBtn").addEventListener("click", () => { $("app").classList.remove("chat-open"); renderChatListFromCache(); });
 
   /* ---------- Send + typing ---------- */
   const input = $("msgInput");
   input.addEventListener("input", () => {
+    if (activeChat && !aiOpen) saveDraft(activeChat.chatId, input.value);
     $("composer").classList.toggle("has-text", !!input.value.trim());
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 130) + "px";
@@ -2471,7 +2667,7 @@ function initApp() {
       await Promise.all(Object.keys(members).map(async uid => {
         const ref = db.ref(`userChats/${uid}/${chatId}`);
         await ref.update({peerUid: "group", peerUsername: "", peerName, isGroup: true, members, lastMessage, lastTime: activityTime, ...lastMeta, ...(uid === me.uid ? {unread: 0} : {})});
-        if (uid !== me.uid) await ref.child("unread").transaction(v => (v || 0) + 1);
+        if (uid !== me.uid) await ref.child("unread").set(firebase.database.ServerValue.increment(1));
       }));
     } else {
       await db.ref(`userChats/${me.uid}/${chatId}`).update({
@@ -2482,7 +2678,7 @@ function initApp() {
         peerUid: me.uid, peerUsername: me.username, peerName: me.displayName,
         lastMessage, lastTime: activityTime, ...lastMeta
       });
-      await peerChatRef.child("unread").transaction(v => (v || 0) + 1);
+      await peerChatRef.child("unread").set(firebase.database.ServerValue.increment(1));
     }
     const box = $("messages");
     box.scrollTop = box.scrollHeight;
@@ -2500,6 +2696,7 @@ function initApp() {
     if (aiOpen) { input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text"); await sendAiMessage(text); return; }
     if (!activeChat) return;
     input.value = ""; input.style.height = "auto"; $("composer").classList.remove("has-text");
+    saveDraft(activeChat.chatId, "");
     if (isConnected && !activeChat.isGroup && activeChat.peerUid !== me.uid) {
       const enc = await encryptText(activeChat.peerUid, text).catch(() => null);
       if (enc) { await sendPayload({type: "enc", enc}, "🔒 Encrypted message"); return; }
@@ -2664,6 +2861,8 @@ function initApp() {
   $("themeBtn").addEventListener("click", () => {
     const light = !document.body.classList.contains("light");
     localStorage.setItem("mmdh-theme", light ? "light" : "dark");
+    if (me) { me.settings = {...(me.settings || {}), theme: light ? "light" : "dark"};
+      db.ref("users/" + me.uid + "/settings").update({theme: me.settings.theme}).catch(() => {}); }
     applyPrefs();
   });
 
@@ -3006,15 +3205,7 @@ function initApp() {
     $("infoModal").classList.remove("show");
     toast("Chat clear ho gayi.");
   });
-  $("blockBtn").addEventListener("click", async () => {
-    if (!activeChat || activeChat.isGroup) return;
-    const blocked = me.blocked && me.blocked[activeChat.peerUid];
-    await db.ref(`users/${me.uid}/blocked/${activeChat.peerUid}`).set(blocked ? null : true);
-    me.blocked = me.blocked || {};
-    if (blocked) delete me.blocked[activeChat.peerUid]; else me.blocked[activeChat.peerUid] = true;
-    $("infoModal").classList.remove("show");
-    toast(blocked ? "User unblock ho gaya." : "User block ho gaya. Ab aap isay message nahi bhej sakte.");
-  });
+  $("blockBtn").addEventListener("click", () => toggleBlockPeer(false));
 
   /* Emoji panel — WhatsApp style categories */
   const EMOJI_CATS = [
@@ -3224,6 +3415,21 @@ function initApp() {
     await db.ref(`chats/${activeChat.chatId}/messages/${mid}/reactions/${me.uid}`).set(cur === "❤️" ? null : "❤️");
   });
   $("messages").addEventListener("click", async ev => {
+    const pcBtn = ev.target.closest("[data-pc-action]");
+    if (pcBtn && activeChat) {
+      const act = pcBtn.dataset.pcAction;
+      if (act === "block") toggleBlockPeer(true);
+      else $("peerWho").click();   // View Profile / Group info / Safety tools (report+block wahan hain)
+      return;
+    }
+    const quoteEl = ev.target.closest(".quote[data-quote-id]");
+    if (quoteEl && !selectedMsgs.size) {
+      const target = document.querySelector(`.msg[data-mid="${CSS.escape(quoteEl.dataset.quoteId)}"]`);
+      if (target) { target.scrollIntoView({behavior: "smooth", block: "center"});
+        target.classList.add("quote-flash"); setTimeout(() => target.classList.remove("quote-flash"), 1600); }
+      else toast("Asal message purana hai — upar 'Purane messages' se load karo.");
+      return;
+    }
     if (Date.now() < suppressClickUntil) return;
     if (selectedMsgs.size) { const el = ev.target.closest(".msg[data-mid]");
       if (el) toggleSelect(el.dataset.mid); return; }
@@ -3251,9 +3457,15 @@ function initApp() {
   function startReply(mid) {
     const m = currentMessages[mid]; if (!m || m.deleted || !activeChat) return false;
     const su = usersCache.get(m.sender) || {};
+    const kind = ["voice", "image", "video"].includes(m.type) ? m.type : "";
+    let label = m.type === "enc" ? (decryptedCache.get(mid) || "🔒 Encrypted message")
+      : m.type === "voice" ? "Voice message" + (m.duration ? " (" + fmtDur(m.duration) + ")" : "")
+      : m.type === "image" ? "Photo" + (m.caption ? " · " + m.caption : "")
+      : m.type === "video" ? "Video" + (m.duration ? " (" + fmtDur(m.duration) + ")" : "") + (m.caption ? " · " + m.caption : "")
+      : snippetOf(m);
     replyTo = {id: mid, senderName: m.sender === me.uid ? "You" : (su.displayName || su.username || activeChat.peerName),
-      text: (m.type === "enc" ? (decryptedCache.get(mid) || "🔒 Encrypted message") : snippetOf(m)).slice(0, 120)};
-    $("replyQuote").textContent = "Reply: " + replyTo.text;
+      text: label.slice(0, 120), ...(kind ? {kind} : {})};
+    $("replyQuote").innerHTML = `<b>${esc(replyTo.senderName)}</b><span>${kind ? quoteIconSvg(kind) : ""}${esc(replyTo.text)}</span>`;
     $("replyBar").classList.add("show");
     input.focus();
     return true;
@@ -3651,13 +3863,13 @@ function initApp() {
       await Promise.all(Object.keys(c.members || {}).map(async uid => {
         const ref = db.ref(`userChats/${uid}/${c.chatId}`);
         await ref.update({lastMessage: last, lastTime: now, ...(uid === me.uid ? {unread: 0} : {})});
-        if (uid !== me.uid) await ref.child("unread").transaction(v => (v || 0) + 1);
+        if (uid !== me.uid) await ref.child("unread").set(firebase.database.ServerValue.increment(1));
       }));
     } else {
       await db.ref(`userChats/${me.uid}/${c.chatId}`).update({lastMessage: last, lastTime: now, unread: 0});
       const ref = db.ref(`userChats/${c.peerUid}/${c.chatId}`);
       await ref.update({peerUid: me.uid, peerUsername: me.username, peerName: me.displayName, lastMessage: last, lastTime: now});
-      await ref.child("unread").transaction(v => (v || 0) + 1);
+      await ref.child("unread").set(firebase.database.ServerValue.increment(1));
     }
     toast("Message forward ho gaya.");
   }
@@ -4593,13 +4805,13 @@ function initApp() {
         await Promise.all(Object.keys(q.members || {}).map(async uid => {
           const ref = db.ref(`userChats/${uid}/${q.chatId}`);
           await ref.update({lastMessage: q.text, lastTime: now, ...(uid === me.uid ? {unread: 0} : {})});
-          if (uid !== me.uid) await ref.child("unread").transaction(v => (v || 0) + 1);
+          if (uid !== me.uid) await ref.child("unread").set(firebase.database.ServerValue.increment(1));
         }));
       } else if (q.peerUid) {
         await db.ref(`userChats/${me.uid}/${q.chatId}`).update({lastMessage: q.text, lastTime: now, unread: 0});
         const ref = db.ref(`userChats/${q.peerUid}/${q.chatId}`);
         await ref.update({peerUid: me.uid, peerUsername: me.username, peerName: me.displayName, lastMessage: q.text, lastTime: now});
-        await ref.child("unread").transaction(v => (v || 0) + 1);
+        await ref.child("unread").set(firebase.database.ServerValue.increment(1));
       }
       toast("Scheduled message bhej diya: " + q.text.slice(0, 40));
     }
@@ -4668,7 +4880,7 @@ function initApp() {
       const r = db.ref(`userChats/${uid}/channel_${me.uid}`);
       await r.update({peerUid: me.uid, peerUsername: me.username, peerName: "📢 " + me.channel.name,
         isChannel: true, lastMessage: text.slice(0, 80), lastTime: post.time, ...(uid === me.uid ? {unread: 0} : {})});
-      if (uid !== me.uid) await r.child("unread").transaction(v => (v || 0) + 1);
+      if (uid !== me.uid) await r.child("unread").set(firebase.database.ServerValue.increment(1));
     }));
     $("channelPostText").value = "";
     openChannel(me.uid);
@@ -4739,7 +4951,7 @@ function initApp() {
       if (!activeChat.isGroup && activeChat.peerUid) {
         const pr = db.ref(`userChats/${activeChat.peerUid}/${chatId}`);
         await pr.update({peerUid: me.uid, peerUsername: me.username, peerName: me.displayName, lastMessage: "📍 Live location", lastTime: now});
-        await pr.child("unread").transaction(v => (v || 0) + 1);
+        await pr.child("unread").set(firebase.database.ServerValue.increment(1));
       }
       toast("Live location share ho rahi hai (15 min). Band karne ke liye dobara dabao.");
       const endAt = now + 15 * 60000;
@@ -5058,10 +5270,11 @@ function initApp() {
       callType: c.type, callStatus: status, duration, callId: c.callId, time: now
     }).catch(()=>{});
     if (c.peerUid) {
-      db.ref(`userChats/${me.uid}/${c.chatId}`).update({lastMessage, lastTime: now, unread: 0}).catch(()=>{});
+      const callMeta = {lastMessage, lastTime: now, lastType: "call", lastSender: me.uid, lastCallStatus: status};
+      db.ref(`userChats/${me.uid}/${c.chatId}`).update({...callMeta, unread: 0}).catch(()=>{});
       const pr = db.ref(`userChats/${c.peerUid}/${c.chatId}`);
-      pr.update({lastMessage, lastTime: now}).catch(()=>{});
-      if (status !== "answered") pr.child("unread").transaction(v => (v || 0) + 1).catch(()=>{});
+      pr.update(callMeta).catch(()=>{});
+      if (status !== "answered") pr.child("unread").set(firebase.database.ServerValue.increment(1)).catch(()=>{});
     }
   }
   function endCallLocal(msg) {
@@ -5522,7 +5735,7 @@ function injectSettings(){const modal=$("settingsModal");if(!modal||$("proSettin
  (async()=>{let txt="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();txt="App data takreeban "+((e.usage||0)/1048576).toFixed(1)+" MB"}}catch(e){}
   const chats=cacheChats();const msgs=chats.reduce((a,c)=>a+((c.messages||[]).length),0);txt+=(txt?" · ":"")+chats.length+" chats, "+msgs+" messages is phone par save";const el=sec.querySelector("#proStorageInfo");if(el)el.textContent=txt})();
  /* about version professional */
- const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.7.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
+ const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.8.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
 setInterval(injectSettings,1200);
 })();
 </script>
@@ -7012,13 +7225,13 @@ function pickerHtml(selected){const list=userList();
  return list.map(({uid,u})=>`<label class="cs-pick"><input type="checkbox" value="${esc(uid)}" data-un="${esc(u.username)}" data-name="${esc(u.displayName||u.username)}" ${selected&&selected.includes(uid)?"checked":""}>
   <span class="grow"><b>${esc(u.displayName||u.username)}</b><small>@${esc(u.username)}</small></span></label>`).join("")
   ||'<div class="cs-note">Abhi koi user load nahi hua — chat list khol kar thodi der baad try karein.</div>'}
-function mySettings(){return Object.assign({theme:localStorage.getItem("mmdh-theme")||"light",wallpaper:localStorage.getItem("mmdh-wallpaper")||"#ece5dd",font:localStorage.getItem("mmdh-font")||"medium",sound:true},(me()&&me().settings)||{})}
+function mySettings(){return Object.assign({theme:localStorage.getItem("mmdh-theme")||"dark",wallpaper:localStorage.getItem("mmdh-wallpaper")||"#0b141a",font:localStorage.getItem("mmdh-font")||"medium",sound:true},(me()&&me().settings)||{})}
 async function saveMySettings(patch){const m=me();const st=Object.assign(mySettings(),patch);if(m)m.settings=st;
  if(patch.theme)localStorage.setItem("mmdh-theme",patch.theme);
  if(patch.wallpaper)localStorage.setItem("mmdh-wallpaper",patch.wallpaper);
  if(patch.font)localStorage.setItem("mmdh-font",patch.font);
  document.body.classList.toggle("light",st.theme==="light");
- if(st.wallpaper)document.documentElement.style.setProperty("--chat-bg",st.wallpaper);
+ {const wp=st.wallpaper||"#0b141a";document.documentElement.style.setProperty("--chat-bg",st.theme==="light"&&wp==="#0b141a"?"#efeae2":st.theme!=="light"&&(wp==="#ece5dd"||wp==="#efeae2")?"#0b141a":wp)}
  document.documentElement.style.setProperty("--msg-font",st.font==="small"?"13.5px":st.font==="large"?"17.5px":"15.5px");
  const tb=$("themeBtn");if(tb)tb.innerHTML=document.body.classList.contains("light")?"☀️":"🌙";
  if(m&&db())try{await db().ref("users/"+m.uid+"/settings").update(patch)}catch(e){}
