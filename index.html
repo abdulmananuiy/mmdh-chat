@@ -609,6 +609,7 @@ body.in-app #app.chat-open #newChatFab{position:fixed!important;right:10px!impor
   body:not(.in-app) #sidebar{padding-bottom:0!important}
 }
 
+/* ===== v3.9.0 voice speed, PIN lock, edit, disappearing delete, status reactions, broadcast, backup merge ===== */
 /* ===== v3.8.0 premium theme + profile card + unread divider + pretty quote/mic ===== */
 body:not(.light){--bg:#0b141a;--panel:#111b21;--panel2:#1f2c34;--bubble-peer:#1f2c34;--bubble-me:#005c4b;--accent:#00a884}
 body.light{--bg:#f0f2f5;--panel:#ffffff;--panel2:#f0f2f5;--bubble-peer:#ffffff;--bubble-me:#d9fdd3;--chat-bg:#efeae2;--accent:#008069}
@@ -689,7 +690,7 @@ body.light #replyBar{background:#ffffff}
 <!-- Setup notice (shown until Firebase config is pasted) -->
 <div id="setupScreen" class="screen hidden">
   <div class="card">
-    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.8.0 &middot; Free</small></a>
+    <a class="app-dl-btn" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.9.0 &middot; Free</small></a>
     <div class="logo"><img src="icon-192.png" alt="MMDH Chat"><h1>MMDH Chat</h1><p>Setup baaki hai / Setup pending</p></div>
     <ol class="setup-steps">
       <li>Firebase project banao (free) — <code>SETUP.md</code> mein steps hain.</li>
@@ -737,7 +738,7 @@ body.light #replyBar{background:#ffffff}
       <button class="icon-btn" id="themeBtn" title="Dark / light mode">&#127769;</button>
     </div>
     <div class="app-dl-banner" id="appDlBanner">
-      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.8.0 &middot; call notification ke saath</small></a>
+      <a href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat.apk" download>&#128241; Android App Download Karein<small>MMDH Chat v3.9.0 &middot; call notification ke saath</small></a>
       <button type="button" id="appDlClose" title="Band karein">&#10005;</button>
     </div>
     <div class="offline-strip">&#128225; Offline hain — message internet aane par khud chala jayega</div>
@@ -1012,7 +1013,7 @@ body.light #replyBar{background:#ffffff}
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-ios-unsigned.ipa" download><span>&#128241; iOS<small>v3.4.0 &middot; 6.7 MB &middot; unsigned IPA, sideload chahiye</small></span><span class="dl-go">Download</span></a>
   <a class="dl-row" href="https://github.com/abdulmananuiy/mmdh-chat/releases/download/v3.4.0/mmdh-chat-linux.tar.gz" download><span>&#128039; Linux<small>v3.4.0 &middot; 17 MB &middot; tar.gz</small></span><span class="dl-go">Download</span></a>
   <div class="set-section">About</div>
-  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.8.0 &middot; Offline chats, local storage, call, status</small></span></div>
+  <div class="set-row"><span class="grow">MMDH Chat<small>Version 3.9.0 &middot; Offline chats, local storage, call, status</small></span></div>
   <div class="row-btns"><button class="btn2 danger" id="setLogoutBtn" type="button" style="background:#e5484d;color:#fff">Logout karein</button><button class="btn2 primary" data-close="settingsModal">Band karo</button></div>
 </div></div>
 <div id="attachModal" class="modal"><div class="box">
@@ -1149,7 +1150,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 
   /* Auto-update: Service Worker + version check */
-  const APP_VERSION = "3.8.0";
+  const APP_VERSION = "3.9.0";
   // Download button SIRF website (browser) par — Flutter app ke andar bilkul nahi
   try {
     const detectLayout = () => {
@@ -2189,6 +2190,8 @@ function initApp() {
     loadHiddenLocal(chatId); Object.keys(myChatVal.hidden || {}).forEach(id => hiddenSet.add(id)); saveHiddenLocal(chatId);
     disappearing = !!myChatVal.disappearing;
     disappearingHours = myChatVal.disappearingHours || 24;
+    try { const meta = (await withTimeout(db.ref(`chats/${chatId}/meta`).get(), 2500)).val();
+      if (meta && typeof meta.disappearingHours === "number") { disappearingHours = meta.disappearingHours; disappearing = !!meta.disappearing && disappearingHours > 0; } } catch(e) {}
 
     $("welcome").classList.add("hidden");
     const view = $("chatView");
@@ -2400,7 +2403,7 @@ function initApp() {
         currentMessages[mid] = m;
         if ((m.time || 0) <= clearedAt) return;
         if (hiddenSet.has(mid)) return;
-        if (disappearing && (m.time || 0) < Date.now() - (disappearingHours || 24) * 3600 * 1000) return;
+        if ((m.expireAt && m.expireAt < Date.now()) || (disappearing && !m.expireAt && (m.time || 0) < Date.now() - (disappearingHours || 24) * 3600 * 1000)) { if (m.expireAt && m.expireAt < Date.now() && !window.__mmdhSwept?.has(chatId+"/"+mid)) { (window.__mmdhSwept = window.__mmdhSwept || new Set()).add(chatId+"/"+mid); db.ref(`chats/${chatId}/messages/${mid}`).remove().catch(()=>{}); } return; }
         const day = new Date(m.time || 0).toDateString();
         if (day !== lastDay) {
           lastDay = day;
@@ -2472,12 +2475,12 @@ function initApp() {
       });
       // decrypt E2E messages
       Object.entries(currentMessages).forEach(async ([mid, m]) => {
-        if (m.type !== "enc" || !m.enc || decryptedCache.has(mid)) return;
+        if (m.type !== "enc" || !m.enc || (decryptedCache.has(mid) && decryptedCt.get(mid) === m.enc.ct)) return;
         const peerUid = m.sender === me.uid ? (activeChat && activeChat.peerUid) : m.sender;
         if (!peerUid) return;
         const plain = await decryptText(peerUid, m.enc);
         if (plain !== null) {
-          decryptedCache.set(mid, plain);
+          decryptedCache.set(mid, plain); decryptedCt.set(mid, m.enc.ct);
           const el = document.querySelector(`[data-enc="${CSS.escape(mid)}"]`);
           if (el) el.textContent = "🔒 " + plain;
         }
@@ -2655,6 +2658,7 @@ function initApp() {
     db.ref(`typing/${chatId}/${me.uid}`).remove();
     const cmid = newClientMsgId(opts.queueId || opts.clientMessageId);
     const msg = {sender: me.uid, time: now, clientMessageId: cmid, ...payload};
+    if (typeof disappearing !== "undefined" && disappearing && activeChat && chatId === activeChat.chatId) msg.expireAt = now + (disappearingHours || 24) * 3600 * 1000;
     const rt = opts.replyTo !== undefined ? opts.replyTo : replyTo;
     if (rt) { msg.replyTo = rt; if (opts.replyTo === undefined) { replyTo = null; $("replyBar").classList.remove("show"); } }
     const msgRef = db.ref(`chats/${chatId}/messages/${cmid}`);
@@ -2957,7 +2961,7 @@ function initApp() {
     box.innerHTML = `<b>&#128065;&#65039; ${list.length} logon ne dekha</b>` + (list.length
       ? list.map(v => {
           const u = usersCache.get(v.uid) || v;
-          return `<div class="viewer-row"><div class="avatar" style="background:${colorFor(u.username || v.username)}">${avatarInner(u, u.displayName || v.displayName, v.uid)}</div><div style="flex:1"><b>${nameWithTick(u.displayName || v.displayName || u.username || v.username, u.username || v.username, u)}</b><br><small>@${esc(u.username || v.username || "")}</small></div><small>${fmtTime(v.time)}</small></div>`;
+          return `<div class="viewer-row"><div class="avatar" style="background:${colorFor(u.username || v.username)}">${avatarInner(u, u.displayName || v.displayName, v.uid)}</div><div style="flex:1"><b>${nameWithTick(u.displayName || v.displayName || u.username || v.username, u.username || v.username, u)}</b><br><small>@${esc(u.username || v.username || "")}</small></div><small>${v.reaction ? esc(v.reaction) + " " : ""}${fmtTime(v.time)}</small></div>`;
         }).join("")
       : '<p style="color:var(--muted);font-size:13px;margin-top:6px">Abhi kisi ne nahi dekha.</p>');
   }
@@ -2974,7 +2978,7 @@ function initApp() {
       localStorage.setItem("mmdh-status-seen", JSON.stringify(seenMap));
       try { renderChatListFromCache(); } catch(e) {}
       // viewer record — owner ko "kis kis ne dekha" list milegi
-      db.ref("statusViews/" + uid + "/" + me.uid).set({
+      db.ref("statusViews/" + uid + "/" + me.uid).update({
         time: Date.now(), statusTime: sp.time,
         username: me.username || "", displayName: me.displayName || me.username || ""
       }).catch(() => {});
@@ -3655,7 +3659,7 @@ function initApp() {
       `<div class="info-row"><b>Deliver</b><span>${listOf(m.deliveredBy)}</span></div>` +
       `<div class="info-row"><b>Dekha</b><span>${listOf(m.seenBy)}</span></div>` +
       (m.reactions ? `<div class="info-row"><b>Reactions</b><span>${Object.entries(m.reactions).map(([uid, e]) => esc(e) + " " + esc(nameOf(uid))).join("<br>")}</span></div>` : "");
-    $("infoEdit").style.display = (m.sender === me.uid && m.text) ? "block" : "none";
+    $("infoEdit").style.display = (m.sender === me.uid && (m.text || m.type === "enc")) ? "block" : "none";
     $("infoReport").style.display = m.sender !== me.uid ? "block" : "none";
     exitSelection(); menuMsg = one;
     $("msgInfoModal").classList.add("show");
@@ -4720,11 +4724,19 @@ function initApp() {
   $("menuEdit").addEventListener("click", async () => {
     if (!menuMsg || !activeChat) return;
     const {id, data} = menuMsg; hideMenu();
-    if (data.sender !== me.uid || !data.text) return;
+    if (data.sender !== me.uid || (!data.text && data.type !== "enc")) return;
     if (Date.now() - (data.time || 0) > 15 * 60 * 1000) return toast("Edit sirf 15 minute ke andar ho sakta hai.");
-    const text = prompt("Message edit karo:", data.text);
+    const curText = data.text || decryptedCache.get(id) || "";
+    const text = prompt("Message edit karo:", curText);
     if (text === null || !text.trim()) return;
-    await db.ref(`chats/${activeChat.chatId}/messages/${id}`).update({text: text.trim(), edited: true});
+    if (data.type === "enc" && activeChat.peerUid && activeChat.peerUid !== me.uid) {
+      const enc = await encryptText(activeChat.peerUid, text.trim()).catch(() => null);
+      if (!enc) return toast("Edit nahi hua — encryption key nahi mili.");
+      decryptedCache.set(id, text.trim());
+      await db.ref(`chats/${activeChat.chatId}/messages/${id}`).update({enc, edited: true, editedAt: Date.now()});
+    } else {
+      await db.ref(`chats/${activeChat.chatId}/messages/${id}`).update({text: text.trim(), edited: true, editedAt: Date.now()});
+    }
     toast("Message edit ho gaya.");
   });
 
@@ -4826,7 +4838,10 @@ function initApp() {
     disappearingHours = parseInt(v, 10);
     disappearing = disappearingHours > 0;
     await db.ref(`userChats/${me.uid}/${activeChat.chatId}`).update({disappearing, disappearingHours});
-    toast(disappearing ? disappearingHours + " ghante se purane messages chhup jayenge." : "Disappearing messages band.");
+    try { await db.ref(`chats/${activeChat.chatId}/meta`).update({disappearing, disappearingHours, disappearingBy: me.uid, disappearingAt: Date.now()}); } catch(e) {}
+    if (activeChat.peerUid && activeChat.peerUid !== me.uid && !activeChat.isGroup)
+      db.ref(`userChats/${activeChat.peerUid}/${activeChat.chatId}`).update({disappearing, disappearingHours}).catch(()=>{});
+    toast(disappearing ? "⏳ Disappearing on: naye messages " + disappearingHours + " ghante baad dono taraf se delete ho jayenge." : "Disappearing messages band.");
   });
 
   /* Channels — posts owner ke users/{uid}.channel mein hain
@@ -5125,6 +5140,7 @@ function initApp() {
   let myKeyPair = null;
   const sharedKeyCache = new Map();
   const decryptedCache = new Map();
+  const decryptedCt = new Map();
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
   const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
   async function setupE2E() {
@@ -5673,9 +5689,39 @@ if(LS.get("mmdh-pin-hash",""))setTimeout(showPinLock,400);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){pinUnlockedAt=pinUnlockedAt||Date.now()}else if(LS.get("mmdh-pin-hash","")&&Date.now()-pinUnlockedAt>60000)showPinLock()});
 
 /* backup export/import */
-function exportBackup(){const data={app:"MMDH Chat",version:"2.8.0",exportedAt:new Date().toISOString(),cache:LS.get("mmdh-offline-cache-v1",null),quickReplies:LS.get("mmdh-quick-replies",null),accent:LS.get("mmdh-accent",null)};
+/* v3.9.0 backup MERGE: restore par purani chats/messages zaya nahi hotay */
+function mmdhMergeBackup(d){
+ const get=(k,def)=>{try{const v=localStorage.getItem(k);return v==null?def:JSON.parse(v)}catch(e){return def}};
+ const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ let added=0;
+ if(d.cache){
+  const cur=get("mmdh-offline-cache-v1",{})||{};
+  const inc=d.cache||{};
+  const merged={...inc,...cur};
+  merged.chats=[...(cur.chats||[])];
+  const chatIds=new Set(merged.chats.map(c=>c.chatId));
+  (inc.chats||[]).forEach(c=>{if(c&&c.chatId&&!chatIds.has(c.chatId)){merged.chats.push(c);added++}});
+  merged.messages={...(inc.messages||{})};
+  Object.entries(cur.messages||{}).forEach(([cid,ms])=>{merged.messages[cid]={...(merged.messages[cid]||{}),...ms}});
+  Object.entries(inc.messages||{}).forEach(([cid,ms])=>{Object.keys(ms||{}).forEach(mid=>{if(!(cur.messages&&cur.messages[cid]&&cur.messages[cid][mid]))added++})});
+  merged.users={...(inc.users||{}),...(cur.users||{})};
+  if(cur.uid)merged.uid=cur.uid;
+  if(cur.profile)merged.profile=cur.profile;
+  set("mmdh-offline-cache-v1",merged);
+ }
+ const unionArr=(key,inc)=>{if(!Array.isArray(inc))return;const cur=get(key,[])||[];const seen=new Set(cur.map(x=>JSON.stringify(x)));inc.forEach(x=>{if(!seen.has(JSON.stringify(x)))cur.push(x)});set(key,cur)};
+ unionArr("mmdh-quick-replies",d.quickReplies);
+ unionArr("mmdh-favorites",d.favorites);
+ unionArr("mmdh-broadcasts",d.broadcasts);
+ unionArr("mmdh-events",d.events);
+ if(d.accent && !get("mmdh-accent",null))set("mmdh-accent",d.accent);
+ return added;
+}
+window.__mmdhMergeBackup=mmdhMergeBackup;
+
+function exportBackup(){const data={app:"MMDH Chat",version:"3.9.0",exportedAt:new Date().toISOString(),cache:LS.get("mmdh-offline-cache-v1",null),quickReplies:LS.get("mmdh-quick-replies",null),accent:LS.get("mmdh-accent",null)};
  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mmdh-chat-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast2("💾 Backup download ho gaya")}
-function importBackup(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="MMDH Chat")throw 0;if(d.cache)LS.set("mmdh-offline-cache-v1",d.cache);if(d.quickReplies)LS.set("mmdh-quick-replies",d.quickReplies);if(d.accent){LS.set("mmdh-accent",d.accent);applyAccent()}toast2("✅ Backup restore ho gaya — refresh ho raha hai");setTimeout(()=>location.reload(),1200)}catch(e){toast2("⚠️ Ye sahi backup file nahi hai")}};r.readAsText(file)}
+function importBackup(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="MMDH Chat")throw 0;const n=mmdhMergeBackup(d);toast2("✅ Backup merge/restore ho gaya ("+n+" nayi cheezein) — purana data mehfooz, refresh ho raha hai");setTimeout(()=>location.reload(),1200)}catch(e){toast2("⚠️ Ye sahi backup file nahi hai")}};r.readAsText(file)}
 
 /* global search + starred from local cache */
 function cacheChats(){const c=LS.get("mmdh-offline-cache-v1",null);return(c&&c.chats)||[]}
@@ -5737,7 +5783,7 @@ function injectSettings(){const modal=$("settingsModal");if(!modal||$("proSettin
  (async()=>{let txt="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();txt="App data takreeban "+((e.usage||0)/1048576).toFixed(1)+" MB"}}catch(e){}
   const chats=cacheChats();const msgs=chats.reduce((a,c)=>a+((c.messages||[]).length),0);txt+=(txt?" · ":"")+chats.length+" chats, "+msgs+" messages is phone par save";const el=sec.querySelector("#proStorageInfo");if(el)el.textContent=txt})();
  /* about version professional */
- const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.8.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
+ const aboutRow=about&&about.nextElementSibling;if(aboutRow)aboutRow.innerHTML='<span class="grow">MMDH Chat<small>Version 3.9.0 Pro · MANAN &amp; MEDIA DIGITAL HUB (MMDH)<br>Offline chats · Calls · Status · AI dost<br>Support: app mein @mmdhadmin</small></span>'}
 setInterval(injectSettings,1200);
 })();
 </script>
@@ -6083,8 +6129,10 @@ setInterval(()=>{const v=$("statusViewer");if(!v||!v.classList.contains("show"))
  if(!uid||(me()&&uid===me().uid)){if(bar)bar.style.display="none";return}
  if(!bar){bar=document.createElement("div");bar.id="statusReplyBar";
   bar.style.cssText="display:flex;gap:8px;margin-top:10px";
-  bar.innerHTML='<input id="statusReplyInput" placeholder="Status ka jawab likho..." style="flex:1;padding:12px 14px;border-radius:24px;border:1px solid #2a3942;background:var(--panel2);color:var(--text);font-size:15px;outline:none"><button id="statusReplySend" style="background:var(--accent);color:#06281c;border:none;border-radius:50%;width:46px;height:46px;font-size:18px;cursor:pointer">➤</button>';
+  bar.innerHTML='<span id="statusReactRow" style="display:flex;gap:2px;align-items:center"></span><input id="statusReplyInput" placeholder="Status ka jawab likho..." style="flex:1;padding:12px 14px;border-radius:24px;border:1px solid #2a3942;background:var(--panel2);color:var(--text);font-size:15px;outline:none"><button id="statusReplySend" style="background:var(--accent);color:#06281c;border:none;border-radius:50%;width:46px;height:46px;font-size:18px;cursor:pointer">➤</button>';
   const box=v.querySelector(".box");const btns=box.querySelector(".row-btns:last-child");box.insertBefore(bar,btns);
+  const rr=bar.querySelector("#statusReactRow");
+  if(rr && !rr.children.length){["❤️","😂","😮","😢","🙏","🔥"].forEach(em=>{const rb=document.createElement("button");rb.type="button";rb.textContent=em;rb.title="Status par reaction";rb.style.cssText="background:none;border:none;font-size:22px;cursor:pointer;padding:2px";rb.onclick=async()=>{const ownerUid=M().statusViewingUid;const u2=M().usersCache.get(ownerUid)||{};const sp2=u2.statusPost||{};try{await M().db.ref("statusViews/"+ownerUid+"/"+me().uid).update({reaction:em,reactionAt:Date.now(),statusTime:sp2.time||0,time:Date.now(),username:me().username||"",displayName:me().displayName||me().username||""});await M().sendPayload({type:"text",text:em+" Status par reaction"},em+" Status par reaction",{chatId:M().chatIdFor(me().uid,ownerUid),peerUid:ownerUid,peerUsername:u2.username||"",peerName:u2.displayName||u2.username||"Dost",isGroup:false});toast2(em+" Reaction chala gaya")}catch(e){toast2("⚠️ Reaction nahi gaya")}};rr.appendChild(rb)})}
   bar.querySelector("#statusReplySend").onclick=async()=>{
    const inp=bar.querySelector("#statusReplyInput"),text=inp.value.trim();if(!text)return;
    const u=M().usersCache.get(M().statusViewingUid)||{};
@@ -6584,9 +6632,9 @@ async function cloudBackupScreen(){
  body.querySelector("#cbDown").onclick=async()=>{
   try{const s=await db().ref(`users/${me().uid}/cloudBackup`).get();const v=s.val();
    if(!v||!v.data)return toast2("Cloud par backup nahi mila");
-   if(!confirm("Cloud backup restore karna hai? Is phone ki local copy badal jayegi, server chats safe rahenge."))return;
+   if(!confirm("Cloud backup merge/restore karna hai? Purani chats zaya nahi hongi, dono mil jayengi."))return;
    const d=JSON.parse(v.data);
-   if(d.cache)localStorage.setItem("mmdh-offline-cache-v1",JSON.stringify(d.cache));
+   if(window.__mmdhMergeBackup)window.__mmdhMergeBackup(d);
    if(d.quickReplies)LS.set("mmdh-quick-replies",d.quickReplies);
    if(d.favorites)LS.set("mmdh-favorites",d.favorites);
    if(d.broadcasts)LS.set("mmdh-broadcasts",d.broadcasts);
@@ -7081,7 +7129,7 @@ window.__mmdhLaunch2={showTab,updatesPanel,unseenStatusCount,broadcastScreen,eve
 /* ===== MMDH Chat v3.6.0 — Clean Settings COMPLETE (har item apni page, purani modal band) ===== */
 (function(){
 "use strict";
-const VER="3.6.0";
+const VER="3.9.0";
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -7682,10 +7730,8 @@ function backupPage(){
  $("csBkImport").onclick=()=>{const f=document.createElement("input");f.type="file";f.accept=".json,application/json";
   f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();
    r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="MMDH Chat")throw 0;
-    if(d.cache)LS.set("mmdh-offline-cache-v1",d.cache);
-    if(d.quickReplies)LS.set("mmdh-quick-replies",d.quickReplies);
-    if(d.accent)LS.set("mmdh-accent",d.accent);
-    toast("✅ Backup restore ho gaya — refresh ho raha hai");setTimeout(()=>location.reload(),1200);
+    const n=(window.__mmdhMergeBackup?window.__mmdhMergeBackup(d):0);
+    toast("✅ Backup merge/restore ho gaya ("+n+" nayi cheezein) — purana data mehfooz, refresh ho raha hai");setTimeout(()=>location.reload(),1200);
    }catch(e){toast("⚠️ Ye sahi backup file nahi hai")}};
    r.readAsText(file)};f.click()};
 }
@@ -7709,13 +7755,9 @@ async function cloudPage(){
  $("csCbDown").onclick=async()=>{try{
    const v=(await db().ref(`users/${m.uid}/cloudBackup`).get()).val();
    if(!v||!v.data)return toast("Cloud par backup nahi mila");
-   if(!confirm("Cloud backup restore karna hai? Is phone ki local copy badal jayegi, server chats safe rahenge."))return;
+   if(!confirm("Cloud backup merge/restore karna hai? Purani chats zaya nahi hongi, dono mil jayengi."))return;
    const d=JSON.parse(v.data);
-   if(d.cache)LS.set("mmdh-offline-cache-v1",d.cache);
-   if(d.quickReplies)LS.set("mmdh-quick-replies",d.quickReplies);
-   if(d.favorites)LS.set("mmdh-favorites",d.favorites);
-   if(d.broadcasts)LS.set("mmdh-broadcasts",d.broadcasts);
-   if(d.events)LS.set("mmdh-events",d.events);
+   if(window.__mmdhMergeBackup)window.__mmdhMergeBackup(d);
    toast("✅ Restore ho gaya — refresh ho raha hai");setTimeout(()=>location.reload(),1100);
   }catch(e){toast("⚠️ Restore nahi hua")}};
  $("csCbDel").onclick=async()=>{if(confirm("Cloud backup delete karna hai?")){
